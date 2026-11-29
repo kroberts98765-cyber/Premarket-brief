@@ -6,7 +6,7 @@
 export type NewsCard = "macro" | "markets" | "stocks";
 
 export const NEWS_RULES: { tag: string; card: NewsCard; weight: number; match: RegExp }[] = [
-  { tag: "Rates", card: "macro", weight: 3, match: /\b(rate (cut|hike|rise|decision)s?|interest rates?|yields?|fed\b|federal reserve|fomc|powell|bank of england|boe\b|ecb\b|central bank|treasur(y|ies)|gilts?|bond market)/i },
+  { tag: "Rates", card: "macro", weight: 3, match: /\b(rate (cut|hike|rise|decision)s?|interest rates?|(treasury|bond|gilt|10-year|2-year|two-year|30-year|us) yields?|yields? (rise|rises|fall|falls|jump|jumps|surge|surges|climb|climbs|slide|slides|drop|drops)|fed\b|federal reserve|fomc|powell|bank of england|boe\b|ecb\b|central bank|treasur(y|ies)|gilts?|bond market)/i },
   { tag: "Inflation", card: "macro", weight: 3, match: /\b(inflation|cpi\b|ppi\b|pce\b|consumer prices|price index)/i },
   { tag: "Economy", card: "macro", weight: 2, match: /\b(jobs report|payrolls|unemployment|jobless|gdp\b|recession|economy|economic growth|retail sales|pmi\b|consumer (sentiment|confidence))/i },
   { tag: "Trade", card: "macro", weight: 2, match: /\b(tariffs?|trade (war|deal|talks)|sanctions?|export (ban|controls?))/i },

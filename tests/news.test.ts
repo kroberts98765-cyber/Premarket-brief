@@ -154,3 +154,12 @@ describe("Ticker matching", () => {
     expect(mentions("Meta unveils new glasses", "META")).toBe(true);
   });
 });
+
+describe("Rates tag", () => {
+  it("only fires on market yields, not a company's bond yield", () => {
+    const c = classify(n("CoreWeave Can Borrow at About 7% Against Meta’s Contract. Its Unsecured Bonds Yield Nearly 18%", 3, { symbol: "META" }), ["META"], NOW)!;
+    expect(c.tags).not.toContain("Rates");
+    expect(classify(n("Treasury yields jump after jobs data"), [], NOW)!.tags).toContain("Rates");
+    expect(classify(n("Yields rise as traders trim rate-cut bets"), [], NOW)!.tags).toContain("Rates");
+  });
+});
