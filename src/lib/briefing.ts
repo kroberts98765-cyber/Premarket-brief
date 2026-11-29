@@ -2,6 +2,7 @@ import type { Briefing, SourceStatus } from "./types";
 import { sampleBriefing } from "./sampleData";
 import { fetchMarketSnapshot, type Keys } from "./market";
 import { buildMacro, buildMarkets } from "./rules";
+import { buildCalendar } from "./calendarBuild";
 import { Recorder, type Provider } from "./sources/http";
 
 function readKeys(): Keys {
@@ -20,9 +21,9 @@ export function isSampleMode(keys = readKeys()): boolean {
 }
 
 const PROVIDERS: { id: Provider; name: string; delay: string }[] = [
-  { id: "finnhub", name: "Finnhub (US prices, sectors)", delay: "Latest US price; no pre-market on free plan" },
-  { id: "fmp", name: "Financial Modeling Prep (indices, FX, commodities)", delay: "Free plan: delayed / end-of-day" },
-  { id: "fred", name: "FRED (yields, VIX, daily closes)", delay: "Previous close, about 1 day behind" },
+  { id: "finnhub", name: "Finnhub (US prices, sectors, earnings dates)", delay: "Latest US price; no pre-market on free plan" },
+  { id: "fmp", name: "Financial Modeling Prep (indices, FX, commodities, calendars)", delay: "Free plan: delayed / end-of-day" },
+  { id: "fred", name: "FRED (yields, VIX, daily closes, US release dates)", delay: "Previous close, about 1 day behind" },
 ];
 
 function providerStatus(keys: Keys, rec: Recorder): SourceStatus[] {
@@ -47,7 +48,10 @@ export async function buildBriefing(): Promise<Briefing> {
 
   try {
     const rec = new Recorder();
-    const snap = await fetchMarketSnapshot(keys, rec);
+    const [snap, calendar] = await Promise.all([
+      fetchMarketSnapshot(keys, rec),
+      buildCalendar(keys, rec).catch(() => null),
+    ]);
     const macro = buildMacro(snap);
     const markets = buildMarkets(snap);
 
@@ -56,15 +60,15 @@ export async function buildBriefing(): Promise<Briefing> {
       generatedAt: new Date().toISOString(),
       macro: macro ?? { ...sample.macro, sample: true },
       markets: markets ?? { ...sample.markets, sample: true },
-      // Stocks and calendar arrive in Stages 3-5.
+      // Stock shortlist arrives in Stage 5.
       stocks: { ...sample.stocks, sample: true },
-      calendar: { ...sample.calendar, sample: true },
+      calendar: calendar ?? { ...sample.calendar, sample: true },
       sources: [
         ...providerStatus(keys, rec),
-        { name: "Stocks & calendar", state: "off", sample: true, delay: "Sample data until Stages 3–5" },
+        { name: "Stock shortlist", state: "off", sample: true, delay: "Sample data until Stage 5" },
       ],
     };
-    brief.sampleMode = !macro && !markets;
+    brief.sampleMode = !macro && !markets && !calendar;
     return brief;
   } catch (err) {
     // Never let a failure break the page: fall back to sample data.

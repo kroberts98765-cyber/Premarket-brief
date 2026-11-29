@@ -45,7 +45,11 @@ export interface CalendarEvent {
   title: string;
   region?: string;
   impact: Impact;
-  kind: "economic" | "earnings";
+  kind: "economic" | "earnings" | "central-bank";
+  /** Extra line, e.g. "Forecast 3.1% · Previous 3.0%" or "EPS est. $1.23". */
+  detail?: string;
+  /** True when this company is on your watchlist. */
+  watchlist?: boolean;
 }
 
 export interface SourceStatus {
@@ -70,6 +74,7 @@ export interface Briefing {
     today: CalendarEvent[];
     thisWeek: CalendarEvent[];
     next2Weeks: CalendarEvent[];
+    notes?: string[];
     sample?: boolean;
   };
   sources: SourceStatus[];

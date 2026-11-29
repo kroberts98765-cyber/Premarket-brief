@@ -6,6 +6,7 @@ Personal research tool only, not financial advice.
 ## Status
 - Stage 1: passcode lock, glass theme, Refresh, sample data, last briefing saved in the browser.
 - Stage 2: live Macro and Markets & Sectors from free data sources, with rule-based headlines.
+- Stage 3: calendar of economic events, central bank decisions and earnings (Today / This Week / Next 2 Weeks).
 
 ## Environment variables (set in Vercel, never in code)
 See `.env.example`.
@@ -28,6 +29,15 @@ providers worked and why any failed. One broken source never breaks the page.
 
 Responses are cached on the server (Vercel Data Cache) to stay within free limits:
 Finnhub 5 min, FMP 15 min, FRED 60 min.
+
+## Calendar
+- Fed and Bank of England decision dates live in `src/config/calendar.ts`. Add next year's dates when
+  they're published (links are in that file).
+- Economic releases: FMP economic calendar (US, UK, EU) → backup: FRED US release dates.
+- Earnings: Finnhub earnings calendar → backup: FMP. Shown for mega caps (High impact), large caps
+  and anything on the watchlist (`DEFAULT_WATCHLIST` in the same file), plus any company expected to
+  report over $10bn revenue.
+- "This Week" means the next 7 days; "Next 2 Weeks" is days 8–21. All times are UK time.
 
 ## Changing rules and thresholds
 Everything tunable is in `src/config/settings.ts`: cache times, headline thresholds

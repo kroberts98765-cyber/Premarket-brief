@@ -52,13 +52,19 @@ function reason(status: number): string {
  * Fetch JSON safely: returns null instead of throwing, records the outcome,
  * and lets Next.js/Vercel cache the response for `SETTINGS.cacheSeconds[provider]`.
  */
-export async function fetchJson<T = unknown>(url: string, provider: Provider, rec: Recorder, label?: string): Promise<T | null> {
+export async function fetchJson<T = unknown>(
+  url: string,
+  provider: Provider,
+  rec: Recorder,
+  label?: string,
+  revalidateSeconds?: number,
+): Promise<T | null> {
   const tag = (why: string) => (label ? `${label}: ${why}` : why);
   rec.attempt(provider);
   try {
     const res = await fetch(url, {
       signal: AbortSignal.timeout(SETTINGS.timeoutMs),
-      next: { revalidate: SETTINGS.cacheSeconds[provider] },
+      next: { revalidate: revalidateSeconds ?? SETTINGS.cacheSeconds[provider] },
     } as RequestInit);
     if (!res.ok) {
       rec.fail(provider, tag(reason(res.status)));

@@ -8,6 +8,7 @@ export const SETTINGS = {
     finnhub: 300, // 60 calls/min limit: generous
     fmp: 900, // 250 calls/DAY limit: be careful
     fred: 3600, // daily data, no need to ask often
+    calendar: 3 * 3600, // economic + earnings calendars change rarely
   },
 
   /** Give up on a provider call after this many milliseconds. */

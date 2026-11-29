@@ -79,8 +79,12 @@ describe("buildBriefing", () => {
     vi.stubEnv("FRED_API_KEY", "fred");
     vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("network down"); }));
     const b = await buildBriefing();
-    expect(b.sampleMode).toBe(true);
+    // Market data falls back to sample, but the calendar still has real central bank dates
+    expect(b.sampleMode).toBe(false);
     expect(b.macro.sample).toBe(true);
+    expect(b.markets.sample).toBe(true);
+    expect(b.calendar.sample).toBeUndefined();
+    expect([...b.calendar.thisWeek, ...b.calendar.next2Weeks].some((e) => e.kind === "central-bank")).toBe(true);
     const fh = b.sources.find((s) => s.name.startsWith("Finnhub"))!;
     expect(fh.state).toBe("failed");
     expect(fh.detail).toMatch(/^couldn't connect: SPY/);

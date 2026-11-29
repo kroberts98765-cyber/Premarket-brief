@@ -148,11 +148,18 @@ export function EventList({ title, events }: { title: string; events: CalendarEv
             <li key={`${e.date}-${e.title}`} className="flex items-center gap-3 rounded-2xl bg-black/20 p-2.5 ring-1 ring-white/5">
               <DateBlock date={e.date} />
               <span className="min-w-0 flex-1 text-sm">
-                <span className="block text-slate-100">{e.title}</span>
-                <span className="text-xs text-slate-500">
-                  {e.time ? `${e.time} UK` : "Time TBC"}
-                  {e.region && ` · ${e.region}`}
+                <span className="flex flex-wrap items-center gap-x-2 text-slate-100">
+                  {e.title}
+                  {e.watchlist && (
+                    <span className="rounded-full bg-sea-500/20 px-1.5 py-px text-[9px] uppercase tracking-wider text-sea-300 ring-1 ring-sea-400/30">Watchlist</span>
+                  )}
                 </span>
+                <span className="block text-xs text-slate-500">
+                  {e.time ? (/^\d\d:\d\d$/.test(e.time) ? `${e.time} UK` : e.time) : "Time TBC"}
+                  {e.region && ` · ${e.region}`}
+                  {e.kind === "earnings" ? " · Earnings" : e.kind === "central-bank" ? " · Central bank" : ""}
+                </span>
+                {e.detail && <span className="block text-xs text-slate-400">{e.detail}</span>}
               </span>
               <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs ${impactPill[e.impact]}`}>{e.impact}</span>
             </li>

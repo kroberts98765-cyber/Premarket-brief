@@ -13,8 +13,8 @@ export function sampleBriefing(now = new Date()): Briefing {
     { date: addDays(today, 1), time: "13:30", title: "US CPI (Consumer Prices)", region: "US", impact: "High", kind: "economic" },
     { date: addDays(today, 2), time: "07:00", title: "UK GDP (monthly)", region: "UK", impact: "Medium", kind: "economic" },
     { date: addDays(today, 3), time: "15:00", title: "US Consumer Sentiment", region: "US", impact: "Low", kind: "economic" },
-    { date: addDays(today, 8), time: "12:00", title: "Bank of England rate decision", region: "UK", impact: "High", kind: "economic" },
-    { date: addDays(today, 9), time: "19:00", title: "Fed (FOMC) rate decision", region: "US", impact: "High", kind: "economic" },
+    { date: addDays(today, 8), time: "12:00", title: "Bank of England rate decision", region: "UK", impact: "High", kind: "central-bank" },
+    { date: addDays(today, 9), time: "19:00", title: "Fed (FOMC) rate decision", region: "US", impact: "High", kind: "central-bank" },
     { date: addDays(today, 11), time: "13:30", title: "US Non-Farm Payrolls (jobs)", region: "US", impact: "High", kind: "economic" },
   ];
 

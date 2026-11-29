@@ -167,8 +167,11 @@ export default function Dashboard() {
             </Card>
             <Card id="calendar" label="4 · Calendar" headline={brief.calendar.headline} sample={brief.calendar.sample} open={open.calendar} onToggle={() => toggle("calendar")}>
               <EventList title="Today" events={brief.calendar.today} />
-              <EventList title="This Week" events={brief.calendar.thisWeek} />
+              <EventList title="This Week (next 7 days)" events={brief.calendar.thisWeek} />
               <EventList title="Next 2 Weeks" events={brief.calendar.next2Weeks} />
+              {brief.calendar.notes?.map((n) => (
+                <p key={n} className="mt-2 text-xs text-slate-500">{n}</p>
+              ))}
             </Card>
 
             <section className={`rounded-3xl p-5 text-xs text-slate-400 ${glass}`}>
