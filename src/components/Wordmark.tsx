@@ -5,8 +5,8 @@ export function LogoMark({ size = 36 }: { size?: number }) {
     <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden className="shrink-0 drop-shadow-[0_4px_12px_rgba(74,15,30,0.65)]">
       <defs>
         <linearGradient id="pmb-mark" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#8e2239" />
-          <stop offset="1" stopColor="#3a0c17" />
+          <stop offset="0" stopColor="#7c1c31" />
+          <stop offset="1" stopColor="#300912" />
         </linearGradient>
       </defs>
       <rect width="40" height="40" rx="11" fill="url(#pmb-mark)" />
