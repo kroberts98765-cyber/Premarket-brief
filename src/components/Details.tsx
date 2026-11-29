@@ -52,7 +52,7 @@ export function StockTabs({ today, week }: { today: StockIdea[]; week: StockIdea
             <li key={s.ticker} className="rounded-2xl bg-black/20 p-4 ring-1 ring-white/5">
               <div className="flex items-start gap-3">
                 <div className="min-w-0 flex-1">
-                  <p className="font-serif text-2xl leading-none text-slate-50">{s.ticker}</p>
+                  <p className="text-xl font-semibold leading-none tracking-tight text-slate-50">{s.ticker}</p>
                   <p className="mt-1 truncate text-[11px] uppercase tracking-wider text-slate-400">{s.name}</p>
                 </div>
                 <span
@@ -81,7 +81,7 @@ function DateBlock({ date }: { date: string }) {
   return (
     <span className="flex w-12 shrink-0 flex-col items-center rounded-xl bg-black/25 py-1.5 ring-1 ring-white/5">
       <span className="text-[10px] uppercase tracking-wider text-slate-400">{fmt({ weekday: "short" })}</span>
-      <span className="font-serif text-xl leading-none text-slate-50">{fmt({ day: "numeric" })}</span>
+      <span className="text-lg font-semibold leading-none tabular-nums text-slate-50">{fmt({ day: "numeric" })}</span>
     </span>
   );
 }

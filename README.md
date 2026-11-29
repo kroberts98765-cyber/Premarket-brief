@@ -23,4 +23,4 @@ Every push to the branch redeploys automatically.
 ## Changing the look
 - Colours: `tailwind.config.ts` (the `ink`, `sea`, `copper`, `wine` palettes).
 - Which colour means what (bullish, bearish, impact levels): `src/lib/theme.ts`.
-- Fonts: Instrument Serif (headings) and Inter (text), loaded in `src/app/layout.tsx`.
+- Fonts: Inter throughout, loaded in `src/app/layout.tsx`.

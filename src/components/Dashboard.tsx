@@ -91,7 +91,7 @@ export default function Dashboard() {
         <div className={`flex items-center gap-3 rounded-full py-2 pl-5 pr-2 ${bar}`}>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <h1 className="truncate font-serif text-2xl leading-none">Pre-Market Brief</h1>
+              <h1 className="truncate text-lg font-semibold leading-none tracking-tight">Pre-Market Brief</h1>
               {brief?.sampleMode && (
                 <span className="shrink-0 whitespace-nowrap rounded-full bg-copper-500/20 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-copper-300 ring-1 ring-copper-400/30">
                   Sample data
@@ -124,7 +124,7 @@ export default function Dashboard() {
         )}
 
         {!brief ? (
-          <p className="py-16 text-center font-serif text-2xl text-slate-500">Loading briefing…</p>
+          <p className="py-16 text-center text-lg text-slate-500">Loading briefing…</p>
         ) : (
           <>
             {/* Hero banner: today's tone at a glance */}
@@ -132,7 +132,7 @@ export default function Dashboard() {
               <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-copper-500/40 blur-3xl" />
               <div className="pointer-events-none absolute -bottom-20 left-10 h-48 w-48 rounded-full bg-wine-500/30 blur-3xl" />
               <p className="relative text-[11px] font-medium uppercase tracking-[0.2em] text-copper-200">{ukLongDate} · Today&apos;s tone</p>
-              <h2 className="relative mt-2 font-serif text-5xl leading-none text-white sm:text-6xl">{toneWord[brief.macro.tone]}</h2>
+              <h2 className="relative mt-2 text-4xl font-semibold leading-none tracking-tight text-white sm:text-5xl">{toneWord[brief.macro.tone]}</h2>
               {nextBig && (
                 <p className="relative mt-3 text-sm text-slate-200">
                   Next big event: <span className="text-white">{nextBig.title}</span>

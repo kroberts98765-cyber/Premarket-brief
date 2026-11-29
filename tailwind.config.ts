@@ -16,7 +16,6 @@ const config: Config = {
         wine: { 300: "#eba7b4", 400: "#d0707f", 500: "#9a3045", 700: "#5a1f2b", 900: "#3a121b" },
       },
       fontFamily: {
-        serif: ['"Instrument Serif"', "Georgia", "serif"],
         sans: ['"Inter"', "system-ui", "-apple-system", "sans-serif"],
       },
     },
