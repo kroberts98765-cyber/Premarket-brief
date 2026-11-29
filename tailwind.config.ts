@@ -17,7 +17,7 @@ const config: Config = {
         // Chart bars: validated for colour-blind separation on the dark background.
         up: "#34b5a2",
         down: "#b8475f",
-        wine: { 200: "#f4cfd6", 300: "#eba7b4", 400: "#d0707f", 500: "#6a1529", 600: "#541021", 700: "#3f0c19", 800: "#2d0812", 900: "#1e050b" },
+        wine: { 200: "#f4cfd6", 300: "#eba7b4", 400: "#d0707f", 500: "#5c1123", 600: "#480d1c", 700: "#360a15", 800: "#26070f", 900: "#190409" },
       },
       keyframes: {
         indeterminate: { "0%": { transform: "translateX(-100%)" }, "100%": { transform: "translateX(350%)" } },

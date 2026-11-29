@@ -5,8 +5,8 @@ export function LogoMark({ size = 36 }: { size?: number }) {
     <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden className="shrink-0 drop-shadow-[0_4px_12px_rgba(74,15,30,0.65)]">
       <defs>
         <linearGradient id="pmb-mark" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#7c1c31" />
-          <stop offset="1" stopColor="#300912" />
+          <stop offset="0" stopColor="#6c1629" />
+          <stop offset="1" stopColor="#28070f" />
         </linearGradient>
       </defs>
       <rect width="40" height="40" rx="11" fill="url(#pmb-mark)" />
@@ -23,7 +23,7 @@ export function WordmarkText({ size = "md" }: { size?: "md" | "lg" }) {
   return (
     <span className="flex min-w-0 items-start gap-1.5">
       <span
-        className={`shrink-0 font-display font-semibold uppercase leading-none text-wine-300 ${
+        className={`shrink-0 font-display font-bold uppercase leading-none text-[#a3263f] ${
           lg ? "mt-1.5 text-xs tracking-[0.35em]" : "mt-[3px] text-[9px] tracking-[0.3em]"
         }`}
       >
