@@ -282,7 +282,7 @@ export default function Dashboard() {
             <section className={`rounded-3xl p-5 text-xs text-slate-400 ${glass}`}>
               <h2 className="mb-3 text-[11px] font-medium uppercase tracking-[0.18em]">Data sources & delays</h2>
               <p className="mb-3 text-slate-500">
-                Refresh asks every source again. To stay within free limits, each source&apos;s answer is reused for a short time: prices about 5 min, index
+                Refresh asks every source again. To stay within limits, each source&apos;s answer is reused for a short time: prices about 5 min, index
                 levels 15 min, news 10 min, calendars 3 hours, 52-week data 1 day.
               </p>
               <ul className="space-y-1.5">
