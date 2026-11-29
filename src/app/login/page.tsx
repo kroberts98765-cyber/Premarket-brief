@@ -35,14 +35,14 @@ export default async function LoginPage({
           autoFocus
           required
           disabled={notSet}
-          className="w-full rounded-full bg-black/30 px-5 py-3 text-lg outline-none ring-1 ring-white/10 focus:ring-copper-400"
+          className="w-full rounded-full bg-black/30 px-5 py-3 text-lg outline-none ring-1 ring-white/10 focus:ring-wine-400"
           placeholder="Passcode"
         />
         {message && <p className="text-sm text-copper-300">{message}</p>}
         <button
           type="submit"
           disabled={notSet}
-          className="w-full rounded-full bg-gradient-to-r from-copper-500 to-wine-500 py-3 font-medium text-white active:opacity-80 disabled:opacity-40"
+          className="w-full rounded-full bg-gradient-to-br from-wine-500 to-wine-800 py-3 font-medium text-white active:opacity-80 disabled:opacity-40"
         >
           Unlock
         </button>

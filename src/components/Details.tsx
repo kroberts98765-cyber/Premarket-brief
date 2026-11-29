@@ -24,7 +24,7 @@ export function ItemList({ items, notes }: { items: DetailItem[]; notes?: string
         <ul className="mt-4 space-y-1.5">
           {notes.map((n) => (
             <li key={n} className="flex gap-2 text-sm leading-snug text-slate-300">
-              <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-copper-400" />
+              <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-wine-400" />
               <span>{n}</span>
             </li>
           ))}

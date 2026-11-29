@@ -9,7 +9,7 @@ import { EventList, ItemList, SectorBars, StockTabs } from "./Details";
 import { NewsList, ResultsList } from "./News";
 import { CalendarPreview, MacroPreview, MarketsPreview, StocksPreview } from "./Previews";
 import WatchlistEditor from "./WatchlistEditor";
-import Wordmark from "./Wordmark";
+import { LogoMark, WordmarkText } from "./Wordmark";
 import { DEFAULT_WATCHLIST } from "@/config/calendar";
 import { SETTINGS } from "@/config/settings";
 
@@ -153,14 +153,13 @@ export default function Dashboard() {
   return (
     <div className="mx-auto max-w-6xl pb-32">
       <header className="sticky top-0 z-20 bg-gradient-to-b from-ink via-ink/90 to-transparent px-4 pb-4 pt-[max(0.9rem,env(safe-area-inset-top))]">
-        <div className={`flex items-center gap-3 rounded-full py-2 pl-2.5 pr-2 ${bar}`}>
+        <div className={`flex items-center gap-3 rounded-3xl py-2.5 pl-3 pr-2.5 ${bar}`}>
+          <LogoMark size={40} />
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2">
-              <h1 className="min-w-0" aria-label="The Market Brief">
-                <Wordmark />
-              </h1>
-            </div>
-            <div className="mt-0.5 flex min-w-0 items-center gap-2 pl-[44px]">
+            <h1 className="min-w-0" aria-label="The Market Brief">
+              <WordmarkText />
+            </h1>
+            <div className="mt-1 flex min-w-0 items-center gap-2">
               <p className="truncate text-[11px] text-slate-400">Updated {brief ? `${formatUkDateTime(brief.generatedAt)} UK` : "…"}</p>
               {(brief?.sampleMode || partlySample) && (
                 <span className="shrink-0 whitespace-nowrap rounded-full bg-copper-500/20 px-1.5 py-px text-[9px] font-medium uppercase tracking-wider text-copper-300 ring-1 ring-copper-400/30">
@@ -174,7 +173,7 @@ export default function Dashboard() {
             onClick={() => refresh()}
             disabled={loading}
             aria-label="Refresh"
-            className="flex h-11 shrink-0 items-center gap-2 rounded-full bg-gradient-to-r from-copper-500 to-wine-500 px-4 text-sm font-medium text-white shadow-lg shadow-wine-900/40 active:opacity-80 disabled:opacity-60"
+            className="flex h-11 shrink-0 items-center gap-2 rounded-2xl bg-gradient-to-br from-wine-500 to-wine-800 px-4 text-sm font-medium text-white shadow-lg shadow-wine-900/50 ring-1 ring-wine-400/30 active:opacity-80 disabled:opacity-60"
           >
             <svg className={loading ? "animate-spin" : ""} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M20 12a8 8 0 11-2.3-5.7M20 4v5h-5" /></svg>
             <span className="hidden sm:inline">{loading ? `Refreshing${elapsed >= 2 ? ` ${elapsed}s` : ""}` : "Refresh"}</span>
@@ -182,7 +181,7 @@ export default function Dashboard() {
         </div>
         {loading && (
           <div className="mx-6 mt-1.5 h-0.5 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-label="Refreshing">
-            <div className="h-full w-1/3 animate-indeterminate rounded-full bg-gradient-to-r from-copper-400 to-wine-400" />
+            <div className="h-full w-1/3 animate-indeterminate rounded-full bg-gradient-to-r from-wine-300 to-wine-500" />
           </div>
         )}
       </header>
@@ -221,11 +220,11 @@ export default function Dashboard() {
         ) : (
           <>
             {/* Hero banner: today's tone at a glance */}
-            <section className="relative grid items-center gap-4 overflow-hidden rounded-3xl bg-gradient-to-br from-sea-700 via-ink-700 to-copper-700 p-4 ring-1 ring-white/10 sm:p-5 md:grid-cols-[minmax(0,15rem)_1fr]">
-              <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-copper-500/40 blur-3xl" />
+            <section className="relative grid items-center gap-4 overflow-hidden rounded-3xl bg-gradient-to-br from-sea-700 via-ink-700 to-wine-700 p-4 ring-1 ring-white/10 sm:p-5 md:grid-cols-[minmax(0,15rem)_1fr]">
+              <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-wine-500/45 blur-3xl" />
               <div className="pointer-events-none absolute -bottom-20 left-10 h-48 w-48 rounded-full bg-wine-500/30 blur-3xl" />
               <div className="relative">
-                <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-copper-200">{ukLongDate}</p>
+                <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-wine-200">{ukLongDate}</p>
                 <p className="mt-1 text-[10px] uppercase tracking-[0.2em] text-slate-300">Today&apos;s tone</p>
                 <h2 className="mt-1 font-display text-3xl font-medium leading-none tracking-tight text-white">{toneWord[brief.macro.tone]}</h2>
               </div>
@@ -327,13 +326,13 @@ export default function Dashboard() {
 
       {/* Bottom tab bar: jumps to (and opens) each section */}
       <nav className="fixed inset-x-0 bottom-0 z-20 bg-gradient-to-t from-ink via-ink/80 to-transparent px-4 pt-6 pb-[max(0.9rem,env(safe-area-inset-bottom))]">
-        <div className={`mx-auto flex max-w-md justify-around rounded-full px-2 py-2 ${bar}`}>
+        <div className={`mx-auto flex max-w-md justify-around rounded-3xl px-2 py-2 ${bar}`}>
           {NAV.map((n) => (
             <button
               key={n.id}
               type="button"
               onClick={() => jumpTo(n.id)}
-              className={`flex flex-1 flex-col items-center gap-0.5 rounded-full py-1.5 text-[10px] ${open[n.id] ? "text-copper-300" : "text-slate-400"}`}
+              className={`flex flex-1 flex-col items-center gap-0.5 rounded-2xl py-1.5 text-[10px] ${open[n.id] ? "text-wine-300" : "text-slate-400"}`}
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{n.icon}</svg>
               {n.label}

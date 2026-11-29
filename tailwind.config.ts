@@ -2,7 +2,8 @@ import type { Config } from "tailwindcss";
 
 /**
  * THEME COLOURS: change these to restyle the whole app.
- * ink = background, sea = teal (positive), copper = warm accent, wine = burgundy (negative/high impact).
+ * ink = background, sea = teal (positive), wine = burgundy (brand gradients, negative/high impact),
+ * copper = amber, used only for small status markers (watch / medium impact / warnings).
  */
 const config: Config = {
   content: ["./src/**/*.{ts,tsx}"],
@@ -16,7 +17,7 @@ const config: Config = {
         // Chart bars: validated for colour-blind separation on the dark background.
         up: "#34b5a2",
         down: "#b8475f",
-        wine: { 300: "#eba7b4", 400: "#d0707f", 500: "#9a3045", 700: "#5a1f2b", 900: "#3a121b" },
+        wine: { 200: "#f4cfd6", 300: "#eba7b4", 400: "#d0707f", 500: "#9a3045", 600: "#7c2438", 700: "#5a1f2b", 800: "#4a1824", 900: "#3a121b" },
       },
       keyframes: {
         indeterminate: { "0%": { transform: "translateX(-100%)" }, "100%": { transform: "translateX(350%)" } },
