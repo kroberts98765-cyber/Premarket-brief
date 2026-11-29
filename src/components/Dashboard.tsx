@@ -9,6 +9,7 @@ import { EventList, ItemList, SectorBars, StockTabs } from "./Details";
 import { NewsList, ResultsList } from "./News";
 import { CalendarPreview, MacroPreview, MarketsPreview, StocksPreview } from "./Previews";
 import WatchlistEditor from "./WatchlistEditor";
+import Wordmark from "./Wordmark";
 import { DEFAULT_WATCHLIST } from "@/config/calendar";
 import { SETTINGS } from "@/config/settings";
 
@@ -152,19 +153,21 @@ export default function Dashboard() {
   return (
     <div className="mx-auto max-w-6xl pb-32">
       <header className="sticky top-0 z-20 bg-gradient-to-b from-ink via-ink/90 to-transparent px-4 pb-4 pt-[max(0.9rem,env(safe-area-inset-top))]">
-        <div className={`flex items-center gap-3 rounded-full py-2 pl-5 pr-2 ${bar}`}>
+        <div className={`flex items-center gap-3 rounded-full py-2 pl-2.5 pr-2 ${bar}`}>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <h1 className="truncate font-display text-lg font-semibold leading-none tracking-tight">The Market Brief</h1>
+              <h1 className="min-w-0" aria-label="The Market Brief">
+                <Wordmark />
+              </h1>
+            </div>
+            <div className="mt-0.5 flex min-w-0 items-center gap-2 pl-[44px]">
+              <p className="truncate text-[11px] text-slate-400">Updated {brief ? `${formatUkDateTime(brief.generatedAt)} UK` : "…"}</p>
               {(brief?.sampleMode || partlySample) && (
-                <span className="shrink-0 whitespace-nowrap rounded-full bg-copper-500/20 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-copper-300 ring-1 ring-copper-400/30">
+                <span className="shrink-0 whitespace-nowrap rounded-full bg-copper-500/20 px-1.5 py-px text-[9px] font-medium uppercase tracking-wider text-copper-300 ring-1 ring-copper-400/30">
                   {brief?.sampleMode ? "Sample data" : "Partly sample"}
                 </span>
               )}
             </div>
-            <p className="mt-0.5 truncate text-[11px] text-slate-400">
-              Updated {brief ? `${formatUkDateTime(brief.generatedAt)} UK` : "…"}
-            </p>
           </div>
           <button
             type="button"

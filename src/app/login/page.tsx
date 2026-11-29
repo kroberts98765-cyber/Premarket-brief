@@ -1,3 +1,5 @@
+import Wordmark from "@/components/Wordmark";
+
 export const dynamic = "force-dynamic";
 
 const messages: Record<string, string> = {
@@ -22,7 +24,9 @@ export default async function LoginPage({
         action="/api/login"
         className="w-full max-w-sm space-y-5 rounded-3xl bg-white/[0.045] p-7 ring-1 ring-white/10 backdrop-blur-xl"
       >
-        <h1 className="font-display text-3xl font-medium leading-none tracking-tight">The Market Brief</h1>
+        <h1 aria-label="The Market Brief">
+          <Wordmark size="lg" />
+        </h1>
         <p className="text-sm text-slate-400">Private research tool. Enter your passcode.</p>
         <input
           name="passcode"
