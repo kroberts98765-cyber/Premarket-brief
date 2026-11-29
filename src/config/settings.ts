@@ -12,7 +12,10 @@ export const SETTINGS = {
   },
 
   /** Give up on a provider call after this many milliseconds. */
-  timeoutMs: 8000,
+  timeoutMs: 6000,
+
+  /** Repeat Refresh taps within this many seconds get the briefing that was just built. */
+  briefingReuseSeconds: 30,
 
   /** Thresholds used to write the Macro headline. */
   macro: {

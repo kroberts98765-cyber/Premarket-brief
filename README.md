@@ -1,89 +1,94 @@
 # Pre-Market Brief
 
-A private, top-down pre-market dashboard (Macro → Markets & Sectors → Stocks → Calendar).
-Personal research tool only, not financial advice.
+A private, top-down pre-market dashboard for a UK-based swing and day trader:
+**Macro → Markets & Sectors → Stocks to Watch → Calendar**, in short readable chunks.
 
-## Status
-- Stage 1: passcode lock, glass theme, Refresh, sample data, last briefing saved in the browser.
-- Stage 2: live Macro and Markets & Sectors from free data sources, with rule-based headlines.
-- Stage 3: calendar of economic events, central bank decisions and earnings (Today / This Week / Next 2 Weeks).
-- Stage 4: filtered news headlines in each card and recent earnings results (reported vs expected).
-- Stage 5: scored stock shortlists (Today / This Week) and an editable watchlist.
+> Personal research tool only, not financial advice. It never says "buy" or "sell".
 
-## Environment variables (set in Vercel, never in code)
-See `.env.example`.
+Built with Next.js (TypeScript) and Tailwind, hosted free on Vercel. No database: the last
+briefing and your watchlist are saved in your browser, and the server briefly reuses provider
+answers to stay within free limits. Headlines are written by simple rules, not AI.
 
-| Name | Needed | What it does |
+---
+
+## 1. Set up (once)
+
+1. On **vercel.com**, choose **Add New… → Project**, import this GitHub repo and set
+   **Application Preset** to **Next.js**.
+2. Under **Environment Variables**, add the keys below, then tap **Deploy**.
+3. Every push to the branch redeploys automatically. After changing a variable, go to
+   **Deployments → ⋯ → Redeploy**.
+
+## 2. Keys (all free)
+
+Add these in **Vercel → your project → Settings → Environment Variables**. Never put them in the
+code. The names are listed in `.env.example`.
+
+| Name | Needed? | Where to get it | Used for |
+|---|---|---|---|
+| `APP_PASSCODE` | **Yes** | You choose it | The passcode to open the app |
+| `FINNHUB_API_KEY` | Recommended | finnhub.io/register | US prices, sectors, news, earnings dates and results |
+| `FMP_API_KEY` | Recommended | site.financialmodelingprep.com/register | Index levels (incl. FTSE 100), gold, FX, treasury yields |
+| `FRED_API_KEY` | Recommended | fredaccount.stlouisfed.org/apikeys | Backup closes (yields, VIX, oil, GBP/USD) and US release dates |
+| `SAMPLE_MODE` | No | Set to `true` | Forces made-up sample data |
+
+With no data keys the app runs on **sample data** (badge in the top bar). Each key you add switches on
+the live data it covers. If a source fails, the app tries a backup, then falls back to sample data for
+that card. The **Data sources & delays** panel at the bottom says what worked, what failed and how
+delayed each source is.
+
+## 3. Daily use
+
+- Open the app: the last briefing shows instantly, then it refreshes itself.
+- **Refresh** asks every source again. Answers are reused for a short time to respect free limits
+  (prices ~5 min, index levels 15 min, news 10 min, calendars 3 h, 52-week data 1 day), and taps
+  within 30 seconds reuse the briefing just built.
+- Tap a card to open it, or use the bottom bar to jump to a section.
+
+## 4. Change the watchlist
+
+In the app: **Stocks to Watch → Your watchlist → Edit**. Type a US ticker (e.g. `AMZN`) and tap
+**Add**, or tap a ticker to remove it (max 15). It's saved on that device.
+
+To change the starting list for new devices, edit `DEFAULT_WATCHLIST` in `src/config/calendar.ts`.
+
+## 5. Change the scoring weights and rules
+
+Everything adjustable lives in **`src/config/`**. Edit a number on GitHub, commit, and Vercel redeploys.
+
+| What | File | Setting |
 |---|---|---|
-| `APP_PASSCODE` | Yes | Passcode to open the app |
-| `FINNHUB_API_KEY` | Recommended | US stock/ETF prices, sector performance (free: 60 calls/min) |
-| `FRED_API_KEY` | Recommended | US 10-year yield, VIX, dollar, oil, GBP/USD daily closes (free) |
-| `FMP_API_KEY` | Optional | Real index levels incl. FTSE 100, gold, oil (free: 250 calls/day, some symbols only) |
-| `SAMPLE_MODE` | No | `true` forces sample data |
+| Stock scoring weights (Today / This Week) | `settings.ts` | `scoring.today`, `scoring.week` |
+| Watchlist boost, minimum score, list length | `settings.ts` | `watchlistBoost`, `minScore`, `maxPerList` |
+| Macro headline thresholds (e.g. what counts as "yields rising") | `settings.ts` | `macro` |
+| Cache times (free-limit protection) | `settings.ts` | `cacheSeconds` |
+| News keyword rules and clickbait filter | `news.ts` | `NEWS_RULES`, `NEWS_NOISE` |
+| Fed and Bank of England dates, large-cap list | `calendar.ts` | `FOMC_DECISIONS`, `BOE_DECISIONS`, `LARGE_CAPS` |
+| Stock → sector mapping | `sectors.ts` | `TICKER_SECTOR` |
 
-With no data keys the app runs on sample data. Any key you add switches on live data for what it covers.
+**How a stock is scored:** each factor scores 0–1, is multiplied by its weight, and the total is
+scaled to 0–100 (factors with no data are left out). Then the watchlist boost is added.
 
-## How data is fetched
-Each number has a chain of sources, tried in order until one works (`src/lib/market.ts`):
-real index from FMP → ETF stand-in from Finnhub (e.g. SPY for the S&P 500) → FRED daily close.
-Each tile shows where its number came from. The "Data sources & delays" panel shows which
-providers worked and why any failed. One broken source never breaks the page.
+- **Move:** size of the latest price change.
+- **Volume:** volume compared with normal.
+- **Catalyst:** earnings today, a recent beat or miss, or analyst/guidance/deal news.
+- **Top-down fit:** moving with its sector, plus a bonus when that suits the macro tone.
+- **52-wk range:** close to its 52-week high or low.
+- **Events:** earnings coming up, or rate-sensitive ahead of key data.
 
-Responses are cached on the server (Vercel Data Cache) to stay within free limits:
-Finnhub 5 min, FMP 15 min, FRED 60 min.
+**Bias** (bullish / bearish / watch) adds up simple up/down signals. Stocks with earnings just ahead
+stay "watch".
 
-## Calendar
-- Fed and Bank of England decision dates live in `src/config/calendar.ts`. Add next year's dates when
-  they're published (links are in that file).
-- Economic releases: FMP economic calendar (US, UK, EU) → backup: FRED US release dates.
-- Earnings: Finnhub earnings calendar → backup: FMP. Shown for mega caps (High impact), large caps
-  and anything on the watchlist (`DEFAULT_WATCHLIST` in the same file). Edit `LARGE_CAPS` to change the list.
-- UK data releases aren't available on the free sources unless FMP's economic calendar is on your plan.
-- "This Week" means the next 7 days; "Next 2 Weeks" is days 8–21. All times are UK time.
+## 6. Data delays
 
-## News and earnings results
-- Headlines: Finnhub market news plus company news for each watchlist stock (last 48 hours).
-- A headline is kept only if it matches a market-moving keyword group (rates, inflation, economy, trade,
-  upgrades/downgrades, guidance, earnings, M&A, regulation, market moves) or mentions a watchlist stock.
-  Clickbait ("3 best stocks to buy…") is always dropped. Edit the rules in `src/config/news.ts`.
-- Each headline goes to one card: rates/economy → Macro; M&A/regulation/market moves → Markets;
-  company news → Stocks. At most 5 per card, newest first, with source and UK time.
-- Earnings results: last 14 days for large companies and the watchlist, from Finnhub (backup: FMP).
-  Beat / miss = EPS more than 2% above / below estimate (change `inLinePct`).
+- **FMP:** delayed / end-of-day.
+- **Finnhub:** latest US price, no pre-market prices.
+- **FRED:** previous close, about 1 day behind.
 
-## Stock shortlist and watchlist
-- **Watchlist:** open Stocks to Watch → "Your watchlist" → **Edit**. Type a US ticker (e.g. AMZN) and tap Add;
-  tap a ticker to remove it. It's saved on your device and sent with every refresh (max 15).
-  The starting list is `DEFAULT_WATCHLIST` in `src/config/calendar.ts`.
-- **Stocks scanned:** watchlist first, then large companies reporting this week, mega caps, recent reporters
-  and other large caps. One FMP batch call if your key allows it (up to 60 stocks); otherwise Finnhub for the
-  first 16 (to respect its 60 calls/minute limit).
-- **Scoring weights:** `SETTINGS.scoring` in `src/config/settings.ts`. Each factor scores 0–1 × its weight,
-  scaled to 0–100; watchlist adds a flat boost. Factors:
-  - *Move*: size of the latest price change.
-  - *Volume*: today's volume vs average (FMP) or 10-day vs 3-month average (Finnhub).
-  - *Catalyst*: earnings today, a recent earnings beat/miss, or analyst/guidance/deal news about the stock.
-  - *Top-down fit*: the stock is moving with its sector, weighted by how strong the sector is, with a bonus
-    when that fits the macro tone (risk-on → cyclicals, risk-off → defensives).
-  - *52-wk range*: close to its 52-week high or low.
-  - *Events*: earnings coming up, or a rate-sensitive sector ahead of CPI/jobs/central bank days.
-- **Bias** (bullish / bearish / watch) adds up simple signals: price direction, sector direction, near high/low,
-  upgrades/downgrades, earnings beat/miss. Stocks with earnings just ahead stay "watch".
-- Wording is always "stocks with notable activity to monitor". It never says buy or sell.
+US figures in the morning reflect the previous US session (the US cash market opens 14:30 UK).
+UK company earnings and UK data releases aren't covered by these free sources.
 
-## Changing rules and thresholds
-Everything tunable is in `src/config/settings.ts`: cache times, headline thresholds
-(e.g. what counts as "yields rising"), and the list of sector ETFs.
-Headline wording rules are in `src/lib/rules.ts`.
+## 7. For developers
 
-## Changing the look
-- Colours: `tailwind.config.ts` (`ink`, `sea`, `copper`, `wine`; `up`/`down` for chart bars).
-- Which colour means what: `src/lib/theme.ts`.
-- Fonts: Manrope (headings, `font-display`) and Inter (text), loaded in `src/app/layout.tsx`.
-
-## Tests
-`npm test` runs the rule and data-fallback tests with fake provider responses (no network needed).
-
-## Deploy
-Import this GitHub repo into Vercel, add the environment variables, deploy.
-Every push to the branch redeploys automatically.
+`npm install`, then `npm test` (fake provider responses, no network needed), `npm run typecheck`
+and `npm run build`.

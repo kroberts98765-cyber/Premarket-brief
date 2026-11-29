@@ -18,6 +18,10 @@ const config: Config = {
         down: "#b8475f",
         wine: { 300: "#eba7b4", 400: "#d0707f", 500: "#9a3045", 700: "#5a1f2b", 900: "#3a121b" },
       },
+      keyframes: {
+        indeterminate: { "0%": { transform: "translateX(-100%)" }, "100%": { transform: "translateX(350%)" } },
+      },
+      animation: { indeterminate: "indeterminate 1.3s ease-in-out infinite" },
       fontFamily: {
         display: ['"Manrope"', "system-ui", "-apple-system", "sans-serif"],
         sans: ['"Inter"', "system-ui", "-apple-system", "sans-serif"],

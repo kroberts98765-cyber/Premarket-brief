@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Briefing, DetailItem } from "@/lib/types";
 import { formatUkDateTime, formatUkDay } from "@/lib/time";
 import { bar, glass, toneText, toneWord } from "@/lib/theme";
@@ -66,25 +66,58 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [watchlist, setWatchlist] = useState<string[] | null>(null);
+  const [elapsed, setElapsed] = useState(0);
+  const [toast, setToast] = useState<{ text: string; ok: boolean } | null>(null);
+  const lastGenerated = useRef<string | null>(null);
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [open, setOpen] = useState<Record<SectionId, boolean>>({ macro: false, markets: false, stocks: false, calendar: false });
 
-  const refresh = useCallback(async (list?: string[]) => {
+  const showToast = (text: string, ok: boolean) => {
+    setToast({ text, ok });
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(null), 5000);
+  };
+
+  const refresh = useCallback(async (list?: string[], quiet = false) => {
     setLoading(true);
     setError(null);
+    setElapsed(0);
+    const started = Date.now();
+    const tick = setInterval(() => setElapsed(Math.floor((Date.now() - started) / 1000)), 1000);
+    const abort = new AbortController();
+    const timeout = setTimeout(() => abort.abort(), 65_000);
     try {
       const wl = list ?? loadWatchlist();
-      const res = await fetch(`/api/brief?watchlist=${encodeURIComponent(wl.join(","))}`, { cache: "no-store" });
+      const res = await fetch(`/api/brief?watchlist=${encodeURIComponent(wl.join(","))}`, { cache: "no-store", signal: abort.signal });
       if (res.status === 401) {
         window.location.href = "/login";
         return;
       }
-      if (!res.ok) throw new Error(`Server replied ${res.status}`);
+      if (!res.ok) throw new Error(res.status === 504 ? "the server took too long" : `server replied ${res.status}`);
       const data = (await res.json()) as Briefing;
+      const same = lastGenerated.current === data.generatedAt;
+      lastGenerated.current = data.generatedAt;
       setBrief(data);
       save(data);
+      if (!quiet) {
+        const bad = data.sources.filter((s) => s.state === "failed").length;
+        if (same) showToast("Already up to date (refreshed moments ago)", true);
+        else if (bad) showToast(`Updated · ${bad} source${bad === 1 ? "" : "s"} had problems (details at the bottom)`, false);
+        else showToast(`Updated in ${Math.max(1, Math.round((Date.now() - started) / 1000))}s · all sources working`, true);
+      }
     } catch (e) {
-      setError(`Couldn't refresh (${e instanceof Error ? e.message : "unknown error"}). Showing last saved briefing.`);
+      const msg =
+        e instanceof Error && e.name === "AbortError"
+          ? "it took too long"
+          : e instanceof TypeError
+            ? "couldn't reach the server, check your connection"
+            : e instanceof Error
+              ? e.message
+              : "unknown error";
+      setError(`Couldn't refresh (${msg}). Showing the last saved briefing. Try again in a minute.`);
     } finally {
+      clearInterval(tick);
+      clearTimeout(timeout);
       setLoading(false);
     }
   }, []);
@@ -94,7 +127,7 @@ export default function Dashboard() {
     if (saved) setBrief(saved); // show instantly
     const wl = loadWatchlist();
     setWatchlist(wl);
-    refresh(wl); // then fetch fresh data
+    refresh(wl, true); // then fetch fresh data (no "updated" message on first load)
   }, [refresh]);
 
   const toggle = (id: SectionId) => setOpen((o) => ({ ...o, [id]: !o[id] }));
@@ -112,6 +145,7 @@ export default function Dashboard() {
   const ukLongDate = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", weekday: "long", day: "numeric", month: "long" }).format(
     brief ? new Date(brief.generatedAt) : new Date(),
   );
+  const ageHours = brief ? (Date.now() - new Date(brief.generatedAt).getTime()) / 3_600_000 : 0;
   const heroStats = HERO_PICKS.map((p) => allItems.find((i) => i.label.startsWith(p))).filter(Boolean) as DetailItem[];
 
   return (
@@ -139,12 +173,31 @@ export default function Dashboard() {
             className="flex h-11 shrink-0 items-center gap-2 rounded-full bg-gradient-to-r from-copper-500 to-wine-500 px-4 text-sm font-medium text-white shadow-lg shadow-wine-900/40 active:opacity-80 disabled:opacity-60"
           >
             <svg className={loading ? "animate-spin" : ""} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M20 12a8 8 0 11-2.3-5.7M20 4v5h-5" /></svg>
-            <span className="hidden sm:inline">{loading ? "Refreshing" : "Refresh"}</span>
+            <span className="hidden sm:inline">{loading ? `Refreshing${elapsed >= 2 ? ` ${elapsed}s` : ""}` : "Refresh"}</span>
           </button>
         </div>
+        {loading && (
+          <div className="mx-6 mt-1.5 h-0.5 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-label="Refreshing">
+            <div className="h-full w-1/3 animate-indeterminate rounded-full bg-gradient-to-r from-copper-400 to-wine-400" />
+          </div>
+        )}
       </header>
 
-      <main className="space-y-4 px-4 pt-2">
+      {toast && (
+        <div className="pointer-events-none fixed inset-x-0 bottom-24 z-30 flex justify-center px-4 pb-[env(safe-area-inset-bottom)]" role="status">
+          <p className={`rounded-full px-4 py-2 text-sm shadow-xl ring-1 backdrop-blur-xl ${toast.ok ? "bg-ink-800/95 text-sea-300 ring-sea-400/30" : "bg-ink-800/95 text-copper-300 ring-copper-400/30"}`}>
+            {toast.text}
+          </p>
+        </div>
+      )}
+
+      <main className={`space-y-4 px-4 pt-2 transition-opacity ${loading && brief ? "opacity-70" : ""}`} aria-busy={loading}>
+        {loading && <p className="text-center text-xs text-slate-400">Fetching market data, calendar, news and scores…{elapsed >= 8 ? " (first refresh of the day can take up to 30s)" : ""}</p>}
+        {!loading && brief && ageHours >= 6 && (
+          <p className="rounded-2xl bg-white/5 p-3 text-sm text-slate-300 ring-1 ring-white/10">
+            This briefing is from {formatUkDateTime(brief.generatedAt)} UK. Tap Refresh for the latest.
+          </p>
+        )}
         {error && <p className="rounded-2xl bg-wine-500/15 p-3 text-sm text-wine-300 ring-1 ring-wine-400/30">{error}</p>}
         {failed.length > 0 && (
           <p className="rounded-2xl bg-copper-500/10 p-3 text-sm text-copper-300 ring-1 ring-copper-400/30">
@@ -153,7 +206,12 @@ export default function Dashboard() {
         )}
 
         {!brief ? (
-          <p className="py-16 text-center text-lg text-slate-500">Loading briefing…</p>
+          <div className="space-y-4" aria-hidden>
+            <div className="h-44 animate-pulse rounded-3xl bg-white/[0.06]" />
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="h-24 animate-pulse rounded-3xl bg-white/[0.045]" />
+            ))}
+          </div>
         ) : (
           <>
             {/* Hero banner: today's tone at a glance */}
@@ -223,6 +281,10 @@ export default function Dashboard() {
 
             <section className={`rounded-3xl p-5 text-xs text-slate-400 ${glass}`}>
               <h2 className="mb-3 text-[11px] font-medium uppercase tracking-[0.18em]">Data sources & delays</h2>
+              <p className="mb-3 text-slate-500">
+                Refresh asks every source again. To stay within free limits, each source&apos;s answer is reused for a short time: prices about 5 min, index
+                levels 15 min, news 10 min, calendars 3 hours, 52-week data 1 day.
+              </p>
               <ul className="space-y-1.5">
                 {brief.sources.map((s) => (
                   <li key={s.name} className="flex flex-col gap-0.5 border-b border-white/5 pb-1.5 last:border-0 sm:flex-row sm:justify-between sm:gap-3">
