@@ -7,6 +7,7 @@ import { bar, glass, toneText, toneWord } from "@/lib/theme";
 import Card from "./Card";
 import { EventList, ItemList, SectorBars, StockTabs } from "./Details";
 import { NewsList, ResultsList } from "./News";
+import { CalendarPreview, MacroPreview, MarketsPreview, StocksPreview } from "./Previews";
 import WatchlistEditor from "./WatchlistEditor";
 import { DEFAULT_WATCHLIST } from "@/config/calendar";
 import { SETTINGS } from "@/config/settings";
@@ -149,12 +150,12 @@ export default function Dashboard() {
   const heroStats = HERO_PICKS.map((p) => allItems.find((i) => i.label.startsWith(p))).filter(Boolean) as DetailItem[];
 
   return (
-    <div className="mx-auto max-w-3xl pb-32">
+    <div className="mx-auto max-w-6xl pb-32">
       <header className="sticky top-0 z-20 bg-gradient-to-b from-ink via-ink/90 to-transparent px-4 pb-4 pt-[max(0.9rem,env(safe-area-inset-top))]">
         <div className={`flex items-center gap-3 rounded-full py-2 pl-5 pr-2 ${bar}`}>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <h1 className="truncate font-display text-lg font-semibold leading-none tracking-tight">Pre-Market Brief</h1>
+              <h1 className="truncate font-display text-lg font-semibold leading-none tracking-tight">The Market Brief</h1>
               {(brief?.sampleMode || partlySample) && (
                 <span className="shrink-0 whitespace-nowrap rounded-full bg-copper-500/20 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-copper-300 ring-1 ring-copper-400/30">
                   {brief?.sampleMode ? "Sample data" : "Partly sample"}
@@ -207,27 +208,33 @@ export default function Dashboard() {
 
         {!brief ? (
           <div className="space-y-4" aria-hidden>
-            <div className="h-44 animate-pulse rounded-3xl bg-white/[0.06]" />
-            {[0, 1, 2, 3].map((i) => (
-              <div key={i} className="h-24 animate-pulse rounded-3xl bg-white/[0.045]" />
-            ))}
+            <div className="h-28 animate-pulse rounded-3xl bg-white/[0.06]" />
+            <div className="grid gap-4 md:grid-cols-2">
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i} className="h-40 animate-pulse rounded-3xl bg-white/[0.045]" />
+              ))}
+            </div>
           </div>
         ) : (
           <>
             {/* Hero banner: today's tone at a glance */}
-            <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-sea-700 via-ink-700 to-copper-700 p-5 ring-1 ring-white/10 sm:p-6">
+            <section className="relative grid items-center gap-4 overflow-hidden rounded-3xl bg-gradient-to-br from-sea-700 via-ink-700 to-copper-700 p-4 ring-1 ring-white/10 sm:p-5 md:grid-cols-[minmax(0,15rem)_1fr]">
               <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-copper-500/40 blur-3xl" />
               <div className="pointer-events-none absolute -bottom-20 left-10 h-48 w-48 rounded-full bg-wine-500/30 blur-3xl" />
-              <p className="relative text-[11px] font-medium uppercase tracking-[0.2em] text-copper-200">{ukLongDate} · Today&apos;s tone</p>
-              <h2 className="relative mt-2 font-display text-4xl font-medium leading-none tracking-tight text-white sm:text-5xl">{toneWord[brief.macro.tone]}</h2>
+              <div className="relative">
+                <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-copper-200">{ukLongDate}</p>
+                <p className="mt-1 text-[10px] uppercase tracking-[0.2em] text-slate-300">Today&apos;s tone</p>
+                <h2 className="mt-1 font-display text-3xl font-medium leading-none tracking-tight text-white">{toneWord[brief.macro.tone]}</h2>
+              </div>
+              <div className="relative min-w-0">
               {nextBig && (
-                <p className="relative mt-3 text-sm text-slate-200">
-                  Next big event: <span className="text-white">{nextBig.title}</span>
+                <p className="text-sm text-slate-200">
+                  <span className="text-slate-400">Next big event:</span> <span className="text-white">{nextBig.title}</span>
                   <span className="text-slate-300"> · {formatUkDay(nextBig.date)}{nextBig.time && ` ${nextBig.time}`}</span>
                 </p>
               )}
               {heroStats.length > 0 && (
-                <div className="no-scrollbar relative -mx-1 mt-5 flex gap-2 overflow-x-auto px-1">
+                <div className="no-scrollbar -mx-1 mt-3 flex gap-2 overflow-x-auto px-1 md:flex-wrap md:overflow-visible">
                   {heroStats.map((s) => (
                     <span key={s.label} className="shrink-0 rounded-full bg-black/25 px-3.5 py-2 text-xs ring-1 ring-white/10 backdrop-blur">
                       <span className="text-slate-300">{s.label}</span>
@@ -237,18 +244,21 @@ export default function Dashboard() {
                   ))}
                 </div>
               )}
+              </div>
             </section>
 
-            <Card id="macro" label="1 · Macro" headline={brief.macro.headline} tone={brief.macro.tone} sample={brief.macro.sample} open={open.macro} onToggle={() => toggle("macro")}>
+            <div className="grid items-stretch gap-4 md:grid-cols-2">
+
+            <Card id="macro" label="1 · Macro" headline={brief.macro.headline} tone={brief.macro.tone} sample={brief.macro.sample} open={open.macro} wide={open.markets} onToggle={() => toggle("macro")} preview={<MacroPreview macro={brief.macro} />}>
               <ItemList items={brief.macro.items} notes={brief.macro.notes} />
               <NewsList title="Macro headlines" items={brief.macro.news} />
             </Card>
-            <Card id="markets" label="2 · Markets & Sectors" headline={brief.markets.headline} tone={brief.markets.tone} sample={brief.markets.sample} open={open.markets} onToggle={() => toggle("markets")}>
+            <Card id="markets" label="2 · Markets & Sectors" headline={brief.markets.headline} tone={brief.markets.tone} sample={brief.markets.sample} open={open.markets} wide={open.macro} onToggle={() => toggle("markets")} preview={<MarketsPreview markets={brief.markets} />}>
               <ItemList items={brief.markets.items} notes={brief.markets.notes} />
               <SectorBars sectors={brief.markets.sectors ?? []} />
               <NewsList title="Market headlines" items={brief.markets.news} />
             </Card>
-            <Card id="stocks" label="3 · Stocks to Watch" headline={brief.stocks.headline} sample={brief.stocks.sample && (brief.sampleMode || (!brief.stocks.news && !brief.stocks.results))} open={open.stocks} onToggle={() => toggle("stocks")}>
+            <Card id="stocks" label="3 · Stocks to Watch" headline={brief.stocks.headline} sample={brief.stocks.sample && (brief.sampleMode || (!brief.stocks.news && !brief.stocks.results))} open={open.stocks} wide={open.calendar} onToggle={() => toggle("stocks")} preview={<StocksPreview stocks={brief.stocks} />}>
               <p className="mb-3 text-xs text-slate-500">
                 Stocks with notable activity to monitor. Not recommendations.
                 {brief.stocks.sample && !brief.sampleMode && (brief.stocks.news || brief.stocks.results) && (
@@ -270,7 +280,7 @@ export default function Dashboard() {
               <NewsList title="Company news" items={brief.stocks.news} />
               <ResultsList items={brief.stocks.results} />
             </Card>
-            <Card id="calendar" label="4 · Calendar" headline={brief.calendar.headline} sample={brief.calendar.sample} open={open.calendar} onToggle={() => toggle("calendar")}>
+            <Card id="calendar" label="4 · Calendar" headline={brief.calendar.headline} sample={brief.calendar.sample} open={open.calendar} wide={open.stocks} onToggle={() => toggle("calendar")} preview={<CalendarPreview calendar={brief.calendar} />}>
               <EventList title="Today" events={brief.calendar.today} />
               <EventList title="This Week (next 7 days)" events={brief.calendar.thisWeek} />
               <EventList title="Next 2 Weeks" events={brief.calendar.next2Weeks} />
@@ -278,6 +288,7 @@ export default function Dashboard() {
                 <p key={n} className="mt-2 text-xs text-slate-500">{n}</p>
               ))}
             </Card>
+            </div>
 
             <section className={`rounded-3xl p-5 text-xs text-slate-400 ${glass}`}>
               <h2 className="mb-3 text-[11px] font-medium uppercase tracking-[0.18em]">Data sources & delays</h2>

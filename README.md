@@ -1,4 +1,4 @@
-# Pre-Market Brief
+# The Market Brief
 
 A private, top-down pre-market dashboard for a UK-based swing and day trader:
 **Macro → Markets & Sectors → Stocks to Watch → Calendar**, in short readable chunks.

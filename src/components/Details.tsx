@@ -8,7 +8,7 @@ import { biasPill, impactPill, toneText } from "@/lib/theme";
 export function ItemList({ items, notes }: { items: DetailItem[]; notes?: string[] }) {
   return (
     <div>
-      <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+      <ul className={`grid grid-cols-2 gap-2.5 ${items.length === 4 ? "lg:grid-cols-4" : "sm:grid-cols-3"}`}>
         {items.map((it) => (
           <li key={it.label} className="rounded-2xl bg-black/20 p-3.5 ring-1 ring-white/5">
             <p className="text-[11px] uppercase tracking-wider text-slate-400">{it.label}</p>
