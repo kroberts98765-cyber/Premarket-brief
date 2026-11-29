@@ -114,3 +114,24 @@ describe("FMP treasury rates for the 10-year", () => {
     vi.unstubAllEnvs();
   });
 });
+
+describe("Standby sources", () => {
+  it("a keyed provider that was never needed shows as standby, not failed", async () => {
+    vi.stubEnv("FINNHUB_API_KEY", "fh");
+    vi.stubEnv("FRED_API_KEY", "fred");
+    vi.stubEnv("FMP_API_KEY", "fmp");
+    // FMP answers everything (incl. treasury), so FRED is never asked
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => {
+      if (url.includes("treasury-rates")) return json([{ date: "2026-11-27", year10: 4.9 }, { date: "2026-11-26", year10: 4.85 }]);
+      if (url.includes("financialmodelingprep")) return json([{ price: 100, change: 1, changePercentage: 1 }]);
+      return fakeProviders(url);
+    }));
+    const b = await buildBriefing();
+    const fred = b.sources.find((s) => s.name.startsWith("FRED"))!;
+    expect(fred.state).toBe("off");
+    expect(fred.detail).toContain("standby");
+    expect(b.sources.filter((s) => s.state === "failed")).toHaveLength(0);
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
+});

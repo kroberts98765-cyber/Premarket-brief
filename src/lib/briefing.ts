@@ -29,6 +29,8 @@ function providerStatus(keys: Keys, rec: Recorder): SourceStatus[] {
   return PROVIDERS.map(({ id, name, delay }) => {
     const s = rec.get(id);
     if (!keys[id]) return { name, state: "off", sample: false, delay, detail: "no key added" };
+    // Key is set but every number came from an earlier source in the chain: not a failure.
+    if (s.attempts === 0) return { name, state: "off", sample: false, delay, detail: "on standby: backup source, not needed this time" };
     if (s.ok > 0) {
       const failed = s.attempts - s.ok;
       const why = rec.summary(id);
