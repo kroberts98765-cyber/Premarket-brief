@@ -74,7 +74,7 @@ export function sampleBriefing(now = new Date()): Briefing {
     stocks: {
       headline: "3 stocks with notable activity to monitor today",
       today: [
-        { ticker: "SMPL", name: "Sample Corp", score: 78, reason: "Up 4% pre-market on twice normal volume ahead of earnings.", catalyst: "Earnings after close", bias: "bullish" },
+        { ticker: "SMPL", name: "Sample Corp", score: 78, reason: "Up 4% pre-market on twice normal volume ahead of earnings.", catalyst: "Earnings after close", bias: "bullish", breakdown: [{ label: "Move", points: 25 }, { label: "Volume", points: 15 }, { label: "Catalyst", points: 25 }, { label: "Top-down fit", points: 13 }] },
         { ticker: "DEMO", name: "Demo Industries", score: 64, reason: "Near its 52-week high while its sector leads the market.", catalyst: "Sector strength", bias: "watch" },
         { ticker: "TEST", name: "Test Holdings", score: 58, reason: "Down 3% after an analyst downgrade.", catalyst: "Downgrade", bias: "bearish" },
       ],

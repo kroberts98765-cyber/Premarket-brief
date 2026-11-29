@@ -3,7 +3,11 @@ import { sampleBriefing } from "./sampleData";
 import { fetchMarketSnapshot, type Keys } from "./market";
 import { buildMacro, buildMarkets } from "./rules";
 import { buildCalendar } from "./calendarBuild";
-import { buildNews } from "./newsBuild";
+import { buildNews, mentions } from "./newsBuild";
+import { buildStocks } from "./stocksBuild";
+import { DEFAULT_WATCHLIST } from "@/config/calendar";
+import { SETTINGS } from "@/config/settings";
+import { ukToday } from "./time";
 import { Recorder, type Provider } from "./sources/http";
 
 function readKeys(): Keys {
@@ -42,7 +46,17 @@ function providerStatus(keys: Keys, rec: Recorder): SourceStatus[] {
   });
 }
 
-export async function buildBriefing(): Promise<Briefing> {
+/** Clean up a watchlist sent from the browser: tickers only, max length. */
+export function cleanWatchlist(raw?: string | null): string[] {
+  if (raw == null) return DEFAULT_WATCHLIST;
+  const list = raw
+    .split(",")
+    .map((s) => s.trim().toUpperCase())
+    .filter((s) => /^[A-Z][A-Z0-9.\-]{0,9}$/.test(s));
+  return [...new Set(list)].slice(0, SETTINGS.scoring.watchlistMax);
+}
+
+export async function buildBriefing(watchlist: string[] = DEFAULT_WATCHLIST): Promise<Briefing> {
   const sample = sampleBriefing();
   const keys = readKeys();
   if (isSampleMode(keys)) return sample;
@@ -51,31 +65,45 @@ export async function buildBriefing(): Promise<Briefing> {
     const rec = new Recorder();
     const [snap, calendar, news] = await Promise.all([
       fetchMarketSnapshot(keys, rec),
-      buildCalendar(keys, rec).catch(() => null),
-      buildNews(keys, rec).catch(() => null),
+      buildCalendar(keys, rec, new Date(), watchlist).catch(() => null),
+      buildNews(keys, rec, new Date(), watchlist).catch(() => null),
     ]);
     const macro = buildMacro(snap);
     const markets = buildMarkets(snap);
 
+    // Stage 5: score stocks using everything gathered above (top-down: macro → sectors → stocks).
+    const calEvents = calendar ? [...calendar.today, ...calendar.thisWeek, ...calendar.next2Weeks] : [];
+    const shortlist = await buildStocks(keys, rec, {
+      today: ukToday(),
+      now: new Date(),
+      watchlist,
+      sectors: snap.sectors,
+      macroTone: macro?.tone ?? "neutral",
+      earnings: calEvents.filter((e) => e.kind === "earnings" && e.symbol).map((e) => ({ symbol: e.symbol!, date: e.date, time: e.time })),
+      highImpactDates: calEvents.filter((e) => e.kind !== "earnings" && e.impact === "High").map((e) => e.date),
+      news: news?.headlines ?? [],
+      results: news?.allResults ?? [],
+      mentions,
+    }).catch(() => null);
     const brief: Briefing = {
       ...sample,
       generatedAt: new Date().toISOString(),
       macro: { ...(macro ?? { ...sample.macro, sample: true }), news: news?.newsOk ? news.macro : undefined },
       markets: { ...(markets ?? { ...sample.markets, sample: true }), news: news?.newsOk ? news.markets : undefined },
-      // Stock shortlist arrives in Stage 5; company news and earnings results are live now.
       stocks: {
-        ...sample.stocks,
-        sample: true,
+        ...(shortlist ? { headline: shortlist.headline, today: shortlist.today, week: shortlist.week } : { ...sample.stocks, sample: true }),
         news: news?.newsOk ? news.stocks : undefined,
         results: news?.resultsOk ? news.results : undefined,
       },
       calendar: calendar ?? { ...sample.calendar, sample: true },
       sources: [
         ...providerStatus(keys, rec),
-        { name: "Stock shortlist", state: "off", sample: true, delay: "Sample data until Stage 5" },
+        shortlist
+          ? { name: `Stock shortlist (${shortlist.scanned} stocks scanned)`, state: "ok" as const, sample: false, delay: "Scored from the data above" }
+          : { name: "Stock shortlist", state: "failed" as const, sample: true, delay: "Showing sample stocks", detail: "no stock prices available" },
       ],
     };
-    brief.sampleMode = !macro && !markets && !calendar && !news?.newsOk && !news?.resultsOk;
+    brief.sampleMode = !macro && !markets && !calendar && !news?.newsOk && !news?.resultsOk && !shortlist;
     return brief;
   } catch (err) {
     // Never let a failure break the page: fall back to sample data.

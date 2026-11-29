@@ -50,7 +50,9 @@ describe("buildBriefing", () => {
 
     expect(b.sampleMode).toBe(false);
     expect(b.macro.sample).toBeUndefined();
-    expect(b.stocks.sample).toBe(true);
+    // Shortlist is now live (scored from Finnhub quotes in this fake)
+    expect(b.stocks.sample).toBeUndefined();
+    expect(b.stocks.today.length).toBeGreaterThan(0);
     // FMP failed (402) so S&P came from the SPY proxy on Finnhub
     const spx = b.markets.items.find((i) => i.label === "S&P 500")!;
     expect(spx.source).toContain("SPY proxy");

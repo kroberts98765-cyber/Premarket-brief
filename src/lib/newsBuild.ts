@@ -6,12 +6,18 @@ import type { Recorder } from "./sources/http";
 import { finnhubCompanyNews, finnhubMarketNews, type RawNews } from "./sources/news";
 import { finnhubEarnings, fmpEarnings, type RawEarning } from "./sources/calendar";
 import { addDays, ukToday } from "./time";
+import { SETTINGS } from "@/config/settings";
+import type { ScoredHeadline } from "./scoring";
 
 export interface NewsBundle {
   macro: NewsItem[];
   markets: NewsItem[];
   stocks: NewsItem[];
   results: EarningsResult[];
+  /** Every kept headline (not just the top 5), for the stock scorer. */
+  headlines: ScoredHeadline[];
+  /** Every recent result for large companies / watchlist (not just the top 5). */
+  allResults: EarningsResult[];
   /** false = source unavailable (as opposed to "nothing notable"). */
   newsOk: boolean;
   resultsOk: boolean;
@@ -94,7 +100,8 @@ export function pickNews(raw: RawNews[], watchlist: string[], now = new Date()) 
       .slice(0, NEWS.maxPerSection)
       .sort((a, b) => b.datetime.localeCompare(a.datetime))
       .map(({ score: _s, card: _c, ...item }) => item);
-  return { macro: top("macro"), markets: top("markets"), stocks: top("stocks") };
+  const headlines: ScoredHeadline[] = kept.map((n) => ({ headline: n.headline, tags: n.tags, datetime: n.datetime, source: n.source }));
+  return { macro: top("macro"), markets: top("markets"), stocks: top("stocks"), headlines };
 }
 
 const money = (n: number) => (Math.abs(n) >= 1e9 ? `$${(n / 1e9).toFixed(1)}bn` : `$${(n / 1e6).toFixed(0)}m`);
@@ -134,7 +141,7 @@ export function toResult(r: RawEarning, watchlist: string[]): EarningsResult | n
   };
 }
 
-export function pickResults(raw: RawEarning[], watchlist: string[]): EarningsResult[] {
+export function pickResults(raw: RawEarning[], watchlist: string[], limit: number = NEWS.maxResults): EarningsResult[] {
   const wl = new Set(watchlist.map((s) => s.toUpperCase()));
   const big = new Set([...MEGA_CAPS, ...LARGE_CAPS]);
   const seen = new Set<string>();
@@ -149,7 +156,7 @@ export function pickResults(raw: RawEarning[], watchlist: string[]): EarningsRes
     .map((r) => toResult(r, watchlist))
     .filter((x): x is EarningsResult => !!x)
     .sort((a, b) => Number(!!b.watchlist) - Number(!!a.watchlist) || b.date.localeCompare(a.date))
-    .slice(0, NEWS.maxResults)
+    .slice(0, limit)
     .sort((a, b) => b.date.localeCompare(a.date));
 }
 
@@ -160,7 +167,7 @@ export async function buildNews(keys: Keys, rec: Recorder, now = new Date(), wat
   const newsJobs: Promise<RawNews[] | null>[] = [];
   if (keys.finnhub) {
     newsJobs.push(finnhubMarketNews(keys.finnhub, rec).catch(() => null));
-    for (const s of watchlist) newsJobs.push(finnhubCompanyNews(keys.finnhub, s, from, today, rec).catch(() => null));
+    for (const s of watchlist.slice(0, SETTINGS.scoring.companyNewsMax)) newsJobs.push(finnhubCompanyNews(keys.finnhub, s, from, today, rec).catch(() => null));
   }
 
   const resultsJob = (async () => {
@@ -177,6 +184,7 @@ export async function buildNews(keys: Keys, rec: Recorder, now = new Date(), wat
   return {
     ...picked,
     results: pickResults(rawResults ?? [], watchlist),
+    allResults: pickResults(rawResults ?? [], watchlist, 500),
     newsOk: okLists.length > 0,
     resultsOk: rawResults !== null,
   };

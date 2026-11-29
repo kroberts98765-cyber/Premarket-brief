@@ -50,6 +50,7 @@ export function earningsToEvents(raw: RawEarning[], watchlist: string[]): Calend
       date: r.date,
       time: r.hour ? HOUR[r.hour.toLowerCase()] : undefined,
       title: `${sym} earnings`,
+      symbol: sym,
       region: "US",
       impact,
       kind: "earnings",

@@ -7,8 +7,30 @@ import { bar, glass, toneText, toneWord } from "@/lib/theme";
 import Card from "./Card";
 import { EventList, ItemList, SectorBars, StockTabs } from "./Details";
 import { NewsList, ResultsList } from "./News";
+import WatchlistEditor from "./WatchlistEditor";
+import { DEFAULT_WATCHLIST } from "@/config/calendar";
+import { SETTINGS } from "@/config/settings";
 
 const STORAGE_KEY = "pmb:lastBriefing:v2";
+const WATCHLIST_KEY = "pmb:watchlist:v1";
+
+function loadWatchlist(): string[] {
+  try {
+    const raw = localStorage.getItem(WATCHLIST_KEY);
+    const list = raw ? (JSON.parse(raw) as unknown) : null;
+    return Array.isArray(list) ? list.filter((x): x is string => typeof x === "string") : DEFAULT_WATCHLIST;
+  } catch {
+    return DEFAULT_WATCHLIST;
+  }
+}
+
+function saveWatchlist(list: string[]) {
+  try {
+    localStorage.setItem(WATCHLIST_KEY, JSON.stringify(list));
+  } catch {
+    /* not important */
+  }
+}
 
 function loadSaved(): Briefing | null {
   try {
@@ -43,13 +65,15 @@ export default function Dashboard() {
   const [brief, setBrief] = useState<Briefing | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [watchlist, setWatchlist] = useState<string[] | null>(null);
   const [open, setOpen] = useState<Record<SectionId, boolean>>({ macro: false, markets: false, stocks: false, calendar: false });
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (list?: string[]) => {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/brief", { cache: "no-store" });
+      const wl = list ?? loadWatchlist();
+      const res = await fetch(`/api/brief?watchlist=${encodeURIComponent(wl.join(","))}`, { cache: "no-store" });
       if (res.status === 401) {
         window.location.href = "/login";
         return;
@@ -68,7 +92,9 @@ export default function Dashboard() {
   useEffect(() => {
     const saved = loadSaved();
     if (saved) setBrief(saved); // show instantly
-    refresh(); // then fetch fresh data
+    const wl = loadWatchlist();
+    setWatchlist(wl);
+    refresh(wl); // then fetch fresh data
   }, [refresh]);
 
   const toggle = (id: SectionId) => setOpen((o) => ({ ...o, [id]: !o[id] }));
@@ -107,7 +133,7 @@ export default function Dashboard() {
           </div>
           <button
             type="button"
-            onClick={refresh}
+            onClick={() => refresh()}
             disabled={loading}
             aria-label="Refresh"
             className="flex h-11 shrink-0 items-center gap-2 rounded-full bg-gradient-to-r from-copper-500 to-wine-500 px-4 text-sm font-medium text-white shadow-lg shadow-wine-900/40 active:opacity-80 disabled:opacity-60"
@@ -168,10 +194,21 @@ export default function Dashboard() {
               <p className="mb-3 text-xs text-slate-500">
                 Stocks with notable activity to monitor. Not recommendations.
                 {brief.stocks.sample && !brief.sampleMode && (brief.stocks.news || brief.stocks.results) && (
-                  <span className="ml-1 text-copper-300">Shortlist is sample data until Stage 5; news and results below are live.</span>
+                  <span className="ml-1 text-copper-300">Shortlist is sample data (stock prices unavailable); news and results below are live.</span>
                 )}
               </p>
               <StockTabs today={brief.stocks.today} week={brief.stocks.week} />
+              {watchlist && (
+                <WatchlistEditor
+                  list={watchlist}
+                  max={SETTINGS.scoring.watchlistMax}
+                  onChange={(next) => {
+                    setWatchlist(next);
+                    saveWatchlist(next);
+                    refresh(next);
+                  }}
+                />
+              )}
               <NewsList title="Company news" items={brief.stocks.news} />
               <ResultsList items={brief.stocks.results} />
             </Card>

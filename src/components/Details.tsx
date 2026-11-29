@@ -102,7 +102,14 @@ export function StockTabs({ today, week }: { today: StockIdea[]; week: StockIdea
             <li key={s.ticker} className="rounded-2xl bg-black/20 p-4 ring-1 ring-white/5">
               <div className="flex items-start gap-3">
                 <div className="min-w-0 flex-1">
-                  <p className="font-display text-xl font-medium leading-none tracking-wide text-slate-50">{s.ticker}</p>
+                  <p className="flex items-center gap-2 font-display text-xl font-medium leading-none tracking-wide text-slate-50">
+                    {s.ticker}
+                    {s.watchlist && (
+                      <span className="rounded-full bg-sea-500/20 px-1.5 py-px font-sans text-[9px] uppercase tracking-wider text-sea-300 ring-1 ring-sea-400/30">
+                        Watchlist
+                      </span>
+                    )}
+                  </p>
                   <p className="mt-1 truncate text-[11px] uppercase tracking-wider text-slate-400">{s.name}</p>
                 </div>
                 <span
@@ -117,6 +124,11 @@ export function StockTabs({ today, week }: { today: StockIdea[]; week: StockIdea
                 <span className="truncate text-xs text-slate-500">Catalyst: {s.catalyst}</span>
                 <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs capitalize ${biasPill[s.bias]}`}>{s.bias}</span>
               </div>
+              {s.breakdown && s.breakdown.length > 0 && (
+                <p className="mt-2 text-[10px] leading-relaxed text-slate-500">
+                  Score: {s.breakdown.map((b) => `${b.label} ${b.label === "Watchlist" ? "+" : ""}${b.points}`).join(" · ")}
+                </p>
+              )}
             </li>
           ))}
         </ul>

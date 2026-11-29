@@ -65,6 +65,9 @@ export interface StockIdea {
   reason: string;
   catalyst: string;
   bias: Bias;
+  watchlist?: boolean;
+  /** Points per factor, e.g. [{ label: "Move", points: 18 }] */
+  breakdown?: { label: string; points: number }[];
 }
 
 export interface CalendarEvent {
@@ -76,6 +79,8 @@ export interface CalendarEvent {
   region?: string;
   impact: Impact;
   kind: "economic" | "earnings" | "central-bank";
+  /** Ticker, for earnings rows. */
+  symbol?: string;
   /** Extra line, e.g. "Forecast 3.1% · Previous 3.0%" or "EPS est. $1.23". */
   detail?: string;
   /** True when this company is on your watchlist. */

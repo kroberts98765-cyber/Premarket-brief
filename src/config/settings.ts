@@ -48,7 +48,41 @@ export const SETTINGS = {
     { symbol: "XLRE", name: "Real Estate", group: "defensive" },
   ] as const,
 
-  // Stage 5 will add the stock scoring weights here.
+  /**
+   * STOCK SHORTLIST SCORING
+   * Each factor scores 0–1, is multiplied by its weight, and the total is scaled to 0–100.
+   * Factors with no data (e.g. no volume available) are left out rather than counted as zero.
+   */
+  scoring: {
+    today: { move: 25, volume: 15, catalyst: 25, topDown: 15, range: 10, events: 10 },
+    week: { move: 10, volume: 15, catalyst: 20, topDown: 25, range: 15, events: 15 },
+    /** Points added for stocks on your watchlist (after scaling). */
+    watchlistBoost: 10,
+    /** A move this big (%) scores full marks for "move". */
+    movePctFull: 4,
+    /** Volume at this multiple of average scores full marks for "volume". */
+    volumeRatioFull: 2,
+    /** Within this % of the 52-week high/low = full marks; beyond farRangePct = zero. */
+    nearRangePct: 3,
+    farRangePct: 10,
+    /** A move of at least this % counts towards a bullish/bearish bias. */
+    biasMovePct: 1,
+    /** Stocks scoring below this aren't shown. */
+    minScore: 25,
+    maxPerList: 10,
+    /** Sectors that react most to rates/inflation news (for the "events" factor). */
+    rateSensitiveSectors: ["XLF", "XLRE", "XLU", "XLK"],
+    /**
+     * How many stocks to scan: with FMP batch quotes (1 call total), or with Finnhub (2 calls per stock).
+     * Finnhub allows 60 calls/min; the rest of the briefing uses ~22, so 16 stocks (~32 calls) keeps a
+     * cold first refresh under the limit. 52-week data is cached for a day, so later refreshes use far fewer.
+     */
+    universeMaxFmp: 60,
+    universeMaxFinnhub: 16,
+    /** Watchlist limits. Company news is fetched for the first `companyNewsMax` watchlist stocks. */
+    watchlistMax: 15,
+    companyNewsMax: 8,
+  },
 } as const;
 
 export type SectorGroup = "cyclical" | "defensive";
