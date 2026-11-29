@@ -1,4 +1,4 @@
-import { NEWS, NEWS_NOISE, NEWS_RULES, type NewsCard } from "@/config/news";
+import { COMPANY_NAMES, NEWS, NEWS_NOISE, NEWS_RULES, type NewsCard } from "@/config/news";
 import { DEFAULT_WATCHLIST, LARGE_CAPS, MEGA_CAPS } from "@/config/calendar";
 import type { EarningsResult, NewsItem } from "./types";
 import type { Keys } from "./market";
@@ -22,6 +22,15 @@ const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]/g, "").replace(/
 
 type Scored = NewsItem & { score: number; card: NewsCard };
 
+const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** Does the headline actually mention this company (ticker in capitals, or a known name)? */
+export function mentions(headline: string, ticker: string): boolean {
+  const t = ticker.toUpperCase();
+  if (new RegExp(`(^|[^A-Za-z])\\$?${escape(t)}([^A-Za-z]|$)`).test(headline)) return true;
+  return (COMPANY_NAMES[t] ?? []).some((name) => new RegExp(`\\b${escape(name)}`, "i").test(headline));
+}
+
 /** Score one headline with the keyword rules. Returns null for noise. */
 export function classify(n: RawNews, watchlist: string[], now: Date): Scored | null {
   const ageH = (now.getTime() / 1000 - n.datetime) / 3600;
@@ -34,7 +43,10 @@ export function classify(n: RawNews, watchlist: string[], now: Date): Scored | n
     .split(",")
     .map((s) => s.trim().toUpperCase())
     .filter(Boolean);
-  const tickers = [...new Set([n.symbol?.toUpperCase(), ...related].filter((s): s is string => !!s && wl.has(s)))];
+  // Only count a watchlist company if the headline is really about it (feeds often tag loosely related stories).
+  // Any watchlist company named in the headline counts, whether or not the feed tagged it.
+  const candidates = new Set([n.symbol?.toUpperCase(), ...related, ...wl].filter((s): s is string => !!s && wl.has(s)));
+  const tickers = [...candidates].filter((s) => mentions(n.headline, s));
 
   // Headline matches count fully; summary-only matches count half (summaries are noisier).
   const hits = NEWS_RULES.map((r) => ({ r, inHead: r.match.test(n.headline), inBody: !!n.summary && r.match.test(n.summary) })).filter(
@@ -47,7 +59,7 @@ export function classify(n: RawNews, watchlist: string[], now: Date): Scored | n
 
   // Card: watchlist/company news goes to Stocks; otherwise the strongest headline rule decides.
   const best = [...hits].sort((a, b) => Number(b.inHead) - Number(a.inHead) || b.r.weight - a.r.weight)[0];
-  const card: NewsCard = tickers.length || n.symbol ? "stocks" : (best?.r.card ?? "markets");
+  const card: NewsCard = tickers.length ? "stocks" : (best?.r.card ?? "markets");
 
   const headTags = hits.filter((h) => h.inHead).map((h) => h.r.tag);
   const tags = [...tickers, ...headTags].slice(0, 3);

@@ -21,7 +21,7 @@ export class Recorder {
   get(p: Provider) {
     return this.stats[p];
   }
-  /** Failures grouped by reason, e.g. "not included in free plan: GBPUSD, GCUSD". */
+  /** Failures grouped by reason, e.g. "not available with this key: GBPUSD, GCUSD". */
   summary(p: Provider): string | undefined {
     const e = this.stats[p].errors;
     if (e.length === 0) return undefined;
@@ -42,8 +42,8 @@ export class Recorder {
 /** Turn an HTTP status into a short plain-English reason. Never includes the URL (it contains the key). */
 function reason(status: number): string {
   if (status === 401) return "key rejected";
-  if (status === 402 || status === 403) return "not included in free plan";
-  if (status === 429) return "free-tier rate limit reached";
+  if (status === 402 || status === 403) return "not available with this key";
+  if (status === 429) return "rate limit reached, try again shortly";
   if (status >= 500) return "provider is having problems";
   return `error ${status}`;
 }

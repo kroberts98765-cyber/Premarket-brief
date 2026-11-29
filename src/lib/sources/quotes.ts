@@ -41,7 +41,7 @@ export async function fmpQuote(symbol: string, key: string, rec: Recorder): Prom
   const row = Array.isArray(d) ? (d[0] as Record<string, unknown> | undefined) : undefined;
   const price = num(row?.price);
   if (!row || price === null || price <= 0) {
-    if (d && !Array.isArray(d)) rec.fail("fmp", `${symbol}: not included in free plan`);
+    if (d && !Array.isArray(d)) rec.fail("fmp", `${symbol}: not available with this key`);
     else if (d) rec.fail("fmp", `no data for ${symbol}`);
     return null;
   }
@@ -74,7 +74,7 @@ export async function fmpTreasury10y(key: string, rec: Recorder): Promise<Quote 
   const d = await fetchJson<unknown>(url, "fmp", rec, "treasury rates");
   const rows = Array.isArray(d) ? (d as Record<string, unknown>[]).filter((r) => num(r.year10) !== null) : [];
   if (rows.length < 2) {
-    if (d) rec.fail("fmp", "treasury rates: not included in free plan");
+    if (d) rec.fail("fmp", "treasury rates: not available with this key");
     return null;
   }
   rows.sort((a, b) => String(b.date).localeCompare(String(a.date)));

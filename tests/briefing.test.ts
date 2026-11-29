@@ -67,7 +67,7 @@ describe("buildBriefing", () => {
     // Status panel: FMP marked failed with a plain reason, others ok
     const fmp = b.sources.find((s) => s.name.startsWith("Financial Modeling Prep"))!;
     expect(fmp.state).toBe("failed");
-    expect(fmp.detail).toMatch(/^not included in free plan: /);
+    expect(fmp.detail).toMatch(/^not available with this key: /);
     expect(fmp.detail).toMatch(/\+\d+ more$/);
     expect(b.sources.find((s) => s.name.startsWith("Finnhub"))!.state).toBe("ok");
     // API keys never leak into the output

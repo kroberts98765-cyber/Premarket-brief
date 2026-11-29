@@ -22,8 +22,8 @@ export function isSampleMode(keys = readKeys()): boolean {
 }
 
 const PROVIDERS: { id: Provider; name: string; delay: string }[] = [
-  { id: "finnhub", name: "Finnhub (US prices, sectors, earnings, news)", delay: "Latest US price; no pre-market on free plan" },
-  { id: "fmp", name: "Financial Modeling Prep (indices, FX, commodities, calendars)", delay: "Free plan: delayed / end-of-day" },
+  { id: "finnhub", name: "Finnhub (US prices, sectors, earnings, news)", delay: "Latest US price (no pre-market prices)" },
+  { id: "fmp", name: "Financial Modeling Prep (indices, FX, commodities, calendars)", delay: "Delayed / end-of-day" },
   { id: "fred", name: "FRED (yields, VIX, daily closes, US release dates)", delay: "Previous close, about 1 day behind" },
 ];
 

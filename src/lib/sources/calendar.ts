@@ -23,7 +23,7 @@ export async function fmpEconomic(key: string, from: string, to: string, rec: Re
   const url = `https://financialmodelingprep.com/stable/economic-calendar?from=${from}&to=${to}&apikey=${encodeURIComponent(key)}`;
   const d = await fetchJson<unknown>(url, "fmp", rec, "economic calendar", TTL);
   if (!Array.isArray(d)) {
-    if (d) rec.fail("fmp", "economic calendar: not included in free plan");
+    if (d) rec.fail("fmp", "economic calendar: not available with this key");
     return null;
   }
   rec.success("fmp");
@@ -120,7 +120,7 @@ export async function fmpEarnings(key: string, from: string, to: string, rec: Re
   const url = `https://financialmodelingprep.com/stable/earnings-calendar?from=${from}&to=${to}&apikey=${encodeURIComponent(key)}`;
   const d = await fetchJson<unknown>(url, "fmp", rec, "earnings calendar", ttl);
   if (!Array.isArray(d)) {
-    if (d) rec.fail("fmp", "earnings calendar: not included in free plan");
+    if (d) rec.fail("fmp", "earnings calendar: not available with this key");
     return null;
   }
   rec.success("fmp");

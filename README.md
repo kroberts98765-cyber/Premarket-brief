@@ -47,7 +47,7 @@ Finnhub 5 min, FMP 15 min, FRED 60 min.
   Clickbait ("3 best stocks to buy…") is always dropped. Edit the rules in `src/config/news.ts`.
 - Each headline goes to one card: rates/economy → Macro; M&A/regulation/market moves → Markets;
   company news → Stocks. At most 5 per card, newest first, with source and UK time.
-- Earnings results: last 7 days for large companies and the watchlist, from Finnhub (backup: FMP).
+- Earnings results: last 14 days for large companies and the watchlist, from Finnhub (backup: FMP).
   Beat / miss = EPS more than 2% above / below estimate (change `inLinePct`).
 
 ## Changing rules and thresholds

@@ -71,9 +71,9 @@ export function ResultsList({ items }: { items?: EarningsResult[] }) {
   if (!items) return null;
   return (
     <div>
-      <SubHeading>Recent earnings results (last 7 days)</SubHeading>
+      <SubHeading>Recent earnings results (last 2 weeks)</SubHeading>
       {items.length === 0 ? (
-        <p className="text-sm text-slate-500">No large-company results in the last 7 days.</p>
+        <p className="text-sm text-slate-500">No large-company results in the last 2 weeks.</p>
       ) : (
         <ul className="space-y-2">
           {items.map((r) => (

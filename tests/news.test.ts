@@ -117,3 +117,40 @@ describe("buildNews with fake Finnhub", () => {
     expect(b.resultsOk).toBe(false);
   });
 });
+
+describe("Real-world mistakes from the first live run (29 Nov)", () => {
+  const nv = (h: string) => n(h, 3, { symbol: "NVDA", related: "NVDA" });
+  it("drops teaser/opinion headlines even when tagged to a watchlist stock", () => {
+    expect(classify(nv("The Federal Reserve Just Exposed a Major Problem with the AI Boom. Is This the Knock-Out Punch Wall Street Feared?"), ["NVDA"], NOW)).toBeNull();
+  });
+  it("does not file a general story as NVDA company news when Nvidia isn't in the headline", () => {
+    const c = classify(nv('New Inflation Data Brings Worrisome News to President Donald Trump\'s Economy and the AI-Fueled Stock Market'), ["NVDA"], NOW)!;
+    expect(c.card).toBe("macro");
+    expect(c.tags).not.toContain("NVDA");
+    expect(c.watchlist).toBeUndefined();
+  });
+  it("does not tag a Marvell story as AMD", () => {
+    const c = classify(n("Marvell Stock Heads Into Tuesday’s Earnings on Pace for Its Worst November Since 2000", 3, { symbol: "AMD" }), ["AMD"], NOW);
+    expect(c?.tags ?? []).not.toContain("AMD");
+  });
+  it("'Apple to outperform' in a market outlook is not an analyst upgrade or company guidance", () => {
+    const c = classify(n("2027 smartphone market outlook: Apple to outperform as shipments fall 5%", 3, { symbol: "AAPL" }), ["AAPL"], NOW)!;
+    expect(c.tags).toEqual(["AAPL"]);
+  });
+  it("still recognises real analyst and guidance headlines", () => {
+    expect(classify(n("Citi downgrades Nvidia to neutral, cuts price target"), ["NVDA"], NOW)!.tags).toEqual(["NVDA", "Downgrade"]);
+    expect(classify(n("Walmart raises full-year outlook after strong holiday sales"), [], NOW)!.tags).toContain("Guidance");
+    expect(classify(n("Morgan Stanley upgrades Ford to overweight"), [], NOW)!.tags).toContain("Upgrade");
+  });
+});
+
+describe("Ticker matching", () => {
+  it("matches tickers as whole words and known names", async () => {
+    const { mentions } = await import("@/lib/newsBuild");
+    expect(mentions("NVDA slides after report", "NVDA")).toBe(true);
+    expect(mentions("Nvidia slides after report", "NVDA")).toBe(true);
+    expect(mentions("Advantage for chipmakers", "AMD")).toBe(false);
+    expect(mentions("Shares of $AMD jump", "AMD")).toBe(true);
+    expect(mentions("Meta unveils new glasses", "META")).toBe(true);
+  });
+});
