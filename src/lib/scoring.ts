@@ -58,6 +58,8 @@ interface FactorResult {
   available: boolean;
   /** Clause used in the one-sentence reason. */
   clause?: string;
+  /** A weak clause (e.g. "in the news") is only used when there's nothing better to say. */
+  weak?: boolean;
   /** Short catalyst label. */
   catalyst?: string;
   /** Contribution to bias: positive = bullish. */
@@ -78,7 +80,7 @@ function moveFactor(d: StockData): FactorResult {
 function volumeFactor(d: StockData): FactorResult {
   if (d.volumeRatio == null) return { available: false, score: 0 };
   const s = clamp01((d.volumeRatio - 1) / (S.volumeRatioFull - 1));
-  const clause = d.volumeBasis === "today" ? `on ${d.volumeRatio.toFixed(1)}× normal volume` : `with recent volume ${d.volumeRatio.toFixed(1)}× its 3-month average`;
+  const clause = d.volumeBasis === "today" ? `on ${d.volumeRatio.toFixed(1)}× normal volume` : `on ${d.volumeRatio.toFixed(1)}× usual volume (10-day avg)`;
   return { available: true, score: s, clause: s >= 0.25 ? clause : undefined };
 }
 
@@ -115,7 +117,7 @@ function topDownFactor(d: StockData, ctx: ScoreContext): FactorResult {
   return {
     available: true,
     score: clamp01(score),
-    clause: aligned && (leading || lagging) ? `with ${name} ${leading ? "leading" : "lagging"} (${pct(sec.changePct)})` : undefined,
+    clause: aligned && (leading || lagging) ? `${name} ${leading ? "leading" : "lagging"} (${pct(sec.changePct)})` : undefined,
     catalyst: aligned && leading ? `${name} sector strength` : aligned && lagging ? `${name} sector weakness` : undefined,
     bias: Math.abs(sec.changePct) >= 0.3 ? Math.sign(sec.changePct) : 0,
   };
@@ -123,8 +125,11 @@ function topDownFactor(d: StockData, ctx: ScoreContext): FactorResult {
 
 function catalystFactor(d: StockData, ctx: ScoreContext, mode: Mode): FactorResult {
   const t = d.symbol;
-  const newsWindowH = mode === "today" ? 24 : 48;
-  const resultDays = mode === "today" ? 2 : 7;
+  // On Sat/Sun/Mon, "today" looks back over the weekend to the last US session (Friday).
+  const weekday = new Date(`${ctx.today}T12:00:00Z`).getUTCDay(); // 0 Sun … 6 Sat
+  const weekend = weekday === 0 || weekday === 1 || weekday === 6;
+  const newsWindowH = mode === "today" ? (weekend ? 72 : 24) : weekend ? 96 : 48;
+  const resultDays = mode === "today" ? (weekend ? 4 : 2) : 7;
   const earningsToday = ctx.earnings.find((e) => e.symbol === t && e.date === ctx.today);
   if (mode === "today" && earningsToday)
     return { available: true, score: 1, clause: `reports earnings today ${timeWord(earningsToday.time)}`.trim(), catalyst: `Earnings today ${timeWord(earningsToday.time)}`.trim() };
@@ -155,7 +160,7 @@ function catalystFactor(d: StockData, ctx: ScoreContext, mode: Mode): FactorResu
       bias: newsBias,
     };
   }
-  if (myNews.length > 0) return { available: true, score: mode === "today" ? 0.4 : 0.3, clause: "in the news", catalyst: `In the news (${myNews[0].source})`, bias: newsBias };
+  if (myNews.length > 0) return { available: true, score: mode === "today" ? 0.4 : 0.3, clause: "in the news", weak: true, catalyst: `In the news (${myNews[0].source})`, bias: newsBias };
   return { available: true, score: 0 };
 }
 
@@ -166,11 +171,11 @@ function eventsFactor(d: StockData, ctx: ScoreContext, mode: Mode): FactorResult
   const e = ctx.earnings.find((x) => x.symbol === t && x.date >= from && x.date <= to);
   if (e) {
     const day = formatUkDay(e.date).split(" ")[0];
-    return { available: true, score: mode === "week" ? 1 : 0.6, clause: `with earnings due ${day}`, catalyst: `Earnings ${day} ${timeWord(e.time)}`.trim() };
+    return { available: true, score: mode === "week" ? 1 : 0.6, clause: `earnings due ${day}`, catalyst: `Earnings ${day} ${timeWord(e.time)}`.trim() };
   }
   const rateSensitive = d.sector && (S.rateSensitiveSectors as readonly string[]).includes(d.sector);
   const macroDay = ctx.highImpactDates.find((x) => x >= ctx.today && x <= (mode === "today" ? ctx.today : to));
-  if (rateSensitive && macroDay) return { available: true, score: 0.5, clause: "in a rate-sensitive sector ahead of key data", catalyst: "Rate-sensitive ahead of key data" };
+  if (rateSensitive && macroDay) return { available: true, score: 0.5, clause: "rate-sensitive ahead of key data", catalyst: "Rate-sensitive ahead of key data" };
   return { available: true, score: 0 };
 }
 
@@ -199,14 +204,18 @@ export function scoreStock(d: StockData, ctx: ScoreContext, mode: Mode): StockId
   let bias: Bias = net >= 2 ? "bullish" : net <= -2 ? "bearish" : "watch";
   if (earningsAhead && Math.abs(net) < 3) bias = "watch";
 
-  // Reason: lead with the move, then the two biggest other contributors.
-  const lead = [f.move.clause, f.volume.clause].filter(Boolean).join(" ");
-  const others = (["catalyst", "topDown", "range", "events"] as Factor[])
+  // Reason: "Up 3.5% on 1.9× normal volume after an upgrade headline; Tech leading (+1.4%)."
+  // Lead = move + volume + a real catalyst; then up to two context clauses, separated by semicolons.
+  const strongCatalyst = f.catalyst.clause && !f.catalyst.weak && f.catalyst.score > 0.15 ? f.catalyst.clause : undefined;
+  const lead = [f.move.clause, f.volume.clause, strongCatalyst].filter(Boolean).join(" ");
+  const others = (["topDown", "range", "events"] as Factor[])
     .filter((k) => f[k].clause && f[k].score > 0.15)
     .sort((a, b) => contrib(b) - contrib(a))
     .slice(0, 2)
     .map((k) => f[k].clause!);
-  let reason = [lead, ...others].filter(Boolean).join(", ");
+  let parts = [lead, ...others].filter(Boolean);
+  if (parts.length === 0 && f.catalyst.clause) parts = [f.catalyst.clause];
+  let reason = parts.join("; ");
   if (!reason) reason = "Steady, but scores on the factors below";
   reason = reason.charAt(0).toUpperCase() + reason.slice(1) + ".";
 

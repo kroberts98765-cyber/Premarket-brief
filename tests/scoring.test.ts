@@ -43,7 +43,7 @@ describe("Scoring rules", () => {
     expect(s.score).toBeGreaterThanOrEqual(80);
     expect(s.bias).toBe("bullish");
     expect(s.catalyst).toBe("Upgrade (Reuters)");
-    expect(s.reason).toMatch(/^Up 3\.5% on 1\.9× normal volume, /);
+    expect(s.reason).toBe("Up 3.5% on 1.9× normal volume after an upgrade headline; Tech leading (+1.4%); 1% below its 52-week high.");
     expect(s.reason.endsWith(".")).toBe(true);
   });
 
@@ -144,5 +144,36 @@ describe("Universe and data fetching", () => {
     expect(d).toHaveLength(16);
     expect(d![0]).toMatchObject({ volumeBasis: "10-day", yearHigh: 52 });
     expect(d![0].volumeRatio).toBeCloseTo(1.2);
+  });
+});
+
+describe("Reason wording and weekend window", () => {
+  it("doesn't pad reasons with 'in the news' when there's something better to say", () => {
+    const s = scoreStock(
+      stock({ symbol: "AMD", changePct: 4.6, volumeRatio: 1.8, volumeBasis: "10-day", sector: "XLK" }),
+      ctx({ news: [{ headline: "AMD shares in focus", tags: ["AMD"], datetime: "2026-11-30T05:00:00Z", source: "Yahoo" }] }),
+      "today",
+    );
+    expect(s.reason).toBe("Up 4.6% on 1.8× usual volume (10-day avg); Tech leading (+1.4%).");
+    expect(s.catalyst).toBe("In the news (Yahoo)");
+  });
+
+  it("on a Monday, Today still sees Friday's downgrade", () => {
+    const friday = "2026-11-27T19:49:00Z"; // ~59 hours before Monday 07:00
+    const s = scoreStock(
+      stock({ symbol: "NVDA", changePct: 0.8, sector: "XLK" }),
+      ctx({ news: [{ headline: "Nvidia slips as S&P weighs downgrade", tags: ["NVDA", "Downgrade"], datetime: friday, source: "Yahoo" }] }),
+      "today",
+    );
+    expect(s.catalyst).toBe("Downgrade (Yahoo)");
+  });
+
+  it("on a Wednesday, Today ignores news older than 24 hours", () => {
+    const s = scoreStock(
+      stock({ symbol: "NVDA", changePct: 0.8, sector: "XLK" }),
+      ctx({ today: "2026-12-02", now: new Date("2026-12-02T07:00:00Z"), news: [{ headline: "Nvidia downgraded", tags: ["NVDA", "Downgrade"], datetime: "2026-11-30T19:00:00Z", source: "Yahoo" }] }),
+      "today",
+    );
+    expect(s.catalyst).not.toBe("Downgrade (Yahoo)");
   });
 });
