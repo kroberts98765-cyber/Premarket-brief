@@ -9,10 +9,10 @@ body { @apply bg-ink font-sans text-slate-100 antialiased; }
 .app-glow {
   position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background:
-    radial-gradient(60% 45% at 0% 0%, rgba(58, 140, 132, 0.28), transparent 70%),
+    radial-gradient(60% 45% at 0% 0%, rgba(70, 72, 78, 0.30), transparent 70%),
     radial-gradient(55% 40% at 100% 8%, rgba(92, 17, 35, 0.42), transparent 70%),
     radial-gradient(70% 45% at 50% 100%, rgba(80, 13, 28, 0.32), transparent 70%),
-    #0b1215;
+    #0c0d0f;
 }
 
 .no-scrollbar::-webkit-scrollbar { display: none; }

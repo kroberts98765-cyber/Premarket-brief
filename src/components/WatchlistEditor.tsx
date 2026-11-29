@@ -44,7 +44,7 @@ export default function WatchlistEditor({
         </span>
         <span className="text-xs text-wine-300">{open ? "Done" : "Edit"}</span>
       </button>
-      {!open && <p className="mt-1.5 truncate text-sm text-sea-300">{list.join(" · ") || "Empty"}</p>}
+      {!open && <p className="mt-1.5 truncate text-sm text-slate-200">{list.join(" · ") || "Empty"}</p>}
       {open && (
       <>
       <p className="mb-2 mt-1 text-[10px] text-slate-500">Watchlist stocks get a score boost and their own company news.</p>
@@ -55,10 +55,10 @@ export default function WatchlistEditor({
               type="button"
               onClick={() => onChange(list.filter((x) => x !== t))}
               aria-label={`Remove ${t} from watchlist`}
-              className="flex items-center gap-1.5 rounded-full bg-sea-500/15 py-1 pl-3 pr-2 text-sm text-sea-300 ring-1 ring-sea-400/30 active:bg-sea-500/30"
+              className="flex items-center gap-1.5 rounded-full bg-white/10 py-1 pl-3 pr-2 text-sm text-slate-100 ring-1 ring-white/15 active:bg-white/20"
             >
               {t}
-              <span className="text-xs text-sea-300/70" aria-hidden>
+              <span className="text-xs text-slate-400" aria-hidden>
                 ✕
               </span>
             </button>

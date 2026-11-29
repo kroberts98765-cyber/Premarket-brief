@@ -11,7 +11,9 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        ink: { DEFAULT: "#0b1215", 900: "#0b1215", 800: "#111b1f", 700: "#18252a" },
+        ink: { DEFAULT: "#0c0d0f", 900: "#0c0d0f", 800: "#141518", 700: "#1d1f23" },
+        // Very dark grey used in the decorative gradients (replaces the old teal there).
+        graphite: { 600: "#3a3d43", 700: "#2a2c31", 800: "#1f2125" },
         sea: { 300: "#a3dbd1", 400: "#6cbcb0", 500: "#3a8c84", 700: "#1e3f43" },
         copper: { 200: "#f6d2b8", 300: "#f0b48a", 400: "#e39566", 500: "#c8764a", 700: "#6e3a22" },
         // Chart bars: validated for colour-blind separation on the dark background.

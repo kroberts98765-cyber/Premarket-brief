@@ -220,7 +220,7 @@ export default function Dashboard() {
         ) : (
           <>
             {/* Hero banner: today's tone at a glance */}
-            <section className="relative grid items-center gap-4 overflow-hidden rounded-3xl bg-gradient-to-br from-sea-700 via-ink-700 to-wine-700 p-4 ring-1 ring-white/10 sm:p-5 md:grid-cols-[minmax(0,15rem)_1fr]">
+            <section className="relative grid items-center gap-4 overflow-hidden rounded-3xl bg-gradient-to-br from-graphite-700 via-ink-700 to-wine-700 p-4 ring-1 ring-white/10 sm:p-5 md:grid-cols-[minmax(0,15rem)_1fr]">
               <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-wine-500/45 blur-3xl" />
               <div className="pointer-events-none absolute -bottom-20 left-10 h-48 w-48 rounded-full bg-wine-500/30 blur-3xl" />
               <div className="relative">

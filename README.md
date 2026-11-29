@@ -65,6 +65,7 @@ Everything adjustable lives in **`src/config/`**. Edit a number on GitHub, commi
 | News keyword rules and clickbait filter | `news.ts` | `NEWS_RULES`, `NEWS_NOISE` |
 | Fed and Bank of England dates, large-cap list | `calendar.ts` | `FOMC_DECISIONS`, `BOE_DECISIONS`, `LARGE_CAPS` |
 | Stock → sector mapping | `sectors.ts` | `TICKER_SECTOR` |
+| Colours (background, gradients, up/down) | `tailwind.config.ts` (project root) | `ink`, `graphite`, `wine`, `sea`, `copper` |
 
 **How a stock is scored:** each factor scores 0–1, is multiplied by its weight, and the total is
 scaled to 0–100 (factors with no data are left out). Then the watchlist boost is added.

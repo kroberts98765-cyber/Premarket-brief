@@ -105,7 +105,7 @@ export function StockTabs({ today, week }: { today: StockIdea[]; week: StockIdea
                   <p className="flex items-center gap-2 font-display text-xl font-medium leading-none tracking-wide text-slate-50">
                     {s.ticker}
                     {s.watchlist && (
-                      <span className="rounded-full bg-sea-500/20 px-1.5 py-px font-sans text-[9px] uppercase tracking-wider text-sea-300 ring-1 ring-sea-400/30">
+                      <span className="rounded-full bg-white/10 px-1.5 py-px font-sans text-[9px] uppercase tracking-wider text-slate-200 ring-1 ring-white/15">
                         Watchlist
                       </span>
                     )}
@@ -163,7 +163,7 @@ export function EventList({ title, events }: { title: string; events: CalendarEv
                 <span className="flex flex-wrap items-center gap-x-2 text-slate-100">
                   {e.title}
                   {e.watchlist && (
-                    <span className="rounded-full bg-sea-500/20 px-1.5 py-px text-[9px] uppercase tracking-wider text-sea-300 ring-1 ring-sea-400/30">Watchlist</span>
+                    <span className="rounded-full bg-white/10 px-1.5 py-px text-[9px] uppercase tracking-wider text-slate-200 ring-1 ring-white/15">Watchlist</span>
                   )}
                 </span>
                 <span className="block text-xs text-slate-500">

@@ -44,7 +44,7 @@ export function NewsList({ title, items }: { title: string; items?: NewsItem[] }
                     key={t}
                     className={`rounded-full px-1.5 py-px text-[10px] ring-1 ${
                       n.watchlist && /^[A-Z.]{1,6}$/.test(t)
-                        ? "bg-sea-500/20 text-sea-300 ring-sea-400/30"
+                        ? "bg-white/10 text-slate-100 ring-white/20"
                         : "bg-white/5 text-slate-300 ring-white/10"
                     }`}
                   >
@@ -81,7 +81,7 @@ export function ResultsList({ items }: { items?: EarningsResult[] }) {
               <div className="flex items-center gap-2">
                 <span className="font-display text-base font-medium tracking-wide">{r.symbol}</span>
                 {r.watchlist && (
-                  <span className="rounded-full bg-sea-500/20 px-1.5 py-px text-[9px] uppercase tracking-wider text-sea-300 ring-1 ring-sea-400/30">
+                  <span className="rounded-full bg-white/10 px-1.5 py-px text-[9px] uppercase tracking-wider text-slate-200 ring-1 ring-white/15">
                     Watchlist
                   </span>
                 )}
