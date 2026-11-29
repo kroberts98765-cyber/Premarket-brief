@@ -46,10 +46,10 @@ function SectorLine({ sectors }: { sectors?: SectorPerf[] }) {
   return (
     <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-400">
       <span>
-        Best: <span className="text-slate-200">{best.name}</span> <span className="text-sea-300">{fmt(best.changePct)}</span>
+        Best: <span className="text-slate-200">{best.name}</span> <span className={best.changePct >= 0 ? "text-sea-300" : "text-wine-300"}>{fmt(best.changePct)}</span>
       </span>
       <span>
-        Worst: <span className="text-slate-200">{worst.name}</span> <span className="text-wine-300">{fmt(worst.changePct)}</span>
+        Worst: <span className="text-slate-200">{worst.name}</span> <span className={worst.changePct >= 0 ? "text-sea-300" : "text-wine-300"}>{fmt(worst.changePct)}</span>
       </span>
     </p>
   );
