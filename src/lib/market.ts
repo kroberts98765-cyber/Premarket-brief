@@ -1,12 +1,13 @@
 import { SETTINGS } from "@/config/settings";
 import type { SectorPerf } from "./types";
 import { Recorder } from "./sources/http";
-import { finnhubQuote, fmpQuote, fredSeries, type Quote } from "./sources/quotes";
+import { finnhubQuote, fmpQuote, fmpTreasury10y, fredSeries, type Quote } from "./sources/quotes";
 
 export type InstrumentKey = "spx" | "ndx" | "dji" | "ftse" | "vix" | "us10y" | "dxy" | "oil" | "gold" | "gbpusd";
 
 type Step =
   | { p: "fmp"; symbol: string }
+  | { p: "fmpTreasury" }
   | { p: "finnhub"; symbol: string; via?: string }
   | { p: "fred"; series: string };
 
@@ -25,7 +26,7 @@ export const INSTRUMENTS: Instrument[] = [
   { key: "dji", label: "Dow Jones", changeAs: "pct", chain: [{ p: "fmp", symbol: "^DJI" }, { p: "finnhub", symbol: "DIA", via: "DIA proxy" }, { p: "fred", series: "DJIA" }] },
   { key: "ftse", label: "FTSE 100", changeAs: "pct", chain: [{ p: "fmp", symbol: "^FTSE" }, { p: "finnhub", symbol: "EWU", via: "EWU UK-stocks proxy" }] },
   { key: "vix", label: "VIX (fear gauge)", changeAs: "pts", chain: [{ p: "fmp", symbol: "^VIX" }, { p: "fred", series: "VIXCLS" }] },
-  { key: "us10y", label: "US 10-year yield", changeAs: "bp", chain: [{ p: "fred", series: "DGS10" }] },
+  { key: "us10y", label: "US 10-year yield", changeAs: "bp", chain: [{ p: "fmpTreasury" }, { p: "fred", series: "DGS10" }] },
   { key: "dxy", label: "Dollar index", changeAs: "pct", chain: [{ p: "finnhub", symbol: "UUP", via: "UUP dollar proxy" }, { p: "fred", series: "DTWEXBGS" }] },
   { key: "oil", label: "Oil (WTI)", changeAs: "pct", chain: [{ p: "fmp", symbol: "CLUSD" }, { p: "finnhub", symbol: "USO", via: "USO proxy" }, { p: "fred", series: "DCOILWTICO" }] },
   { key: "gold", label: "Gold", changeAs: "pct", chain: [{ p: "fmp", symbol: "GCUSD" }, { p: "finnhub", symbol: "GLD", via: "GLD proxy" }] },
@@ -48,6 +49,7 @@ async function runChain(inst: Instrument, keys: Keys, rec: Recorder): Promise<Qu
     try {
       let q: Quote | null = null;
       if (step.p === "fmp" && keys.fmp) q = await fmpQuote(step.symbol, keys.fmp, rec);
+      else if (step.p === "fmpTreasury" && keys.fmp) q = await fmpTreasury10y(keys.fmp, rec);
       else if (step.p === "finnhub" && keys.finnhub) q = await finnhubQuote(step.symbol, keys.finnhub, rec, step.via);
       else if (step.p === "fred" && keys.fred) q = await fredSeries(step.series, keys.fred, rec);
       if (q) return q;

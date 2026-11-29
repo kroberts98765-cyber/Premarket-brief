@@ -31,9 +31,10 @@ function providerStatus(keys: Keys, rec: Recorder): SourceStatus[] {
     if (!keys[id]) return { name, state: "off", sample: false, delay, detail: "no key added" };
     if (s.ok > 0) {
       const failed = s.attempts - s.ok;
-      return { name, state: "ok", sample: false, delay, detail: failed > 0 ? `${failed} of ${s.attempts} requests skipped${s.lastError ? ` (${s.lastError})` : ""}` : undefined };
+      const why = rec.summary(id);
+      return { name, state: "ok", sample: false, delay, detail: failed > 0 ? `${failed} of ${s.attempts} requests skipped${why ? `: ${why}` : ""}` : undefined };
     }
-    return { name, state: "failed", sample: false, delay, detail: s.lastError ?? "no data returned" };
+    return { name, state: "failed", sample: false, delay, detail: rec.summary(id) ?? "no data returned" };
   });
 }
 

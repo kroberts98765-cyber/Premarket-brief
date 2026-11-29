@@ -4,10 +4,10 @@ export type Provider = "finnhub" | "fmp" | "fred";
 
 /** Keeps a tally of what worked per provider, so the app can show which sources failed. */
 export class Recorder {
-  private stats: Record<Provider, { attempts: number; ok: number; lastError?: string }> = {
-    finnhub: { attempts: 0, ok: 0 },
-    fmp: { attempts: 0, ok: 0 },
-    fred: { attempts: 0, ok: 0 },
+  private stats: Record<Provider, { attempts: number; ok: number; errors: string[] }> = {
+    finnhub: { attempts: 0, ok: 0, errors: [] },
+    fmp: { attempts: 0, ok: 0, errors: [] },
+    fred: { attempts: 0, ok: 0, errors: [] },
   };
   attempt(p: Provider) {
     this.stats[p].attempts++;
@@ -16,10 +16,26 @@ export class Recorder {
     this.stats[p].ok++;
   }
   fail(p: Provider, why: string) {
-    this.stats[p].lastError = why;
+    if (!this.stats[p].errors.includes(why)) this.stats[p].errors.push(why);
   }
   get(p: Provider) {
     return this.stats[p];
+  }
+  /** Failures grouped by reason, e.g. "not included in free plan: GBPUSD, GCUSD". */
+  summary(p: Provider): string | undefined {
+    const e = this.stats[p].errors;
+    if (e.length === 0) return undefined;
+    const groups = new Map<string, string[]>();
+    for (const msg of e) {
+      const i = msg.indexOf(": ");
+      const [what, why] = i >= 0 ? [msg.slice(0, i), msg.slice(i + 2)] : ["", msg];
+      const list = groups.get(why) ?? [];
+      if (what) list.push(what);
+      groups.set(why, list);
+    }
+    return [...groups.entries()]
+      .map(([why, list]) => (list.length === 0 ? why : `${why}: ${list.slice(0, 4).join(", ")}${list.length > 4 ? ` +${list.length - 4} more` : ""}`))
+      .join("; ");
   }
 }
 
@@ -36,7 +52,8 @@ function reason(status: number): string {
  * Fetch JSON safely: returns null instead of throwing, records the outcome,
  * and lets Next.js/Vercel cache the response for `SETTINGS.cacheSeconds[provider]`.
  */
-export async function fetchJson<T = unknown>(url: string, provider: Provider, rec: Recorder): Promise<T | null> {
+export async function fetchJson<T = unknown>(url: string, provider: Provider, rec: Recorder, label?: string): Promise<T | null> {
+  const tag = (why: string) => (label ? `${label}: ${why}` : why);
   rec.attempt(provider);
   try {
     const res = await fetch(url, {
@@ -44,14 +61,14 @@ export async function fetchJson<T = unknown>(url: string, provider: Provider, re
       next: { revalidate: SETTINGS.cacheSeconds[provider] },
     } as RequestInit);
     if (!res.ok) {
-      rec.fail(provider, reason(res.status));
+      rec.fail(provider, tag(reason(res.status)));
       return null;
     }
     const data = (await res.json()) as T;
     return data;
   } catch (err) {
     const name = err instanceof Error ? err.name : "";
-    rec.fail(provider, name === "TimeoutError" || name === "AbortError" ? "timed out" : "couldn't connect");
+    rec.fail(provider, tag(name === "TimeoutError" || name === "AbortError" ? "timed out" : "couldn't connect"));
     return null;
   }
 }

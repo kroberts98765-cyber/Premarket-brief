@@ -54,3 +54,14 @@ describe("Markets headline rules", () => {
     expect(m.notes!.some((n) => n.startsWith("Defensive sectors"))).toBe(true);
   });
 });
+
+describe("Tile formatting", () => {
+  it("shows two decimals for GBP/USD moves", () => {
+    const m = buildMacro({ quotes: { us10y: q(4.2, 0, 0), gbpusd: q(1.3099, -0.0004, -0.03, "fmp") }, sectors: [] })!;
+    expect(m.items.find((i) => i.label === "GBP/USD")!.note).toBe("-0.03%");
+  });
+  it("labels ETF stand-in prices with their ticker", () => {
+    const m = buildMacro({ quotes: { dxy: { price: 29.72, change: 0.12, changePct: 0.4, provider: "finnhub", via: "UUP dollar proxy", proxySymbol: "UUP" } }, sectors: [] })!;
+    expect(m.items.find((i) => i.label === "Dollar index")!.value).toBe("UUP $29.72");
+  });
+});

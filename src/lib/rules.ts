@@ -22,7 +22,7 @@ function shortDate(iso?: string) {
 }
 
 function formatValue(key: InstrumentKey, q: Quote): string {
-  if (q.via) return `$${q.price.toFixed(2)}`; // ETF stand-in: show its own price
+  if (q.via) return `${q.proxySymbol ? `${q.proxySymbol} ` : ""}$${q.price.toFixed(2)}`; // ETF stand-in: label its own price
   switch (key) {
     case "us10y":
       return `${q.price.toFixed(2)}%`;
@@ -44,6 +44,8 @@ export function changeText(key: InstrumentKey, q: Quote): string {
   const inst = INSTRUMENTS.find((i) => i.key === key)!;
   if (inst.changeAs === "bp") return `${signed(q.change * 100, 0)} bp`;
   if (inst.changeAs === "pts") return signed(q.change, 2);
+  // Currencies move in small steps, so show two decimals (e.g. -0.03%).
+  if (key === "gbpusd" || (key === "dxy" && !q.via)) return `${signed(q.changePct, 2)}%`;
   return pct(q.changePct);
 }
 
@@ -51,7 +53,7 @@ function sourceText(key: InstrumentKey, q: Quote): string {
   const parts: string[] = [PROVIDER_NAME[q.provider]];
   if (q.via) parts.push(q.via);
   if (key === "dxy" && q.provider === "fred") parts.push("broad dollar");
-  if (q.provider === "fred") parts.push(`close ${shortDate(q.asOf)}`);
+  if (q.provider === "fred" || key === "us10y") parts.push(`close ${shortDate(q.asOf)}`);
   else if (q.provider === "fmp") parts.push("delayed");
   else parts.push("last US price");
   return parts.join(" · ");

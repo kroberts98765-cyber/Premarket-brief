@@ -54,6 +54,7 @@ describe("buildBriefing", () => {
     // FMP failed (402) so S&P came from the SPY proxy on Finnhub
     const spx = b.markets.items.find((i) => i.label === "S&P 500")!;
     expect(spx.source).toContain("SPY proxy");
+    expect(spx.value).toBe("SPY $100.00");
     // 10-year from FRED, 5 bp rise, skipping the "." missing value
     const ten = b.macro.items.find((i) => i.label === "US 10-year yield")!;
     expect(ten.value).toBe("4.36%");
@@ -66,7 +67,8 @@ describe("buildBriefing", () => {
     // Status panel: FMP marked failed with a plain reason, others ok
     const fmp = b.sources.find((s) => s.name.startsWith("Financial Modeling Prep"))!;
     expect(fmp.state).toBe("failed");
-    expect(fmp.detail).toBe("not included in free plan");
+    expect(fmp.detail).toMatch(/^not included in free plan: /);
+    expect(fmp.detail).toMatch(/\+\d+ more$/);
     expect(b.sources.find((s) => s.name.startsWith("Finnhub"))!.state).toBe("ok");
     // API keys never leak into the output
     expect(JSON.stringify(b)).not.toMatch(/token=|apikey=|api_key=/);
@@ -79,7 +81,9 @@ describe("buildBriefing", () => {
     const b = await buildBriefing();
     expect(b.sampleMode).toBe(true);
     expect(b.macro.sample).toBe(true);
-    expect(b.sources.find((s) => s.name.startsWith("Finnhub"))).toMatchObject({ state: "failed", detail: "couldn't connect" });
+    const fh = b.sources.find((s) => s.name.startsWith("Finnhub"))!;
+    expect(fh.state).toBe("failed");
+    expect(fh.detail).toMatch(/^couldn't connect: SPY/);
     expect(b.sources.find((s) => s.name.startsWith("Financial Modeling Prep"))!.state).toBe("off");
   });
 
@@ -90,5 +94,23 @@ describe("buildBriefing", () => {
     expect(b.sampleMode).toBe(false);
     expect(b.macro.items.find((i) => i.label === "Gold")!.value).toBe("n/a");
     expect(b.markets.items.find((i) => i.label === "S&P 500")!.source).toContain("FRED");
+  });
+});
+
+describe("FMP treasury rates for the 10-year", () => {
+  it("prefers FMP treasury rates when available", async () => {
+    vi.stubEnv("FMP_API_KEY", "fmp");
+    vi.stubEnv("FRED_API_KEY", "fred");
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => {
+      if (url.includes("treasury-rates")) return json([{ date: "2026-11-27", year10: 4.8 }, { date: "2026-11-25", year10: 4.85 }]);
+      return fakeProviders(url);
+    }));
+    const b = await buildBriefing();
+    const ten = b.macro.items.find((i) => i.label === "US 10-year yield")!;
+    expect(ten.value).toBe("4.80%");
+    expect(ten.note).toBe("-5 bp");
+    expect(ten.source).toBe("FMP · close 27 Nov");
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
   });
 });
