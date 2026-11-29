@@ -6,6 +6,7 @@ import { formatUkDateTime, formatUkDay } from "@/lib/time";
 import { bar, glass, toneText, toneWord } from "@/lib/theme";
 import Card from "./Card";
 import { EventList, ItemList, SectorBars, StockTabs } from "./Details";
+import { NewsList, ResultsList } from "./News";
 
 const STORAGE_KEY = "pmb:lastBriefing:v2";
 
@@ -156,14 +157,23 @@ export default function Dashboard() {
 
             <Card id="macro" label="1 · Macro" headline={brief.macro.headline} tone={brief.macro.tone} sample={brief.macro.sample} open={open.macro} onToggle={() => toggle("macro")}>
               <ItemList items={brief.macro.items} notes={brief.macro.notes} />
+              <NewsList title="Macro headlines" items={brief.macro.news} />
             </Card>
             <Card id="markets" label="2 · Markets & Sectors" headline={brief.markets.headline} tone={brief.markets.tone} sample={brief.markets.sample} open={open.markets} onToggle={() => toggle("markets")}>
               <ItemList items={brief.markets.items} notes={brief.markets.notes} />
               <SectorBars sectors={brief.markets.sectors ?? []} />
+              <NewsList title="Market headlines" items={brief.markets.news} />
             </Card>
-            <Card id="stocks" label="3 · Stocks to Watch" headline={brief.stocks.headline} sample={brief.stocks.sample} open={open.stocks} onToggle={() => toggle("stocks")}>
-              <p className="mb-3 text-xs text-slate-500">Stocks with notable activity to monitor. Not recommendations.</p>
+            <Card id="stocks" label="3 · Stocks to Watch" headline={brief.stocks.headline} sample={brief.stocks.sample && (brief.sampleMode || (!brief.stocks.news && !brief.stocks.results))} open={open.stocks} onToggle={() => toggle("stocks")}>
+              <p className="mb-3 text-xs text-slate-500">
+                Stocks with notable activity to monitor. Not recommendations.
+                {brief.stocks.sample && !brief.sampleMode && (brief.stocks.news || brief.stocks.results) && (
+                  <span className="ml-1 text-copper-300">Shortlist is sample data until Stage 5; news and results below are live.</span>
+                )}
+              </p>
               <StockTabs today={brief.stocks.today} week={brief.stocks.week} />
+              <NewsList title="Company news" items={brief.stocks.news} />
+              <ResultsList items={brief.stocks.results} />
             </Card>
             <Card id="calendar" label="4 · Calendar" headline={brief.calendar.headline} sample={brief.calendar.sample} open={open.calendar} onToggle={() => toggle("calendar")}>
               <EventList title="Today" events={brief.calendar.today} />

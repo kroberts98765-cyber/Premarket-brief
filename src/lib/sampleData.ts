@@ -18,6 +18,8 @@ export function sampleBriefing(now = new Date()): Briefing {
     { date: addDays(today, 11), time: "13:30", title: "US Non-Farm Payrolls (jobs)", region: "US", impact: "High", kind: "economic" },
   ];
 
+  const ago = (h: number) => new Date(now.getTime() - h * 3600_000).toISOString();
+
   const inRange = (e: CalendarEvent, from: number, to: number) =>
     e.date >= addDays(today, from) && e.date <= addDays(today, to);
 
@@ -36,6 +38,10 @@ export function sampleBriefing(now = new Date()): Briefing {
         { label: "GBP/USD", value: "1.2650", note: "-0.2%", tone: "neutral" },
       ],
       notes: ["Sample figures only. Add API keys in Vercel to see live data."],
+      news: [
+        { headline: "SAMPLE: Fed officials signal patience on further rate cuts", source: "Sample Wire", datetime: ago(2), tags: ["Rates"] },
+        { headline: "SAMPLE: UK inflation edges lower ahead of Bank of England meeting", source: "Sample Wire", datetime: ago(9), tags: ["Inflation", "Rates"] },
+      ],
       sample: true,
     },
     markets: {
@@ -60,6 +66,9 @@ export function sampleBriefing(now = new Date()): Briefing {
         { symbol: "XLRE", name: "Real Estate", changePct: -0.7 },
         { symbol: "XLU", name: "Utilities", changePct: -0.9 },
       ],
+      news: [
+        { headline: "SAMPLE: Chipmaker agrees to buy software firm for $12 billion", source: "Sample Wire", datetime: ago(4), tags: ["M&A"] },
+      ],
       sample: true,
     },
     stocks: {
@@ -72,6 +81,13 @@ export function sampleBriefing(now = new Date()): Briefing {
       week: [
         { ticker: "DEMO", name: "Demo Industries", score: 70, reason: "Tech-sector name that fits the current top-down picture.", catalyst: "CPI on " + addDays(today, 1), bias: "watch" },
         { ticker: "SMPL", name: "Sample Corp", score: 66, reason: "Reports earnings this week; options imply a large move.", catalyst: "Earnings", bias: "watch" },
+      ],
+      news: [
+        { headline: "SAMPLE: Analyst downgrades Test Holdings on weaker guidance", source: "Sample Wire", datetime: ago(3), tags: ["Downgrade", "Guidance"] },
+      ],
+      results: [
+        { symbol: "SMPL", date: addDays(today, -2), epsActual: 1.32, epsEstimate: 1.2, revenueActual: 4.1e9, revenueEstimate: 4.0e9, verdict: "beat", summary: "EPS $1.32 vs $1.20 est. (+10.0%) · Revenue $4.1bn vs $4.0bn est. (in line)" },
+        { symbol: "TEST", date: addDays(today, -4), epsActual: 0.71, epsEstimate: 0.8, verdict: "miss", summary: "EPS $0.71 vs $0.80 est. (-11.3%)" },
       ],
       sample: true,
     },

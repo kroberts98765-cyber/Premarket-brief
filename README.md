@@ -7,6 +7,7 @@ Personal research tool only, not financial advice.
 - Stage 1: passcode lock, glass theme, Refresh, sample data, last briefing saved in the browser.
 - Stage 2: live Macro and Markets & Sectors from free data sources, with rule-based headlines.
 - Stage 3: calendar of economic events, central bank decisions and earnings (Today / This Week / Next 2 Weeks).
+- Stage 4: filtered news headlines in each card and recent earnings results (reported vs expected).
 
 ## Environment variables (set in Vercel, never in code)
 See `.env.example`.
@@ -38,6 +39,16 @@ Finnhub 5 min, FMP 15 min, FRED 60 min.
   and anything on the watchlist (`DEFAULT_WATCHLIST` in the same file). Edit `LARGE_CAPS` to change the list.
 - UK data releases aren't available on the free sources unless FMP's economic calendar is on your plan.
 - "This Week" means the next 7 days; "Next 2 Weeks" is days 8–21. All times are UK time.
+
+## News and earnings results
+- Headlines: Finnhub market news plus company news for each watchlist stock (last 48 hours).
+- A headline is kept only if it matches a market-moving keyword group (rates, inflation, economy, trade,
+  upgrades/downgrades, guidance, earnings, M&A, regulation, market moves) or mentions a watchlist stock.
+  Clickbait ("3 best stocks to buy…") is always dropped. Edit the rules in `src/config/news.ts`.
+- Each headline goes to one card: rates/economy → Macro; M&A/regulation/market moves → Markets;
+  company news → Stocks. At most 5 per card, newest first, with source and UK time.
+- Earnings results: last 7 days for large companies and the watchlist, from Finnhub (backup: FMP).
+  Beat / miss = EPS more than 2% above / below estimate (change `inLinePct`).
 
 ## Changing rules and thresholds
 Everything tunable is in `src/config/settings.ts`: cache times, headline thresholds

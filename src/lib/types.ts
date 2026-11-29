@@ -12,6 +12,34 @@ export interface DetailItem {
   source?: string;
 }
 
+/** A filtered news headline. */
+export interface NewsItem {
+  headline: string;
+  source: string;
+  /** ISO timestamp */
+  datetime: string;
+  url?: string;
+  /** Why it was kept, e.g. ["Rates"] or ["NVDA", "Upgrade"] */
+  tags: string[];
+  watchlist?: boolean;
+}
+
+/** A company's latest reported quarter vs expectations. */
+export interface EarningsResult {
+  symbol: string;
+  date: string;
+  hour?: string;
+  epsActual: number;
+  epsEstimate?: number;
+  revenueActual?: number;
+  revenueEstimate?: number;
+  /** Rule-based verdict on EPS vs estimate. */
+  verdict: "beat" | "miss" | "in line" | "no estimate";
+  /** One readable line, e.g. "EPS $3.60 vs $3.47 est. (+3.7%) · Revenue $11.8bn vs $11.6bn est." */
+  summary: string;
+  watchlist?: boolean;
+}
+
 export interface SectorPerf {
   symbol: string;
   name: string;
@@ -24,6 +52,8 @@ export interface Section {
   items: DetailItem[];
   notes?: string[];
   sectors?: SectorPerf[];
+  /** Filtered headlines for this card (max 5). */
+  news?: NewsItem[];
   /** True when this section is showing made-up sample data. */
   sample?: boolean;
 }
@@ -68,7 +98,15 @@ export interface Briefing {
   sampleMode: boolean;
   macro: Section;
   markets: Section;
-  stocks: { headline: string; today: StockIdea[]; week: StockIdea[]; sample?: boolean };
+  stocks: {
+    headline: string;
+    today: StockIdea[];
+    week: StockIdea[];
+    /** True while the shortlist itself is sample data (until Stage 5). */
+    sample?: boolean;
+    news?: NewsItem[];
+    results?: EarningsResult[];
+  };
   calendar: {
     headline: string;
     today: CalendarEvent[];

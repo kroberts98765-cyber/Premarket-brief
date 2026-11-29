@@ -96,11 +96,13 @@ export interface RawEarning {
   hour?: string; // bmo | amc | dmh
   epsEstimate?: number | null;
   revenueEstimate?: number | null;
+  epsActual?: number | null;
+  revenueActual?: number | null;
 }
 
-export async function finnhubEarnings(key: string, from: string, to: string, rec: Recorder): Promise<RawEarning[] | null> {
+export async function finnhubEarnings(key: string, from: string, to: string, rec: Recorder, ttl = TTL): Promise<RawEarning[] | null> {
   const url = `https://finnhub.io/api/v1/calendar/earnings?from=${from}&to=${to}&token=${encodeURIComponent(key)}`;
-  const d = await fetchJson<{ earningsCalendar?: Record<string, unknown>[] }>(url, "finnhub", rec, "earnings calendar", TTL);
+  const d = await fetchJson<{ earningsCalendar?: Record<string, unknown>[] }>(url, "finnhub", rec, "earnings calendar", ttl);
   if (!d?.earningsCalendar) return null;
   rec.success("finnhub");
   return d.earningsCalendar.map((r) => ({
@@ -109,12 +111,14 @@ export async function finnhubEarnings(key: string, from: string, to: string, rec
     hour: typeof r.hour === "string" ? r.hour : undefined,
     epsEstimate: num(r.epsEstimate),
     revenueEstimate: num(r.revenueEstimate),
+    epsActual: num(r.epsActual),
+    revenueActual: num(r.revenueActual),
   }));
 }
 
-export async function fmpEarnings(key: string, from: string, to: string, rec: Recorder): Promise<RawEarning[] | null> {
+export async function fmpEarnings(key: string, from: string, to: string, rec: Recorder, ttl = TTL): Promise<RawEarning[] | null> {
   const url = `https://financialmodelingprep.com/stable/earnings-calendar?from=${from}&to=${to}&apikey=${encodeURIComponent(key)}`;
-  const d = await fetchJson<unknown>(url, "fmp", rec, "earnings calendar", TTL);
+  const d = await fetchJson<unknown>(url, "fmp", rec, "earnings calendar", ttl);
   if (!Array.isArray(d)) {
     if (d) rec.fail("fmp", "earnings calendar: not included in free plan");
     return null;
@@ -126,5 +130,7 @@ export async function fmpEarnings(key: string, from: string, to: string, rec: Re
     hour: typeof r.time === "string" ? r.time : undefined,
     epsEstimate: num(r.epsEstimated),
     revenueEstimate: num(r.revenueEstimated),
+    epsActual: num(r.epsActual),
+    revenueActual: num(r.revenueActual),
   }));
 }

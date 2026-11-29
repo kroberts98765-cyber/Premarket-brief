@@ -3,6 +3,7 @@ import { sampleBriefing } from "./sampleData";
 import { fetchMarketSnapshot, type Keys } from "./market";
 import { buildMacro, buildMarkets } from "./rules";
 import { buildCalendar } from "./calendarBuild";
+import { buildNews } from "./newsBuild";
 import { Recorder, type Provider } from "./sources/http";
 
 function readKeys(): Keys {
@@ -21,7 +22,7 @@ export function isSampleMode(keys = readKeys()): boolean {
 }
 
 const PROVIDERS: { id: Provider; name: string; delay: string }[] = [
-  { id: "finnhub", name: "Finnhub (US prices, sectors, earnings dates)", delay: "Latest US price; no pre-market on free plan" },
+  { id: "finnhub", name: "Finnhub (US prices, sectors, earnings, news)", delay: "Latest US price; no pre-market on free plan" },
   { id: "fmp", name: "Financial Modeling Prep (indices, FX, commodities, calendars)", delay: "Free plan: delayed / end-of-day" },
   { id: "fred", name: "FRED (yields, VIX, daily closes, US release dates)", delay: "Previous close, about 1 day behind" },
 ];
@@ -48,9 +49,10 @@ export async function buildBriefing(): Promise<Briefing> {
 
   try {
     const rec = new Recorder();
-    const [snap, calendar] = await Promise.all([
+    const [snap, calendar, news] = await Promise.all([
       fetchMarketSnapshot(keys, rec),
       buildCalendar(keys, rec).catch(() => null),
+      buildNews(keys, rec).catch(() => null),
     ]);
     const macro = buildMacro(snap);
     const markets = buildMarkets(snap);
@@ -58,17 +60,22 @@ export async function buildBriefing(): Promise<Briefing> {
     const brief: Briefing = {
       ...sample,
       generatedAt: new Date().toISOString(),
-      macro: macro ?? { ...sample.macro, sample: true },
-      markets: markets ?? { ...sample.markets, sample: true },
-      // Stock shortlist arrives in Stage 5.
-      stocks: { ...sample.stocks, sample: true },
+      macro: { ...(macro ?? { ...sample.macro, sample: true }), news: news?.newsOk ? news.macro : undefined },
+      markets: { ...(markets ?? { ...sample.markets, sample: true }), news: news?.newsOk ? news.markets : undefined },
+      // Stock shortlist arrives in Stage 5; company news and earnings results are live now.
+      stocks: {
+        ...sample.stocks,
+        sample: true,
+        news: news?.newsOk ? news.stocks : undefined,
+        results: news?.resultsOk ? news.results : undefined,
+      },
       calendar: calendar ?? { ...sample.calendar, sample: true },
       sources: [
         ...providerStatus(keys, rec),
         { name: "Stock shortlist", state: "off", sample: true, delay: "Sample data until Stage 5" },
       ],
     };
-    brief.sampleMode = !macro && !markets && !calendar;
+    brief.sampleMode = !macro && !markets && !calendar && !news?.newsOk && !news?.resultsOk;
     return brief;
   } catch (err) {
     // Never let a failure break the page: fall back to sample data.
