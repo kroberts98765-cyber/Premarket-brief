@@ -8,6 +8,7 @@ export default function Card({
   label,
   headline,
   tone = "neutral",
+  sample = false,
   open,
   onToggle,
   children,
@@ -16,6 +17,7 @@ export default function Card({
   label: string;
   headline: string;
   tone?: Tone;
+  sample?: boolean;
   open: boolean;
   onToggle: () => void;
   children: React.ReactNode;
@@ -32,6 +34,11 @@ export default function Card({
           <span className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.18em] text-slate-400">
             <span className={`h-1.5 w-1.5 rounded-full ${toneDot[tone]}`} />
             {label}
+            {sample && (
+              <span className="rounded-full bg-copper-500/15 px-1.5 py-px text-[9px] tracking-wider text-copper-300 ring-1 ring-copper-400/30">
+                SAMPLE
+              </span>
+            )}
           </span>
           <span className="mt-1.5 block font-display text-lg font-medium leading-snug sm:text-xl text-slate-50">{headline}</span>
         </span>

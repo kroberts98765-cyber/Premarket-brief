@@ -2,12 +2,20 @@ export type Tone = "positive" | "negative" | "neutral" | "mixed";
 export type Impact = "High" | "Medium" | "Low";
 export type Bias = "bullish" | "bearish" | "watch";
 
-/** One line of detail inside a card, e.g. "S&P 500  +0.4%". */
+/** One stat tile inside a card, e.g. "US 10-year yield / 4.32% / +5 bp". */
 export interface DetailItem {
   label: string;
   value?: string;
   note?: string;
   tone?: Tone;
+  /** Where the number came from and how fresh it is, e.g. "Finnhub · SPY proxy". */
+  source?: string;
+}
+
+export interface SectorPerf {
+  symbol: string;
+  name: string;
+  changePct: number;
 }
 
 export interface Section {
@@ -15,6 +23,9 @@ export interface Section {
   tone: Tone;
   items: DetailItem[];
   notes?: string[];
+  sectors?: SectorPerf[];
+  /** True when this section is showing made-up sample data. */
+  sample?: boolean;
 }
 
 export interface StockIdea {
@@ -39,24 +50,27 @@ export interface CalendarEvent {
 
 export interface SourceStatus {
   name: string;
-  ok: boolean;
+  /** ok = working, failed = tried and broke, off = no key added / not used yet */
+  state: "ok" | "failed" | "off";
   sample: boolean;
-  /** Plain-English delay label, e.g. "15-min delayed" */
+  /** Plain-English delay label, e.g. "Previous close (~1 day behind)" */
   delay: string;
-  error?: string;
+  detail?: string;
 }
 
 export interface Briefing {
   generatedAt: string;
+  /** True when EVERYTHING on screen is sample data. */
   sampleMode: boolean;
   macro: Section;
   markets: Section;
-  stocks: { headline: string; today: StockIdea[]; week: StockIdea[] };
+  stocks: { headline: string; today: StockIdea[]; week: StockIdea[]; sample?: boolean };
   calendar: {
     headline: string;
     today: CalendarEvent[];
     thisWeek: CalendarEvent[];
     next2Weeks: CalendarEvent[];
+    sample?: boolean;
   };
   sources: SourceStatus[];
 }

@@ -1,21 +1,71 @@
-import type { Briefing } from "./types";
+import type { Briefing, SourceStatus } from "./types";
 import { sampleBriefing } from "./sampleData";
+import { fetchMarketSnapshot, type Keys } from "./market";
+import { buildMacro, buildMarkets } from "./rules";
+import { Recorder, type Provider } from "./sources/http";
+
+function readKeys(): Keys {
+  const clean = (v?: string) => (v && v.trim() ? v.trim() : undefined);
+  return {
+    finnhub: clean(process.env.FINNHUB_API_KEY),
+    fmp: clean(process.env.FMP_API_KEY),
+    fred: clean(process.env.FRED_API_KEY),
+  };
+}
 
 /** True when we should show made-up data instead of calling real APIs. */
-export function isSampleMode(): boolean {
+export function isSampleMode(keys = readKeys()): boolean {
   if (process.env.SAMPLE_MODE === "true") return true;
-  // Live sources arrive in Stage 2; until then always use sample data.
-  return true;
+  return !keys.finnhub && !keys.fmp && !keys.fred;
+}
+
+const PROVIDERS: { id: Provider; name: string; delay: string }[] = [
+  { id: "finnhub", name: "Finnhub (US prices, sectors)", delay: "Latest US price; no pre-market on free plan" },
+  { id: "fmp", name: "Financial Modeling Prep (indices, FX, commodities)", delay: "Free plan: delayed / end-of-day" },
+  { id: "fred", name: "FRED (yields, VIX, daily closes)", delay: "Previous close, about 1 day behind" },
+];
+
+function providerStatus(keys: Keys, rec: Recorder): SourceStatus[] {
+  return PROVIDERS.map(({ id, name, delay }) => {
+    const s = rec.get(id);
+    if (!keys[id]) return { name, state: "off", sample: false, delay, detail: "no key added" };
+    if (s.ok > 0) {
+      const failed = s.attempts - s.ok;
+      return { name, state: "ok", sample: false, delay, detail: failed > 0 ? `${failed} of ${s.attempts} requests skipped${s.lastError ? ` (${s.lastError})` : ""}` : undefined };
+    }
+    return { name, state: "failed", sample: false, delay, detail: s.lastError ?? "no data returned" };
+  });
 }
 
 export async function buildBriefing(): Promise<Briefing> {
+  const sample = sampleBriefing();
+  const keys = readKeys();
+  if (isSampleMode(keys)) return sample;
+
   try {
-    if (isSampleMode()) return sampleBriefing();
-    return sampleBriefing();
+    const rec = new Recorder();
+    const snap = await fetchMarketSnapshot(keys, rec);
+    const macro = buildMacro(snap);
+    const markets = buildMarkets(snap);
+
+    const brief: Briefing = {
+      ...sample,
+      generatedAt: new Date().toISOString(),
+      macro: macro ?? { ...sample.macro, sample: true },
+      markets: markets ?? { ...sample.markets, sample: true },
+      // Stocks and calendar arrive in Stages 3-5.
+      stocks: { ...sample.stocks, sample: true },
+      calendar: { ...sample.calendar, sample: true },
+      sources: [
+        ...providerStatus(keys, rec),
+        { name: "Stocks & calendar", state: "off", sample: true, delay: "Sample data until Stages 3–5" },
+      ],
+    };
+    brief.sampleMode = !macro && !markets;
+    return brief;
   } catch (err) {
     // Never let a failure break the page: fall back to sample data.
-    const b = sampleBriefing();
-    b.sources.push({ name: "Briefing builder", ok: false, sample: true, delay: "-", error: String(err) });
-    return b;
+    sample.sources.push({ name: "Briefing builder", state: "failed", sample: true, delay: "-", detail: err instanceof Error ? err.message : "unknown error" });
+    return sample;
   }
 }

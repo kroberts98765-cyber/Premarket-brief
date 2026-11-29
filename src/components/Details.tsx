@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { CalendarEvent, DetailItem, StockIdea } from "@/lib/types";
+import type { CalendarEvent, DetailItem, SectorPerf, StockIdea } from "@/lib/types";
 import { biasPill, impactPill, toneText } from "@/lib/theme";
 
 /** Grid of small stat tiles, e.g. "US 10-YEAR YIELD / 4.32% / +5 bp". */
@@ -16,12 +16,62 @@ export function ItemList({ items, notes }: { items: DetailItem[]; notes?: string
               {it.value && <span className="text-lg font-medium text-slate-50">{it.value}</span>}
               {it.note && <span className={`text-sm ${toneText[it.tone ?? "neutral"]}`}>{it.note}</span>}
             </p>
+            {it.source && <p className="mt-1 truncate text-[10px] text-slate-500">{it.source}</p>}
           </li>
         ))}
       </ul>
-      {notes?.map((n) => (
-        <p key={n} className="mt-3 text-xs text-slate-500">{n}</p>
-      ))}
+      {notes && notes.length > 0 && (
+        <ul className="mt-4 space-y-1.5">
+          {notes.map((n) => (
+            <li key={n} className="flex gap-2 text-sm leading-snug text-slate-300">
+              <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-copper-400" />
+              <span>{n}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Diverging bar list: one row per sector, bars grow right (up) or left (down) from a centre line.
+ * Name and value are always written as text, so colour is never the only signal.
+ */
+export function SectorBars({ sectors }: { sectors: SectorPerf[] }) {
+  if (sectors.length === 0) return null;
+  const max = Math.max(0.5, ...sectors.map((s) => Math.abs(s.changePct)));
+  return (
+    <div className="mt-5">
+      <h3 className="mb-2 text-[11px] font-medium uppercase tracking-[0.18em] text-slate-400">US sector performance</h3>
+      <ul className="space-y-1" role="list">
+        {sectors.map((s) => {
+          const w = (Math.abs(s.changePct) / max) * 100;
+          const up = s.changePct >= 0;
+          return (
+            <li
+              key={s.symbol}
+              className="grid grid-cols-[minmax(0,8.5rem)_1fr_3.5rem] items-center gap-3 rounded-lg px-1 py-1 text-sm hover:bg-white/5 sm:grid-cols-[11rem_1fr_3.5rem]"
+              title={`${s.name} (${s.symbol}): ${s.changePct >= 0 ? "+" : ""}${s.changePct.toFixed(2)}%`}
+            >
+              <span className="truncate text-slate-300">{s.name}</span>
+              <span className="relative h-3">
+                <span className="absolute inset-y-0 left-1/2 w-px bg-white/15" aria-hidden />
+                <span
+                  className={`absolute inset-y-0 ${up ? "left-1/2 rounded-r bg-up" : "right-1/2 rounded-l bg-down"}`}
+                  style={{ width: `${w / 2}%` }}
+                  aria-hidden
+                />
+              </span>
+              <span className="text-right tabular-nums text-slate-200">
+                {s.changePct >= 0 ? "+" : ""}
+                {s.changePct.toFixed(1)}%
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="mt-2 text-[10px] text-slate-500">Sector ETFs (XLK, XLF, …) via Finnhub · latest US session</p>
     </div>
   );
 }

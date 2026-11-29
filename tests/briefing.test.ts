@@ -1,0 +1,94 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { buildBriefing } from "@/lib/briefing";
+
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+
+function fakeProviders(url: string): Response {
+  const u = new URL(url);
+  if (u.hostname === "financialmodelingprep.com") return new Response("Premium endpoint", { status: 402 });
+  if (u.hostname === "finnhub.io") {
+    const sym = u.searchParams.get("symbol")!;
+    if (sym.startsWith("OANDA")) return json({ c: 0, d: null, dp: null, pc: 0, t: 0 });
+    const dp = sym === "XLK" ? 1.2 : sym === "XLU" ? -0.8 : 0.4;
+    return json({ c: 100, d: dp, dp, pc: 100 - dp, t: 1764374400 });
+  }
+  if (u.hostname === "api.stlouisfed.org") {
+    const s = u.searchParams.get("series_id");
+    const vals: Record<string, [string, string]> = { DGS10: ["4.36", "4.31"], VIXCLS: ["17.2", "16.5"], DEXUSUK: ["1.2650", "1.2700"] };
+    const [a, b] = vals[s!] ?? ["100", "99"];
+    return json({ observations: [{ date: "2026-11-27", value: a }, { date: "2026-11-26", value: "." }, { date: "2026-11-25", value: b }] });
+  }
+  return new Response("not found", { status: 404 });
+}
+
+describe("buildBriefing", () => {
+  beforeEach(() => {
+    vi.unstubAllEnvs();
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
+
+  it("uses sample data when no keys are set", async () => {
+    vi.stubEnv("FINNHUB_API_KEY", "");
+    vi.stubEnv("FMP_API_KEY", "");
+    vi.stubEnv("FRED_API_KEY", "");
+    const fetchSpy = vi.fn();
+    vi.stubGlobal("fetch", fetchSpy);
+    const b = await buildBriefing();
+    expect(b.sampleMode).toBe(true);
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it("falls back FMP -> Finnhub -> FRED and labels each source", async () => {
+    vi.stubEnv("FINNHUB_API_KEY", "fh");
+    vi.stubEnv("FMP_API_KEY", "fmp");
+    vi.stubEnv("FRED_API_KEY", "fred");
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => fakeProviders(url)));
+    const b = await buildBriefing();
+
+    expect(b.sampleMode).toBe(false);
+    expect(b.macro.sample).toBeUndefined();
+    expect(b.stocks.sample).toBe(true);
+    // FMP failed (402) so S&P came from the SPY proxy on Finnhub
+    const spx = b.markets.items.find((i) => i.label === "S&P 500")!;
+    expect(spx.source).toContain("SPY proxy");
+    // 10-year from FRED, 5 bp rise, skipping the "." missing value
+    const ten = b.macro.items.find((i) => i.label === "US 10-year yield")!;
+    expect(ten.value).toBe("4.36%");
+    expect(ten.note).toBe("+5 bp");
+    // GBP/USD: FMP 402, Finnhub no data, FRED works
+    expect(b.macro.items.find((i) => i.label === "GBP/USD")!.source).toContain("FRED");
+    // Sectors sorted best first
+    expect(b.markets.sectors![0].symbol).toBe("XLK");
+    expect(b.markets.headline).toContain("Tech leading, Utilities lagging");
+    // Status panel: FMP marked failed with a plain reason, others ok
+    const fmp = b.sources.find((s) => s.name.startsWith("Financial Modeling Prep"))!;
+    expect(fmp.state).toBe("failed");
+    expect(fmp.detail).toBe("not included in free plan");
+    expect(b.sources.find((s) => s.name.startsWith("Finnhub"))!.state).toBe("ok");
+    // API keys never leak into the output
+    expect(JSON.stringify(b)).not.toMatch(/token=|apikey=|api_key=/);
+  });
+
+  it("never breaks when every provider is down", async () => {
+    vi.stubEnv("FINNHUB_API_KEY", "fh");
+    vi.stubEnv("FRED_API_KEY", "fred");
+    vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("network down"); }));
+    const b = await buildBriefing();
+    expect(b.sampleMode).toBe(true);
+    expect(b.macro.sample).toBe(true);
+    expect(b.sources.find((s) => s.name.startsWith("Finnhub"))).toMatchObject({ state: "failed", detail: "couldn't connect" });
+    expect(b.sources.find((s) => s.name.startsWith("Financial Modeling Prep"))!.state).toBe("off");
+  });
+
+  it("works with only a FRED key (partial live data)", async () => {
+    vi.stubEnv("FRED_API_KEY", "fred");
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => fakeProviders(url)));
+    const b = await buildBriefing();
+    expect(b.sampleMode).toBe(false);
+    expect(b.macro.items.find((i) => i.label === "Gold")!.value).toBe("n/a");
+    expect(b.markets.items.find((i) => i.label === "S&P 500")!.source).toContain("FRED");
+  });
+});

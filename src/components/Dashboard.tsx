@@ -5,9 +5,9 @@ import type { Briefing, DetailItem } from "@/lib/types";
 import { formatUkDateTime, formatUkDay } from "@/lib/time";
 import { bar, glass, toneText, toneWord } from "@/lib/theme";
 import Card from "./Card";
-import { EventList, ItemList, StockTabs } from "./Details";
+import { EventList, ItemList, SectorBars, StockTabs } from "./Details";
 
-const STORAGE_KEY = "pmb:lastBriefing:v1";
+const STORAGE_KEY = "pmb:lastBriefing:v2";
 
 function loadSaved(): Briefing | null {
   try {
@@ -76,7 +76,9 @@ export default function Dashboard() {
     requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
 
-  const failed = brief?.sources.filter((s) => !s.ok) ?? [];
+  const failed = brief?.sources.filter((s) => s.state === "failed") ?? [];
+  const partlySample =
+    !!brief && !brief.sampleMode && [brief.macro.sample, brief.markets.sample, brief.stocks.sample, brief.calendar.sample].some(Boolean);
   const allItems = brief ? [...brief.markets.items, ...brief.macro.items] : [];
   const upcoming = brief ? [...brief.calendar.today, ...brief.calendar.thisWeek, ...brief.calendar.next2Weeks] : [];
   const nextBig = upcoming.find((e) => e.impact === "High");
@@ -92,9 +94,9 @@ export default function Dashboard() {
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
               <h1 className="truncate font-display text-lg font-semibold leading-none tracking-tight">Pre-Market Brief</h1>
-              {brief?.sampleMode && (
+              {(brief?.sampleMode || partlySample) && (
                 <span className="shrink-0 whitespace-nowrap rounded-full bg-copper-500/20 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-copper-300 ring-1 ring-copper-400/30">
-                  Sample data
+                  {brief?.sampleMode ? "Sample data" : "Partly sample"}
                 </span>
               )}
             </div>
@@ -119,7 +121,7 @@ export default function Dashboard() {
         {error && <p className="rounded-2xl bg-wine-500/15 p-3 text-sm text-wine-300 ring-1 ring-wine-400/30">{error}</p>}
         {failed.length > 0 && (
           <p className="rounded-2xl bg-copper-500/10 p-3 text-sm text-copper-300 ring-1 ring-copper-400/30">
-            Some sources failed: {failed.map((s) => s.name).join(", ")}. Everything else is shown.
+            Some sources failed: {failed.map((s) => `${s.name.split(" (")[0]}${s.detail ? ` (${s.detail})` : ""}`).join(", ")}. Everything else is shown.
           </p>
         )}
 
@@ -152,17 +154,18 @@ export default function Dashboard() {
               )}
             </section>
 
-            <Card id="macro" label="1 · Macro" headline={brief.macro.headline} tone={brief.macro.tone} open={open.macro} onToggle={() => toggle("macro")}>
+            <Card id="macro" label="1 · Macro" headline={brief.macro.headline} tone={brief.macro.tone} sample={brief.macro.sample} open={open.macro} onToggle={() => toggle("macro")}>
               <ItemList items={brief.macro.items} notes={brief.macro.notes} />
             </Card>
-            <Card id="markets" label="2 · Markets & Sectors" headline={brief.markets.headline} tone={brief.markets.tone} open={open.markets} onToggle={() => toggle("markets")}>
+            <Card id="markets" label="2 · Markets & Sectors" headline={brief.markets.headline} tone={brief.markets.tone} sample={brief.markets.sample} open={open.markets} onToggle={() => toggle("markets")}>
               <ItemList items={brief.markets.items} notes={brief.markets.notes} />
+              <SectorBars sectors={brief.markets.sectors ?? []} />
             </Card>
-            <Card id="stocks" label="3 · Stocks to Watch" headline={brief.stocks.headline} open={open.stocks} onToggle={() => toggle("stocks")}>
+            <Card id="stocks" label="3 · Stocks to Watch" headline={brief.stocks.headline} sample={brief.stocks.sample} open={open.stocks} onToggle={() => toggle("stocks")}>
               <p className="mb-3 text-xs text-slate-500">Stocks with notable activity to monitor. Not recommendations.</p>
               <StockTabs today={brief.stocks.today} week={brief.stocks.week} />
             </Card>
-            <Card id="calendar" label="4 · Calendar" headline={brief.calendar.headline} open={open.calendar} onToggle={() => toggle("calendar")}>
+            <Card id="calendar" label="4 · Calendar" headline={brief.calendar.headline} sample={brief.calendar.sample} open={open.calendar} onToggle={() => toggle("calendar")}>
               <EventList title="Today" events={brief.calendar.today} />
               <EventList title="This Week" events={brief.calendar.thisWeek} />
               <EventList title="Next 2 Weeks" events={brief.calendar.next2Weeks} />
@@ -172,12 +175,15 @@ export default function Dashboard() {
               <h2 className="mb-3 text-[11px] font-medium uppercase tracking-[0.18em]">Data sources & delays</h2>
               <ul className="space-y-1.5">
                 {brief.sources.map((s) => (
-                  <li key={s.name} className="flex justify-between gap-3">
+                  <li key={s.name} className="flex flex-col gap-0.5 border-b border-white/5 pb-1.5 last:border-0 sm:flex-row sm:justify-between sm:gap-3">
                     <span>
-                      <span className={s.ok ? "text-sea-400" : "text-wine-400"}>{s.ok ? "●" : "✕"}</span> {s.name}
-                      {s.error && <span className="text-wine-300"> ({s.error})</span>}
+                      <span className={s.state === "ok" ? "text-sea-400" : s.state === "failed" ? "text-wine-400" : "text-slate-500"}>
+                        {s.state === "ok" ? "●" : s.state === "failed" ? "✕" : "○"}
+                      </span>{" "}
+                      {s.name}
+                      {s.detail && <span className={s.state === "failed" ? "text-wine-300" : "text-slate-500"}> ({s.detail})</span>}
                     </span>
-                    <span className="text-right text-slate-500">{s.delay}</span>
+                    <span className="pl-4 text-slate-500 sm:pl-0 sm:text-right">{s.delay}</span>
                   </li>
                 ))}
               </ul>
