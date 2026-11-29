@@ -33,7 +33,7 @@ export default function Card({
             <span className={`h-1.5 w-1.5 rounded-full ${toneDot[tone]}`} />
             {label}
           </span>
-          <span className="mt-1.5 block text-lg font-semibold leading-snug tracking-tight sm:text-xl text-slate-50">{headline}</span>
+          <span className="mt-1.5 block font-display text-lg font-medium leading-snug sm:text-xl text-slate-50">{headline}</span>
         </span>
         <span
           className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/5 ring-1 ring-white/10 transition-transform ${open ? "rotate-180" : ""}`}
