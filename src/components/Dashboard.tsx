@@ -173,10 +173,10 @@ export default function Dashboard() {
             onClick={() => refresh()}
             disabled={loading}
             aria-label="Refresh"
-            className="flex h-11 shrink-0 items-center gap-2 rounded-2xl bg-gradient-to-br from-wine-500 to-wine-800 px-4 text-sm font-medium text-white shadow-lg shadow-wine-900/50 ring-1 ring-wine-400/30 active:opacity-80 disabled:opacity-60"
+            title={loading ? "Refreshing…" : "Refresh"}
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-wine-500 to-wine-800 text-sm font-medium text-white shadow-lg shadow-wine-900/50 ring-1 ring-wine-400/30 active:opacity-80 disabled:opacity-60"
           >
-            <svg className={loading ? "animate-spin" : ""} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M20 12a8 8 0 11-2.3-5.7M20 4v5h-5" /></svg>
-            <span className="hidden sm:inline">{loading ? `Refreshing${elapsed >= 2 ? ` ${elapsed}s` : ""}` : "Refresh"}</span>
+            <svg className={loading ? "animate-spin" : ""} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M20 12a8 8 0 11-2.3-5.7M20 4v5h-5" /></svg>
           </button>
         </div>
         {loading && (
