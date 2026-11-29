@@ -30,13 +30,12 @@ describe("Earnings filter", () => {
     { symbol: "SMALLWL", date: "2026-12-04", hour: "bmo", epsEstimate: 0.2, revenueEstimate: 1e8 },
   ];
   const ev = earningsToEvents(raw, ["AMD", "SMALLWL"]);
-  it("keeps mega caps, large caps, big revenue and watchlist; drops tiny companies", () => {
-    expect(ev.map((e) => e.title)).toEqual(["NVDA earnings", "AMD earnings", "BIGCO earnings", "SMALLWL earnings"]);
+  it("keeps mega caps, large caps and watchlist; drops everything else (revenue rule off by default)", () => {
+    expect(ev.map((e) => e.title)).toEqual(["NVDA earnings", "AMD earnings", "SMALLWL earnings"]);
   });
   it("tags impact and watchlist", () => {
     expect(ev.find((e) => e.title.startsWith("NVDA"))).toMatchObject({ impact: "High", time: "After US close" });
     expect(ev.find((e) => e.title.startsWith("SMALLWL"))).toMatchObject({ impact: "Medium", watchlist: true });
-    expect(ev.find((e) => e.title.startsWith("BIGCO"))!.impact).toBe("Low");
     expect(ev[0].detail).toBe("EPS est. $1.10 · Revenue est. $60.0bn");
   });
 });

@@ -37,7 +37,7 @@ export function earningsToEvents(raw: RawEarning[], watchlist: string[]): Calend
     if (!sym || !r.date || seen.has(`${sym}|${r.date}`)) continue;
     const rev = r.revenueEstimate ?? 0;
     const mega = MEGA_CAPS.includes(sym);
-    const large = LARGE_CAPS.includes(sym) || rev >= CALENDAR.bigRevenueUsd;
+    const large = LARGE_CAPS.includes(sym) || (CALENDAR.bigRevenueUsd !== null && rev >= CALENDAR.bigRevenueUsd);
     const onList = wl.has(sym);
     if (!mega && !large && !onList) continue;
     seen.add(`${sym}|${r.date}`);

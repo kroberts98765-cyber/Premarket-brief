@@ -35,8 +35,8 @@ Finnhub 5 min, FMP 15 min, FRED 60 min.
   they're published (links are in that file).
 - Economic releases: FMP economic calendar (US, UK, EU) → backup: FRED US release dates.
 - Earnings: Finnhub earnings calendar → backup: FMP. Shown for mega caps (High impact), large caps
-  and anything on the watchlist (`DEFAULT_WATCHLIST` in the same file), plus any company expected to
-  report over $10bn revenue.
+  and anything on the watchlist (`DEFAULT_WATCHLIST` in the same file). Edit `LARGE_CAPS` to change the list.
+- UK data releases aren't available on the free sources unless FMP's economic calendar is on your plan.
 - "This Week" means the next 7 days; "Next 2 Weeks" is days 8–21. All times are UK time.
 
 ## Changing rules and thresholds

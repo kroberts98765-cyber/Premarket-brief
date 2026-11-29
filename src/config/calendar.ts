@@ -38,8 +38,7 @@ export const FRED_RELEASES: { match: RegExp; title: string; impact: "High" | "Me
 /** Earnings: these always count as High impact (they move the whole index). */
 export const MEGA_CAPS = ["AAPL", "MSFT", "NVDA", "AMZN", "GOOGL", "GOOG", "META", "TSLA", "AVGO"];
 
-/** Other large companies whose earnings are shown (Medium impact). Any company expected to report
- *  quarterly revenue above `bigRevenueUsd` is also shown. */
+/** Other large companies whose earnings are shown (Medium impact). Add or remove tickers freely. */
 export const LARGE_CAPS = [
   "BRK.B", "JPM", "V", "MA", "UNH", "XOM", "CVX", "WMT", "LLY", "JNJ", "PG", "HD", "COST", "ORCL", "NFLX",
   "AMD", "CRM", "BAC", "WFC", "KO", "PEP", "ADBE", "CSCO", "INTC", "DIS", "NKE", "MU", "QCOM", "IBM",
@@ -47,7 +46,12 @@ export const LARGE_CAPS = [
 ];
 
 export const CALENDAR = {
-  bigRevenueUsd: 10e9,
+  /**
+   * Also show any company expected to report quarterly revenue above this (Low impact).
+   * Off by default: providers report revenue in the company's own currency (e.g. yuan),
+   * which lets smaller foreign companies slip in. Set e.g. 20e9 to switch on.
+   */
+  bigRevenueUsd: null as number | null,
   /** Max earnings rows per group (watchlist names always shown). */
   maxEarningsPerGroup: 8,
   /** Max economic rows per group. */
