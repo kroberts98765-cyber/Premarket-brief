@@ -1,54 +1,48 @@
 "use client";
 
-import { useState } from "react";
 import type { Tone } from "@/lib/types";
-
-const toneDot: Record<Tone, string> = {
-  positive: "bg-emerald-400",
-  negative: "bg-rose-400",
-  neutral: "bg-slate-400",
-  mixed: "bg-amber-400",
-};
+import { glass, toneDot } from "@/lib/theme";
 
 export default function Card({
-  step,
-  title,
+  id,
+  label,
   headline,
   tone = "neutral",
-  defaultOpen = false,
+  open,
+  onToggle,
   children,
 }: {
-  step: number;
-  title: string;
+  id: string;
+  label: string;
   headline: string;
   tone?: Tone;
-  defaultOpen?: boolean;
+  open: boolean;
+  onToggle: () => void;
   children: React.ReactNode;
 }) {
-  const [open, setOpen] = useState(defaultOpen);
   return (
-    <section className="rounded-2xl border border-slate-800 bg-slate-900/70">
+    <section id={id} className={`scroll-mt-24 overflow-hidden rounded-3xl ${glass}`}>
       <button
         type="button"
-        onClick={() => setOpen((o) => !o)}
+        onClick={onToggle}
         aria-expanded={open}
-        className="flex w-full items-start gap-3 p-4 text-left active:bg-slate-800/50"
+        className="flex w-full items-center gap-4 p-5 text-left active:bg-white/5"
       >
-        <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-800 text-xs text-slate-400">
-          {step}
-        </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-xs font-semibold uppercase tracking-wider text-slate-400">{title}</span>
-          <span className="mt-1 flex items-start gap-2 text-base font-medium leading-snug">
-            <span className={`mt-2 h-2 w-2 shrink-0 rounded-full ${toneDot[tone]}`} />
-            <span>{headline}</span>
+          <span className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.18em] text-slate-400">
+            <span className={`h-1.5 w-1.5 rounded-full ${toneDot[tone]}`} />
+            {label}
           </span>
+          <span className="mt-1.5 block font-serif text-[1.35rem] leading-snug sm:text-2xl text-slate-50">{headline}</span>
         </span>
-        <span className={`mt-1 text-slate-500 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden>
-          ▾
+        <span
+          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/5 ring-1 ring-white/10 transition-transform ${open ? "rotate-180" : ""}`}
+          aria-hidden
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 9l6 6 6-6" /></svg>
         </span>
       </button>
-      {open && <div className="border-t border-slate-800 px-4 pb-4 pt-3">{children}</div>}
+      {open && <div className="px-5 pb-5">{children}</div>}
     </section>
   );
 }

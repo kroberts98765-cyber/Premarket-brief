@@ -4,7 +4,7 @@ A private, top-down pre-market dashboard (Macro → Markets & Sectors → Stocks
 Personal research tool only, not financial advice.
 
 ## Status
-Stage 1 (skeleton): passcode lock, collapsible cards, Refresh button, sample data,
+Stage 1 (skeleton): passcode lock, teal/copper/burgundy glass theme, collapsible cards, Refresh button, sample data,
 last briefing saved in the browser so it loads instantly.
 
 ## Environment variables (set in Vercel, never in code)
@@ -19,3 +19,8 @@ See `.env.example`.
 ## Deploy
 Import this GitHub repo into Vercel (Add New → Project), add `APP_PASSCODE`, deploy.
 Every push to the branch redeploys automatically.
+
+## Changing the look
+- Colours: `tailwind.config.ts` (the `ink`, `sea`, `copper`, `wine` palettes).
+- Which colour means what (bullish, bearish, impact levels): `src/lib/theme.ts`.
+- Fonts: Instrument Serif (headings) and Inter (text), loaded in `src/app/layout.tsx`.

@@ -20,9 +20,9 @@ export default async function LoginPage({
       <form
         method="POST"
         action="/api/login"
-        className="w-full max-w-sm space-y-4 rounded-2xl border border-slate-800 bg-slate-900 p-6"
+        className="w-full max-w-sm space-y-5 rounded-3xl bg-white/[0.045] p-7 ring-1 ring-white/10 backdrop-blur-xl"
       >
-        <h1 className="text-xl font-semibold">Pre-Market Brief</h1>
+        <h1 className="font-serif text-4xl leading-none">Pre-Market Brief</h1>
         <p className="text-sm text-slate-400">Private research tool. Enter your passcode.</p>
         <input
           name="passcode"
@@ -31,14 +31,14 @@ export default async function LoginPage({
           autoFocus
           required
           disabled={notSet}
-          className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-lg outline-none focus:border-emerald-500"
+          className="w-full rounded-full bg-black/30 px-5 py-3 text-lg outline-none ring-1 ring-white/10 focus:ring-copper-400"
           placeholder="Passcode"
         />
-        {message && <p className="text-sm text-amber-400">{message}</p>}
+        {message && <p className="text-sm text-copper-300">{message}</p>}
         <button
           type="submit"
           disabled={notSet}
-          className="w-full rounded-lg bg-emerald-600 py-3 font-medium text-white active:bg-emerald-700 disabled:opacity-40"
+          className="w-full rounded-full bg-gradient-to-r from-copper-500 to-wine-500 py-3 font-medium text-white active:opacity-80 disabled:opacity-40"
         >
           Unlock
         </button>
