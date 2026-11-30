@@ -15,7 +15,7 @@ const SHORT: Record<string, string> = {
 function MiniStat({ item }: { item?: DetailItem }) {
   if (!item) return null;
   return (
-    <div className="min-w-0 rounded-xl bg-black/20 px-3 py-2 ring-1 ring-white/5">
+    <div className="min-w-0 border-l border-white/10 pl-3">
       <p className="text-[10px] uppercase tracking-wider text-slate-500">{SHORT[item.label] ?? item.label}</p>
       <p className="mt-0.5 flex flex-wrap items-baseline gap-x-1.5 tabular-nums leading-tight">
         <span className="text-sm text-slate-100">{item.value}</span>
@@ -30,7 +30,7 @@ const pick = (items: DetailItem[], ...labels: string[]) => labels.map((l) => ite
 export function MacroPreview({ macro }: { macro: Briefing["macro"] }) {
   const stats = pick(macro.items, "US 10-year", "Dollar", "VIX");
   return (
-    <div className="grid grid-cols-3 gap-2">
+    <div className="grid grid-cols-3 gap-3">
       {stats.map((s, i) => (
         <MiniStat key={s?.label ?? i} item={s} />
       ))}
@@ -59,7 +59,7 @@ export function MarketsPreview({ markets }: { markets: Briefing["markets"] }) {
   const stats = pick(markets.items, "S&P", "Nasdaq", "Dow", "FTSE");
   return (
     <div>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 md:grid-cols-2">
+      <div className="grid grid-cols-2 gap-x-3 gap-y-3 sm:grid-cols-4 md:grid-cols-2">
         {stats.map((s, i) => (
           <MiniStat key={s?.label ?? i} item={s} />
         ))}
@@ -69,16 +69,16 @@ export function MarketsPreview({ markets }: { markets: Briefing["markets"] }) {
   );
 }
 
-const biasDot: Record<StockIdea["bias"], string> = { bullish: "bg-sea-400", bearish: "bg-wine-400", watch: "bg-copper-400" };
+const biasDot: Record<StockIdea["bias"], string> = { bullish: "bg-sea-400", bearish: "bg-wine-400", watch: "bg-slate-400" };
 
 export function StocksPreview({ stocks }: { stocks: Briefing["stocks"] }) {
   const top = stocks.today.slice(0, 3);
   if (top.length === 0) return <p className="text-xs text-slate-500">Nothing notable right now.</p>;
   return (
     <div>
-      <ul className="grid grid-cols-3 gap-2">
+      <ul className="grid grid-cols-3 gap-3">
         {top.map((s) => (
-          <li key={s.ticker} className="min-w-0 rounded-xl bg-black/20 px-3 py-2 ring-1 ring-white/5">
+          <li key={s.ticker} className="min-w-0 border-l border-white/10 pl-3">
             <p className="flex items-center gap-1.5">
               <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${biasDot[s.bias]}`} />
               <span className="truncate font-display text-sm font-medium tracking-wide">{s.ticker}</span>
@@ -96,7 +96,7 @@ export function StocksPreview({ stocks }: { stocks: Briefing["stocks"] }) {
   );
 }
 
-const impactDot: Record<Impact, string> = { High: "bg-wine-400", Medium: "bg-copper-400", Low: "bg-slate-500" };
+const impactDot: Record<Impact, string> = { High: "bg-wine-400", Medium: "bg-slate-300", Low: "bg-slate-600" };
 
 export function CalendarPreview({ calendar }: { calendar: Briefing["calendar"] }) {
   const next: CalendarEvent[] = [...calendar.today, ...calendar.thisWeek, ...calendar.next2Weeks].slice(0, 3);

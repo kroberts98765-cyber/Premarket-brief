@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Briefing, DetailItem, EtfSection } from "@/lib/types";
-import { formatUkDateTime, formatUkDay } from "@/lib/time";
-import { bar, glass, toneText, toneWord } from "@/lib/theme";
+import type { Briefing, EtfSection } from "@/lib/types";
+import { formatUkDateTime } from "@/lib/time";
+import { bar, glass } from "@/lib/theme";
 import Card from "./Card";
 import { EventList, ItemList, SectorBars, StockTabs } from "./Details";
 import { NewsList, ResultsList } from "./News";
@@ -86,8 +86,6 @@ const NAV: { id: SectionId; label: string; icon: React.ReactNode }[] = [
   { id: "etfs", label: "ETFs", icon: <path d="M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5M3 17.5l9 5 9-5" /> },
 ];
 
-/** Headline numbers shown in the top banner, picked from the briefing by label. */
-const HERO_PICKS = ["S&P 500", "FTSE 100", "VIX", "US 10-year"];
 
 export default function Dashboard() {
   const [brief, setBrief] = useState<Briefing | null>(null);
@@ -200,14 +198,7 @@ export default function Dashboard() {
   const failed = brief?.sources.filter((s) => s.state === "failed") ?? [];
   const partlySample =
     !!brief && !brief.sampleMode && [brief.macro.sample, brief.markets.sample, brief.stocks.sample, brief.calendar.sample].some(Boolean);
-  const allItems = brief ? [...brief.markets.items, ...brief.macro.items] : [];
-  const upcoming = brief ? [...brief.calendar.today, ...brief.calendar.thisWeek, ...brief.calendar.next2Weeks] : [];
-  const nextBig = upcoming.find((e) => e.impact === "High");
-  const ukLongDate = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", weekday: "long", day: "numeric", month: "long" }).format(
-    brief ? new Date(brief.generatedAt) : new Date(),
-  );
   const ageHours = brief ? (Date.now() - new Date(brief.generatedAt).getTime()) / 3_600_000 : 0;
-  const heroStats = HERO_PICKS.map((p) => allItems.find((i) => i.label.startsWith(p))).filter(Boolean) as DetailItem[];
 
   return (
     <div className="mx-auto max-w-6xl pb-32">
@@ -222,7 +213,7 @@ export default function Dashboard() {
             <div className="mt-1 flex min-w-0 items-center gap-2">
               <p className="truncate text-[11px] text-slate-400">Updated {brief ? `${formatUkDateTime(brief.generatedAt)} UK` : "…"}</p>
               {(brief?.sampleMode || partlySample) && (
-                <span className="shrink-0 whitespace-nowrap rounded-full bg-copper-500/20 px-1.5 py-px text-[9px] font-medium uppercase tracking-wider text-copper-300 ring-1 ring-copper-400/30">
+                <span className="shrink-0 whitespace-nowrap rounded-full bg-white/5 px-1.5 py-px text-[9px] font-medium uppercase tracking-wider text-slate-400 ring-1 ring-white/10">
                   {brief?.sampleMode ? "Sample data" : "Partly sample"}
                 </span>
               )}
@@ -271,35 +262,6 @@ export default function Dashboard() {
           <>
             <QuickBrief brief={brief} etfs={etfs} />
 
-            {/* Hero banner: today's tone at a glance */}
-            <section className="relative grid items-center gap-4 overflow-hidden rounded-3xl bg-gradient-to-br from-graphite-700 via-ink-700 to-wine-700 p-4 ring-1 ring-white/10 sm:p-5 md:grid-cols-[minmax(0,15rem)_1fr]">
-              <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-wine-500/45 blur-3xl" />
-              <div className="pointer-events-none absolute -bottom-20 left-10 h-48 w-48 rounded-full bg-wine-500/30 blur-3xl" />
-              <div className="relative">
-                <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-wine-200">{ukLongDate}</p>
-                <p className="mt-1 text-[10px] uppercase tracking-[0.2em] text-slate-300">Today&apos;s tone</p>
-                <h2 className="mt-1 font-display text-3xl font-medium leading-none tracking-tight text-white">{toneWord[brief.macro.tone]}</h2>
-              </div>
-              <div className="relative min-w-0">
-              {nextBig && (
-                <p className="text-sm text-slate-200">
-                  <span className="text-slate-400">Next big event:</span> <span className="text-white">{nextBig.title}</span>
-                  <span className="text-slate-300"> · {formatUkDay(nextBig.date)}{nextBig.time && ` ${nextBig.time}`}</span>
-                </p>
-              )}
-              {heroStats.length > 0 && (
-                <div className="no-scrollbar -mx-1 mt-3 flex gap-2 overflow-x-auto px-1 md:flex-wrap md:overflow-visible">
-                  {heroStats.map((s) => (
-                    <span key={s.label} className="shrink-0 rounded-full bg-black/25 px-3.5 py-2 text-xs ring-1 ring-white/10 backdrop-blur">
-                      <span className="text-slate-300">{s.label}</span>
-                      {s.value && <span className="ml-2 tabular-nums text-white">{s.value}</span>}
-                      {s.note && <span className={`ml-1.5 tabular-nums ${toneText[s.tone ?? "neutral"]}`}>{s.note}</span>}
-                    </span>
-                  ))}
-                </div>
-              )}
-              </div>
-            </section>
 
             <div className="grid items-stretch gap-4 md:grid-cols-2">
 

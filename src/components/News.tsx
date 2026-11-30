@@ -27,7 +27,7 @@ export function NewsList({ title, items }: { title: string; items?: NewsItem[] }
       ) : (
         <ul className="space-y-2">
           {items.map((n) => (
-            <li key={`${n.datetime}-${n.headline}`} className="rounded-2xl bg-black/20 p-3 ring-1 ring-white/5">
+            <li key={`${n.datetime}-${n.headline}`} className="rounded-2xl bg-white/[0.03] p-3">
               {n.url ? (
                 <a href={n.url} target="_blank" rel="noopener noreferrer" className="text-sm leading-snug text-slate-100 underline-offset-4 active:underline">
                   {n.headline}
@@ -77,7 +77,7 @@ export function ResultsList({ items }: { items?: EarningsResult[] }) {
       ) : (
         <ul className="space-y-2">
           {items.map((r) => (
-            <li key={`${r.symbol}-${r.date}`} className="rounded-2xl bg-black/20 p-3 ring-1 ring-white/5">
+            <li key={`${r.symbol}-${r.date}`} className="rounded-2xl bg-white/[0.03] p-3">
               <div className="flex items-center gap-2">
                 <span className="font-display text-base font-medium tracking-wide">{r.symbol}</span>
                 {r.watchlist && (

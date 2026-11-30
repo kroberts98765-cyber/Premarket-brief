@@ -6,10 +6,10 @@ import type { EtfRow, EtfSection, NewsItem, Trend } from "@/lib/types";
 const trendStyle: Record<Trend, string> = {
   Uptrend: "bg-sea-500/20 text-sea-300 ring-sea-400/30",
   Downtrend: "bg-wine-500/40 text-wine-300 ring-wine-400/30",
-  Mixed: "bg-copper-500/15 text-copper-300 ring-copper-400/30",
+  Mixed: "bg-white/5 text-slate-300 ring-white/10",
   "n/a": "bg-white/5 text-slate-400 ring-white/10",
 };
-const trendDot: Record<Trend, string> = { Uptrend: "bg-sea-400", Downtrend: "bg-wine-400", Mixed: "bg-copper-400", "n/a": "bg-slate-500" };
+const trendDot: Record<Trend, string> = { Uptrend: "bg-sea-400", Downtrend: "bg-wine-400", Mixed: "bg-slate-400", "n/a": "bg-slate-500" };
 
 const pct = (n?: number, d = 1) => (n == null ? "–" : `${n >= 0 ? "+" : "−"}${Math.abs(n).toFixed(d)}%`);
 const tone = (n?: number) => (n == null ? "text-slate-500" : n >= 0 ? "text-sea-300" : "text-wine-300");
@@ -58,7 +58,7 @@ function LongTerm({ row }: { row: EtfRow }) {
   return (
     <div className={`grid gap-1.5 ${parts.length === 2 ? "grid-cols-2" : "grid-cols-4"}`}>
       {parts.map(([label, v]) => (
-        <div key={label} className="rounded-lg bg-white/[0.04] px-2 py-1.5 text-center">
+        <div key={label} className="text-center">
           <p className="text-[9px] uppercase tracking-wider text-slate-500">{label}</p>
           <p className={`text-xs tabular-nums ${tone(v)}`}>{pct(v)}</p>
         </div>
@@ -98,7 +98,7 @@ function TileNews({ symbol }: { symbol: string }) {
       {state.items.length > 0 && (
         <ul className="space-y-2">
           {state.items.map((n) => (
-            <li key={`${n.datetime}-${n.headline}`} className="rounded-xl bg-white/[0.04] p-2.5">
+            <li key={`${n.datetime}-${n.headline}`} className="border-t border-white/5 py-2.5 first:border-0 first:pt-0">
               {n.url ? (
                 <a href={n.url} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="text-sm leading-snug text-slate-100 active:underline">
                   {n.headline}
@@ -128,7 +128,7 @@ function TileNews({ symbol }: { symbol: string }) {
 function Tile({ row, open, onToggle }: { row: EtfRow; open: boolean; onToggle: () => void }) {
   return (
     <li
-      className={`flex w-[85%] shrink-0 snap-start cursor-pointer flex-col gap-3 rounded-2xl bg-black/20 p-3.5 ring-1 transition-colors active:bg-black/30 sm:w-[calc((100%-0.625rem)/2)] lg:w-[calc((100%-1.25rem)/3)] ${open ? "ring-wine-400/60 bg-black/30" : "ring-white/5"} ${row.available ? "" : "opacity-60"}`}
+      className={`flex w-[85%] shrink-0 snap-start cursor-pointer flex-col gap-3 rounded-2xl bg-white/[0.03] p-3.5 ring-1 transition-colors active:bg-white/[0.06] sm:w-[calc((100%-0.625rem)/2)] lg:w-[calc((100%-1.25rem)/3)] ${open ? "ring-wine-400/60" : "ring-transparent"} ${row.available ? "" : "opacity-60"}`}
       role="button"
       tabIndex={0}
       aria-expanded={open}
@@ -230,7 +230,7 @@ function Carousel({ title, rows }: { title: string; rows: EtfRow[] }) {
         </div>
       )}
       {openRow && (
-        <div className="mt-3 rounded-2xl bg-black/25 p-3.5 ring-1 ring-wine-400/40">
+        <div className="mt-3 rounded-2xl bg-white/[0.03] p-3.5 ring-1 ring-wine-400/40">
           <div className="mb-2 flex items-start gap-2">
             <p className="min-w-0 flex-1 text-sm text-slate-100">
               {openRow.name}
@@ -255,7 +255,7 @@ export function EtfDetail({ section, editor }: { section: EtfSection; editor: Re
         <ul className="mb-4 space-y-1.5">
           {section.notes.map((n) => (
             <li key={n} className="flex gap-2 text-sm leading-snug text-slate-300">
-              <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-wine-400" />
+              <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-slate-500" />
               <span>{n}</span>
             </li>
           ))}
@@ -285,7 +285,7 @@ export function EtfPreview({ section }: { section: EtfSection | null }) {
     <div>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {show.map((r) => (
-          <div key={r.symbol} className="min-w-0 rounded-xl bg-black/20 px-3 py-2 ring-1 ring-white/5">
+          <div key={r.symbol} className="min-w-0 border-l border-white/10 pl-3">
             <p className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-slate-500">
               <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${trendDot[r.trend]}`} />
               <span className="truncate">{r.name.replace(/\s*\(.*\)/, "")}</span>

@@ -20,7 +20,7 @@ describe("Today in 3 lines", () => {
       { ticker: "META", name: "Meta", score: 60, reason: "", catalyst: "", bias: "bullish" },
     ] };
     expect(quickLines(b).map((l) => l.text)).toEqual([
-      "Risk-off: yields rising, dollar strong",
+      "Yields rising, dollar strong",
       "Today: US CPI 13:30",
       "AMD (watch) · TSLA (bullish) · NVDA (watch)",
     ]);

@@ -10,7 +10,7 @@ export function ItemList({ items, notes }: { items: DetailItem[]; notes?: string
     <div>
       <ul className={`grid grid-cols-2 gap-2.5 ${items.length === 4 ? "lg:grid-cols-4" : "sm:grid-cols-3"}`}>
         {items.map((it) => (
-          <li key={it.label} className="rounded-2xl bg-black/20 p-3.5 ring-1 ring-white/5">
+          <li key={it.label} className="rounded-2xl bg-white/[0.03] p-3.5">
             <p className="text-[11px] uppercase tracking-wider text-slate-400">{it.label}</p>
             <p className="mt-1 flex flex-wrap items-baseline gap-x-2 tabular-nums">
               {it.value && <span className="text-lg font-medium text-slate-50">{it.value}</span>}
@@ -24,7 +24,7 @@ export function ItemList({ items, notes }: { items: DetailItem[]; notes?: string
         <ul className="mt-4 space-y-1.5">
           {notes.map((n) => (
             <li key={n} className="flex gap-2 text-sm leading-snug text-slate-300">
-              <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-wine-400" />
+              <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-slate-500" />
               <span>{n}</span>
             </li>
           ))}
@@ -99,7 +99,7 @@ export function StockTabs({ today, week }: { today: StockIdea[]; week: StockIdea
       ) : (
         <ul className="grid gap-2.5 sm:grid-cols-2">
           {stocks.map((s) => (
-            <li key={s.ticker} className="rounded-2xl bg-black/20 p-4 ring-1 ring-white/5">
+            <li key={s.ticker} className="rounded-2xl bg-white/[0.03] p-4">
               <div className="flex items-start gap-3">
                 <div className="min-w-0 flex-1">
                   <p className="flex items-center gap-2 font-display text-xl font-medium leading-none tracking-wide text-slate-50">
@@ -141,7 +141,7 @@ function DateBlock({ date }: { date: string }) {
   const d = new Date(`${date}T12:00:00Z`);
   const fmt = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", ...o }).format(d);
   return (
-    <span className="flex w-12 shrink-0 flex-col items-center rounded-xl bg-black/25 py-1.5 ring-1 ring-white/5">
+    <span className="flex w-12 shrink-0 flex-col items-center py-1">
       <span className="text-[10px] uppercase tracking-wider text-slate-400">{fmt({ weekday: "short" })}</span>
       <span className="font-display text-lg font-medium leading-none tabular-nums text-slate-50">{fmt({ day: "numeric" })}</span>
     </span>
@@ -157,7 +157,7 @@ export function EventList({ title, events }: { title: string; events: CalendarEv
       ) : (
         <ul className="space-y-2">
           {events.map((e) => (
-            <li key={`${e.date}-${e.title}`} className="flex items-center gap-3 rounded-2xl bg-black/20 p-2.5 ring-1 ring-white/5">
+            <li key={`${e.date}-${e.title}`} className="flex items-center gap-3 rounded-2xl bg-white/[0.03] p-2.5">
               <DateBlock date={e.date} />
               <span className="min-w-0 flex-1 text-sm">
                 <span className="flex flex-wrap items-center gap-x-2 text-slate-100">

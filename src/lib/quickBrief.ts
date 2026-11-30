@@ -23,7 +23,7 @@ export function quickLines(b: Briefing): QuickLine[] {
   const drivers = macroDrivers(b.macro.headline);
   const top = b.stocks.today.slice(0, 3);
   return [
-    { label: "Mood", text: `${toneWord[b.macro.tone]}${drivers ? `: ${drivers}` : ""}`, tone: b.macro.tone },
+    { label: "Mood", text: drivers ? drivers.charAt(0).toUpperCase() + drivers.slice(1) : toneWord[b.macro.tone], tone: b.macro.tone },
     { label: "Events", text: b.calendar.headline },
     {
       label: "Watch",

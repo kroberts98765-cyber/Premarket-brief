@@ -45,7 +45,7 @@ export default function WatchlistEditor({
   };
 
   return (
-    <div className="mt-4 rounded-2xl bg-black/20 p-3 ring-1 ring-white/5">
+    <div className="mt-4 rounded-2xl bg-white/[0.03] p-3">
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full items-center justify-between gap-2 text-left">
         <span className="text-[11px] font-medium uppercase tracking-[0.18em] text-slate-400">
           {title} <span className="normal-case tracking-normal text-slate-500">({list.length}/{max})</span>

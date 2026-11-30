@@ -39,7 +39,7 @@ export default function Card({
             <span className={`h-1.5 w-1.5 rounded-full ${toneDot[tone]}`} />
             {label}
             {sample && (
-              <span className="rounded-full bg-copper-500/15 px-1.5 py-px text-[9px] tracking-wider text-copper-300 ring-1 ring-copper-400/30">SAMPLE</span>
+              <span className="rounded-full bg-white/5 px-1.5 py-px text-[9px] tracking-wider text-slate-400 ring-1 ring-white/10">SAMPLE</span>
             )}
           </span>
           <span className="mt-1.5 block font-display text-base font-medium leading-snug text-slate-50 sm:text-[1.05rem]">{headline}</span>
