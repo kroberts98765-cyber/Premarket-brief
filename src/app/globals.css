@@ -3,6 +3,8 @@
 @tailwind utilities;
 
 html { color-scheme: dark; -webkit-text-size-adjust: 100%; }
+/* Our own pull-to-refresh replaces the browser's (stops a double refresh in Safari). */
+html, body { overscroll-behavior-y: none; }
 body { @apply bg-ink font-sans text-slate-100 antialiased; }
 
 /* Soft teal + burgundy glow behind everything (fixed layer works on iOS). */

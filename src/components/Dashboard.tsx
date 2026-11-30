@@ -11,6 +11,8 @@ import { CalendarPreview, MacroPreview, MarketsPreview, StocksPreview } from "./
 import WatchlistEditor from "./WatchlistEditor";
 import { LogoMark, WordmarkText } from "./Wordmark";
 import { EtfDetail, EtfPreview } from "./Etfs";
+import QuickBrief from "./QuickBrief";
+import PullToRefresh from "./PullToRefresh";
 import { ETF_SETTINGS } from "@/config/etfs";
 import { DEFAULT_WATCHLIST } from "@/config/calendar";
 import { SETTINGS } from "@/config/settings";
@@ -185,6 +187,10 @@ export default function Dashboard() {
     refresh(wl, true); // then fetch fresh data (no "updated" message on first load)
   }, [refresh]);
 
+  const pullRefresh = useCallback(() => {
+    void refresh();
+  }, [refresh]);
+
   const toggle = (id: SectionId) => setOpen((o) => ({ ...o, [id]: !o[id] }));
   const jumpTo = (id: SectionId) => {
     setOpen((o) => ({ ...o, [id]: true }));
@@ -205,6 +211,7 @@ export default function Dashboard() {
 
   return (
     <div className="mx-auto max-w-6xl pb-32">
+      <PullToRefresh onRefresh={pullRefresh} busy={loading} />
       <header className="sticky top-0 z-20 bg-gradient-to-b from-ink via-ink/90 to-transparent px-4 pb-4 pt-[max(0.9rem,env(safe-area-inset-top))]">
         <div className={`flex items-center gap-3 rounded-3xl py-2.5 pl-3 pr-2.5 ${bar}`}>
           <LogoMark size={40} />
@@ -272,6 +279,8 @@ export default function Dashboard() {
           </div>
         ) : (
           <>
+            <QuickBrief brief={brief} etfs={etfs} />
+
             {/* Hero banner: today's tone at a glance */}
             <section className="relative grid items-center gap-4 overflow-hidden rounded-3xl bg-gradient-to-br from-graphite-700 via-ink-700 to-wine-700 p-4 ring-1 ring-white/10 sm:p-5 md:grid-cols-[minmax(0,15rem)_1fr]">
               <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-wine-500/45 blur-3xl" />

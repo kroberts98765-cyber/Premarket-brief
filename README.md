@@ -45,6 +45,11 @@ delayed each source is.
   within 30 seconds reuse the briefing just built.
 - Tap a card to open it, or use the bottom bar to jump to a section.
 
+**At the top:** *Today in 3 lines* (mood, key events, stocks to watch) and *Since <last visit>*: what
+changed since your previous day's briefing (mood, stocks joining/leaving the list, bias changes,
+ETF/index trend flips, new big calendar events). A snapshot is saved on the device once per day; the
+first day just saves, changes show from the next day. **Pull down** from the top of the page to refresh.
+
 ## 4. Change the watchlist
 
 In the app: **Stocks to Watch → Your watchlist → Edit**. Type a US ticker (e.g. `AMZN`) and tap
