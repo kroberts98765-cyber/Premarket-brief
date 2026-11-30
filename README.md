@@ -52,7 +52,21 @@ In the app: **Stocks to Watch → Your watchlist → Edit**. Type a US ticker (e
 
 To change the starting list for new devices, edit `DEFAULT_WATCHLIST` in `src/config/calendar.ts`.
 
-## 5. Change the scoring weights and rules
+## 5. ETFs & Indices (5th tile / "ETFs" tab)
+
+A long-term view of global indices, core US ETFs, bonds/commodities/regions, the 11 sector ETFs and
+**My ETFs**. To add your own, scroll to the bottom of the section, tap **Edit**, type a US-listed ETF
+(e.g. `VOO`) and tap **Add** (max 15, saved on that device).
+
+- Each row: price, today's move, where it sits in its 52-week range, and a trend label.
+- **Trend:** indices compare the price with their 50- and 200-day averages (FMP); ETFs use 6- and
+  12-month returns (Finnhub). Up on both = Uptrend, down on both = Downtrend, otherwise Mixed.
+- Indices that FMP doesn't provide use a labelled US-listed ETF stand-in (e.g. EWJ for the Nikkei).
+- It loads just after the main briefing. ETF long-term figures are saved for a day; on the first open
+  of the day a few rows may say "loading" if Finnhub asks the app to slow down. Tap ↻ a minute later.
+- Edit the lists in `src/config/etfs.ts`. Research only: it never says buy or sell.
+
+## 6. Change the scoring weights and rules
 
 Everything adjustable lives in **`src/config/`**. Edit a number on GitHub, commit, and Vercel redeploys.
 
@@ -80,7 +94,7 @@ scaled to 0–100 (factors with no data are left out). Then the watchlist boost 
 **Bias** (bullish / bearish / watch) adds up simple up/down signals. Stocks with earnings just ahead
 stay "watch".
 
-## 6. Data delays
+## 7. Data delays
 
 - **FMP:** delayed / end-of-day.
 - **Finnhub:** latest US price, no pre-market prices.
@@ -89,7 +103,7 @@ stay "watch".
 US figures in the morning reflect the previous US session (the US cash market opens 14:30 UK).
 UK company earnings and UK data releases aren't covered by these free sources.
 
-## 7. For developers
+## 8. For developers
 
 `npm install`, then `npm test` (fake provider responses, no network needed), `npm run typecheck`
 and `npm run build`.
