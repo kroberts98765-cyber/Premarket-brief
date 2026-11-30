@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { EtfRow, EtfSection, NewsItem, Trend } from "@/lib/types";
 
 const trendStyle: Record<Trend, string> = {
@@ -124,23 +124,20 @@ function TileNews({ symbol }: { symbol: string }) {
   );
 }
 
-/** One compact tile per index / ETF. Tap to open it across the grid with its summary and news. */
-function Tile({ row }: { row: EtfRow }) {
-  const [open, setOpen] = useState(false);
-  const toggle = () => setOpen((o) => !o);
+/** One square tile per index / ETF. Tapping selects it; its summary and news show below the row. */
+function Tile({ row, open, onToggle }: { row: EtfRow; open: boolean; onToggle: () => void }) {
   return (
     <li
-      className={`flex cursor-pointer flex-col gap-3 rounded-2xl bg-black/20 p-3.5 ring-1 transition-colors active:bg-black/30 ${open ? "ring-wine-400/40 sm:col-span-full" : "ring-white/5"} ${row.available ? "" : "opacity-60"}`}
+      className={`flex w-[85%] shrink-0 snap-start cursor-pointer flex-col gap-3 rounded-2xl bg-black/20 p-3.5 ring-1 transition-colors active:bg-black/30 sm:w-[calc((100%-0.625rem)/2)] lg:w-[calc((100%-1.25rem)/3)] ${open ? "ring-wine-400/60 bg-black/30" : "ring-white/5"} ${row.available ? "" : "opacity-60"}`}
       role="button"
       tabIndex={0}
       aria-expanded={open}
       aria-label={`${row.name}: ${row.view}. Tap for news.`}
-      title={row.view}
-      onClick={toggle}
+      onClick={onToggle}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
-          toggle();
+          onToggle();
         }
       }}
     >
@@ -160,7 +157,7 @@ function Tile({ row }: { row: EtfRow }) {
         </span>
       </div>
       {row.available ? (
-        <div className={open ? "grid gap-3 md:grid-cols-3 md:items-center" : "flex flex-col gap-3"}>
+        <div className="flex flex-col gap-3">
           <p className="flex items-baseline gap-2 tabular-nums">
             <span className="text-lg leading-none text-slate-50">{price(row.price)}</span>
             <span className={`text-xs ${tone(row.changePct)}`}>{pct(row.changePct, 2)} today</span>
@@ -171,13 +168,82 @@ function Tile({ row }: { row: EtfRow }) {
       ) : (
         <p className="text-xs text-slate-500">{row.view}</p>
       )}
-      {open && (
-        <>
-          {row.available && <p className="text-sm text-slate-300">{row.view}</p>}
-          <TileNews symbol={row.symbol} />
-        </>
-      )}
     </li>
+  );
+}
+
+/** One group as a swipeable row of tiles, with page dots and an open-tile panel underneath. */
+function Carousel({ title, rows }: { title: string; rows: EtfRow[] }) {
+  const track = useRef<HTMLUListElement>(null);
+  const [openSym, setOpenSym] = useState<string | null>(null);
+  const [page, setPage] = useState(0);
+  const [pages, setPages] = useState(1);
+
+  useEffect(() => {
+    const el = track.current;
+    if (!el) return;
+    const update = () => {
+      const n = Math.max(1, Math.round(el.scrollWidth / el.clientWidth));
+      setPages(n);
+      const max = el.scrollWidth - el.clientWidth;
+      setPage(max <= 0 ? 0 : Math.round((el.scrollLeft / max) * (n - 1)));
+    };
+    update();
+    el.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      el.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [rows.length]);
+
+  const go = (dir: number) => track.current?.scrollBy({ left: dir * track.current.clientWidth, behavior: "smooth" });
+  const openRow = rows.find((r) => r.symbol === openSym);
+
+  return (
+    <div className="mb-6 last:mb-0">
+      <div className="mb-2 flex items-center gap-3">
+        <h3 className="text-[11px] font-medium uppercase tracking-[0.18em] text-slate-400">{title}</h3>
+        <span className="text-[10px] text-slate-500">{rows.length}</span>
+        {pages > 1 && (
+          <div className="ml-auto flex items-center gap-2">
+            <span className="hidden text-[10px] text-slate-500 sm:inline">Swipe for more</span>
+            <button type="button" onClick={() => go(-1)} disabled={page === 0} aria-label={`Previous ${title}`} className="flex h-7 w-7 items-center justify-center rounded-full bg-white/5 text-slate-300 ring-1 ring-white/10 disabled:opacity-30">
+              ‹
+            </button>
+            <button type="button" onClick={() => go(1)} disabled={page >= pages - 1} aria-label={`Next ${title}`} className="flex h-7 w-7 items-center justify-center rounded-full bg-white/5 text-slate-300 ring-1 ring-white/10 disabled:opacity-30">
+              ›
+            </button>
+          </div>
+        )}
+      </div>
+      <ul ref={track} className="no-scrollbar -mx-1 flex snap-x snap-mandatory gap-2.5 overflow-x-auto scroll-px-1 px-1 py-1">
+        {rows.map((r) => (
+          <Tile key={r.symbol} row={r} open={openSym === r.symbol} onToggle={() => setOpenSym((s) => (s === r.symbol ? null : r.symbol))} />
+        ))}
+      </ul>
+      {pages > 1 && (
+        <div className="mt-2 flex justify-center gap-1.5" aria-hidden>
+          {Array.from({ length: pages }, (_, i) => (
+            <span key={i} className={`h-1.5 rounded-full transition-all ${i === page ? "w-4 bg-wine-300" : "w-1.5 bg-white/20"}`} />
+          ))}
+        </div>
+      )}
+      {openRow && (
+        <div className="mt-3 rounded-2xl bg-black/25 p-3.5 ring-1 ring-wine-400/40">
+          <div className="mb-2 flex items-start gap-2">
+            <p className="min-w-0 flex-1 text-sm text-slate-100">
+              {openRow.name}
+              {openRow.available && <span className="text-slate-400"> · {openRow.view}</span>}
+            </p>
+            <button type="button" onClick={() => setOpenSym(null)} className="shrink-0 text-xs text-wine-300">
+              Close
+            </button>
+          </div>
+          <TileNews key={openRow.symbol} symbol={openRow.symbol} />
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -196,19 +262,12 @@ export function EtfDetail({ section, editor }: { section: EtfSection; editor: Re
         </ul>
       )}
       {section.groups.map((g) => (
-        <div key={g.id} className="mb-5 last:mb-0">
-          <h3 className="mb-2 text-[11px] font-medium uppercase tracking-[0.18em] text-slate-400">{g.title}</h3>
-          <ul className="grid grid-flow-row-dense gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-            {g.rows.map((r) => (
-              <Tile key={`${g.id}-${r.symbol}`} row={r} />
-            ))}
-          </ul>
-        </div>
+        <Carousel key={g.id} title={g.title} rows={g.rows} />
       ))}
       {editor}
       <p className="mt-3 text-[10px] leading-relaxed text-slate-500">
         Trend: indices compare the price with its 50- and 200-day averages (above both = uptrend, below both = downtrend). ETFs use 6- and 12-month
-        returns (both up = uptrend, both down = downtrend). The bar shows where the price sits between its 52-week low and high. Tap a tile to open it with its summary and recent news.
+        returns (both up = uptrend, both down = downtrend). The bar shows where the price sits between its 52-week low and high. Swipe a row for more; tap a tile for its summary and recent news.
       </p>
     </div>
   );
