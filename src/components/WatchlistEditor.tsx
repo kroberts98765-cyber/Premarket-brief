@@ -8,10 +8,18 @@ export default function WatchlistEditor({
   list,
   max,
   onChange,
+  title = "Your watchlist",
+  help = "Watchlist stocks get a score boost and their own company news.",
+  noun = "stocks",
+  example = "AMZN",
 }: {
   list: string[];
   max: number;
   onChange: (next: string[]) => void;
+  title?: string;
+  help?: string;
+  noun?: string;
+  example?: string;
 }) {
   const [draft, setDraft] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
@@ -28,10 +36,10 @@ export default function WatchlistEditor({
     const next = [...list];
     for (const s of items) if (VALID.test(s) && !next.includes(s)) next.push(s);
     if (next.length > max) {
-      setMsg(`Maximum ${max} stocks. Remove one first.`);
+      setMsg(`Maximum ${max} ${noun}. Remove one first.`);
       return;
     }
-    setMsg(bad.length ? `Skipped: ${bad.join(", ")} (use US tickers like AAPL)` : null);
+    setMsg(bad.length ? `Skipped: ${bad.join(", ")} (use US tickers like ${example})` : null);
     setDraft("");
     onChange(next);
   };
@@ -40,14 +48,14 @@ export default function WatchlistEditor({
     <div className="mt-4 rounded-2xl bg-black/20 p-3 ring-1 ring-white/5">
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full items-center justify-between gap-2 text-left">
         <span className="text-[11px] font-medium uppercase tracking-[0.18em] text-slate-400">
-          Your watchlist <span className="normal-case tracking-normal text-slate-500">({list.length}/{max})</span>
+          {title} <span className="normal-case tracking-normal text-slate-500">({list.length}/{max})</span>
         </span>
         <span className="text-xs text-wine-300">{open ? "Done" : "Edit"}</span>
       </button>
       {!open && <p className="mt-1.5 truncate text-sm text-slate-200">{list.join(" · ") || "Empty"}</p>}
       {open && (
       <>
-      <p className="mb-2 mt-1 text-[10px] text-slate-500">Watchlist stocks get a score boost and their own company news.</p>
+      <p className="mb-2 mt-1 text-[10px] text-slate-500">{help}</p>
       <ul className="flex flex-wrap gap-1.5">
         {list.map((t) => (
           <li key={t}>
@@ -76,7 +84,7 @@ export default function WatchlistEditor({
         <input
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          placeholder="Add ticker, e.g. AMZN"
+          placeholder={`Add ticker, e.g. ${example}`}
           autoCapitalize="characters"
           autoCorrect="off"
           spellCheck={false}

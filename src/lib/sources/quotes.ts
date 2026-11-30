@@ -13,6 +13,11 @@ export interface Quote {
   proxySymbol?: string;
   /** Date of the reading if known (YYYY-MM-DD). */
   asOf?: string;
+  /** Long-term fields (FMP quotes include these). */
+  yearHigh?: number;
+  yearLow?: number;
+  avg50?: number;
+  avg200?: number;
 }
 
 const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
@@ -49,7 +54,17 @@ export async function fmpQuote(symbol: string, key: string, rec: Recorder): Prom
   const changePct = num(row.changePercentage) ?? num(row.changesPercentage) ?? 0;
   const ts = num(row.timestamp);
   rec.success("fmp");
-  return { price, change, changePct, provider: "fmp", asOf: ts ? new Date(ts * 1000).toISOString().slice(0, 10) : undefined };
+  return {
+    price,
+    change,
+    changePct,
+    provider: "fmp",
+    asOf: ts ? new Date(ts * 1000).toISOString().slice(0, 10) : undefined,
+    yearHigh: num(row.yearHigh) ?? undefined,
+    yearLow: num(row.yearLow) ?? undefined,
+    avg50: num(row.priceAvg50) ?? undefined,
+    avg200: num(row.priceAvg200) ?? undefined,
+  };
 }
 
 /** FRED: official daily series (previous close, ~1 day behind). Change = latest vs prior observation. */

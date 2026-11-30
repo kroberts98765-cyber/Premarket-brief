@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Briefing, DetailItem } from "@/lib/types";
+import type { Briefing, DetailItem, EtfSection } from "@/lib/types";
 import { formatUkDateTime, formatUkDay } from "@/lib/time";
 import { bar, glass, toneText, toneWord } from "@/lib/theme";
 import Card from "./Card";
@@ -10,11 +10,34 @@ import { NewsList, ResultsList } from "./News";
 import { CalendarPreview, MacroPreview, MarketsPreview, StocksPreview } from "./Previews";
 import WatchlistEditor from "./WatchlistEditor";
 import { LogoMark, WordmarkText } from "./Wordmark";
+import { EtfDetail, EtfPreview } from "./Etfs";
+import { ETF_SETTINGS } from "@/config/etfs";
 import { DEFAULT_WATCHLIST } from "@/config/calendar";
 import { SETTINGS } from "@/config/settings";
 
 const STORAGE_KEY = "pmb:lastBriefing:v2";
 const WATCHLIST_KEY = "pmb:watchlist:v1";
+
+const MY_ETFS_KEY = "pmb:myEtfs:v1";
+const LAST_ETFS_KEY = "pmb:lastEtfs:v1";
+
+function loadList(key: string, fallback: string[]): string[] {
+  try {
+    const raw = localStorage.getItem(key);
+    const list = raw ? (JSON.parse(raw) as unknown) : null;
+    return Array.isArray(list) ? list.filter((x): x is string => typeof x === "string") : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function saveList(key: string, list: string[]) {
+  try {
+    localStorage.setItem(key, JSON.stringify(list));
+  } catch {
+    /* not important */
+  }
+}
 
 function loadWatchlist(): string[] {
   try {
@@ -51,13 +74,14 @@ function save(b: Briefing) {
   }
 }
 
-type SectionId = "macro" | "markets" | "stocks" | "calendar";
+type SectionId = "macro" | "markets" | "stocks" | "calendar" | "etfs";
 
 const NAV: { id: SectionId; label: string; icon: React.ReactNode }[] = [
   { id: "macro", label: "Macro", icon: <path d="M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c2.5 2.8 2.5 15.2 0 18M12 3c-2.5 2.8-2.5 15.2 0 18" /> },
   { id: "markets", label: "Markets", icon: <path d="M5 20V10M12 20V4M19 20v-7" /> },
   { id: "stocks", label: "Stocks", icon: <path d="M3 17l6-6 4 4 8-8M15 7h6v6" /> },
   { id: "calendar", label: "Calendar", icon: <path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" /> },
+  { id: "etfs", label: "ETFs", icon: <path d="M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5M3 17.5l9 5 9-5" /> },
 ];
 
 /** Headline numbers shown in the top banner, picked from the briefing by label. */
@@ -72,7 +96,28 @@ export default function Dashboard() {
   const [toast, setToast] = useState<{ text: string; ok: boolean } | null>(null);
   const lastGenerated = useRef<string | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [open, setOpen] = useState<Record<SectionId, boolean>>({ macro: false, markets: false, stocks: false, calendar: false });
+  const [open, setOpen] = useState<Record<SectionId, boolean>>({ macro: false, markets: false, stocks: false, calendar: false, etfs: false });
+
+  const [etfs, setEtfs] = useState<EtfSection | null>(null);
+  const [myEtfs, setMyEtfs] = useState<string[] | null>(null);
+
+  /** The ETFs & Indices section loads separately, after the main briefing, to spread out data requests. */
+  const loadEtfs = useCallback(async (list?: string[]) => {
+    try {
+      const mine = list ?? loadList(MY_ETFS_KEY, []);
+      const res = await fetch(`/api/etfs?mine=${encodeURIComponent(mine.join(","))}`, { cache: "no-store" });
+      if (!res.ok) return;
+      const data = (await res.json()) as EtfSection;
+      setEtfs(data);
+      try {
+        localStorage.setItem(LAST_ETFS_KEY, JSON.stringify(data));
+      } catch {
+        /* not important */
+      }
+    } catch {
+      /* keep showing the last saved ETF section */
+    }
+  }, []);
 
   const showToast = (text: string, ok: boolean) => {
     setToast({ text, ok });
@@ -101,6 +146,7 @@ export default function Dashboard() {
       lastGenerated.current = data.generatedAt;
       setBrief(data);
       save(data);
+      void loadEtfs();
       if (!quiet) {
         const bad = data.sources.filter((s) => s.state === "failed").length;
         if (same) showToast("Already up to date (refreshed moments ago)", true);
@@ -122,13 +168,20 @@ export default function Dashboard() {
       clearTimeout(timeout);
       setLoading(false);
     }
-  }, []);
+  }, [loadEtfs]);
 
   useEffect(() => {
     const saved = loadSaved();
     if (saved) setBrief(saved); // show instantly
     const wl = loadWatchlist();
     setWatchlist(wl);
+    setMyEtfs(loadList(MY_ETFS_KEY, []));
+    try {
+      const lastEtfs = localStorage.getItem(LAST_ETFS_KEY);
+      if (lastEtfs) setEtfs(JSON.parse(lastEtfs) as EtfSection);
+    } catch {
+      /* not important */
+    }
     refresh(wl, true); // then fetch fresh data (no "updated" message on first load)
   }, [refresh]);
 
@@ -290,6 +343,42 @@ export default function Dashboard() {
                 <p key={n} className="mt-2 text-xs text-slate-500">{n}</p>
               ))}
             </Card>
+            <Card
+              id="etfs"
+              label="5 · ETFs & Indices"
+              headline={etfs?.headline ?? "Loading the long-term view…"}
+              tone={etfs?.tone}
+              sample={etfs?.sample}
+              open={open.etfs}
+              wide
+              onToggle={() => toggle("etfs")}
+              preview={<EtfPreview section={etfs} />}
+            >
+              {etfs ? (
+                <EtfDetail
+                  section={etfs}
+                  editor={
+                    myEtfs && (
+                      <WatchlistEditor
+                        list={myEtfs}
+                        max={ETF_SETTINGS.myEtfsMax}
+                        title="My ETFs"
+                        help="Add US-listed ETFs you hold or are researching. They appear in a 'My ETFs' group above."
+                        noun="ETFs"
+                        example="VOO"
+                        onChange={(next) => {
+                          setMyEtfs(next);
+                          saveList(MY_ETFS_KEY, next);
+                          void loadEtfs(next);
+                        }}
+                      />
+                    )
+                  }
+                />
+              ) : (
+                <p className="text-sm text-slate-500">Loading…</p>
+              )}
+            </Card>
             </div>
 
             <section className={`rounded-3xl p-5 text-xs text-slate-400 ${glass}`}>
@@ -326,7 +415,7 @@ export default function Dashboard() {
 
       {/* Bottom tab bar: jumps to (and opens) each section */}
       <nav className="fixed inset-x-0 bottom-0 z-20 bg-gradient-to-t from-ink via-ink/80 to-transparent px-4 pt-6 pb-[max(0.9rem,env(safe-area-inset-bottom))]">
-        <div className={`mx-auto flex max-w-md justify-around rounded-3xl px-2 py-2 ${bar}`}>
+        <div className={`mx-auto flex max-w-lg justify-around rounded-3xl px-2 py-2 ${bar}`}>
           {NAV.map((n) => (
             <button
               key={n.id}

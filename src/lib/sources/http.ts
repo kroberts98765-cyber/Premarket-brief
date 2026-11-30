@@ -9,6 +9,8 @@ export class Recorder {
     fmp: { attempts: 0, ok: 0, errors: [] },
     fred: { attempts: 0, ok: 0, errors: [] },
   };
+  /** Set when any provider replies "too many requests"; callers can stop sending more. */
+  rateLimited = false;
   attempt(p: Provider) {
     this.stats[p].attempts++;
   }
@@ -67,6 +69,7 @@ export async function fetchJson<T = unknown>(
       next: { revalidate: revalidateSeconds ?? SETTINGS.cacheSeconds[provider] },
     } as RequestInit);
     if (!res.ok) {
+      if (res.status === 429) rec.rateLimited = true;
       rec.fail(provider, tag(reason(res.status)));
       return null;
     }

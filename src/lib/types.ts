@@ -40,6 +40,48 @@ export interface EarningsResult {
   watchlist?: boolean;
 }
 
+export type Trend = "Uptrend" | "Downtrend" | "Mixed" | "n/a";
+
+/** One row in the ETFs & Indices section. */
+export interface EtfRow {
+  symbol: string;
+  name: string;
+  /** Present when the row shows something to look at; false = no data right now. */
+  available: boolean;
+  price?: number;
+  changePct?: number;
+  yearHigh?: number;
+  yearLow?: number;
+  /** Where the price sits in its 52-week range, 0 (low) to 100 (high). */
+  rangePct?: number;
+  /** % below the 52-week high (negative number, or 0 at a high). */
+  fromHighPct?: number;
+  /** % above (+) or below (−) the 50-day / 200-day average (indices). */
+  vs50?: number;
+  vs200?: number;
+  /** Price returns in % (ETFs). */
+  ret3m?: number;
+  ret6m?: number;
+  ret1y?: number;
+  ytd?: number;
+  trend: Trend;
+  /** One rule-based line, e.g. "Uptrend, 3% below its 52-week high". */
+  view: string;
+  /** e.g. "FMP · delayed" or "Finnhub · EWJ stand-in". */
+  source: string;
+  /** Long-term figures still to come (provider asked us to slow down). */
+  pending?: boolean;
+}
+
+export interface EtfSection {
+  generatedAt: string;
+  headline: string;
+  tone: Tone;
+  groups: { id: string; title: string; rows: EtfRow[] }[];
+  notes: string[];
+  sample?: boolean;
+}
+
 export interface SectorPerf {
   symbol: string;
   name: string;

@@ -67,6 +67,10 @@ export async function finnhubMetrics(symbol: string, key: string, rec: Recorder)
     yearHigh: num(m["52WeekHigh"]) ?? undefined,
     yearLow: num(m["52WeekLow"]) ?? undefined,
     volumeRatio: v10 && v3m ? v10 / v3m : undefined,
+    ret13w: num(m["13WeekPriceReturnDaily"]) ?? undefined,
+    ret26w: num(m["26WeekPriceReturnDaily"]) ?? undefined,
+    ret52w: num(m["52WeekPriceReturnDaily"]) ?? undefined,
+    ytd: num(m["yearToDatePriceReturnDaily"]) ?? undefined,
   };
 }
 
