@@ -132,3 +132,16 @@ describe("My ETFs input", () => {
     expect(cleanTickers(Array.from({ length: 20 }, (_, i) => `T${i}`).join(","), 15)).toHaveLength(15);
   });
 });
+
+describe("Note wording from the first live run (30 Nov)", () => {
+  const row = (symbol: string, name: string, f: Parameters<typeof toRow>[1]) => toRow({ symbol, name }, f, "s");
+  it("S&P right at its 200-day average reads as 'being tested', not 'intact'", () => {
+    const s = summarise([{ id: "i", title: "i", rows: [row("^GSPC", "S&P 500", { price: 7356, changePct: 0.8, avg50: 7600, avg200: 7355 })] }]);
+    expect(s.notes[0]).toBe("S&P 500 is right at its 200-day average (+0.0%): the long-term trend is being tested.");
+  });
+  it("when every region is down, it says so instead of calling a fall 'strongest'", () => {
+    const regions = [["EWU", "United Kingdom", -1.2], ["VGK", "Europe", -4], ["EEM", "Emerging markets", -15.1]] as const;
+    const s = summarise([{ id: "r", title: "r", rows: regions.map(([sym, n, r6]) => row(sym, n, { price: 1, changePct: 0, ret26w: r6, ret52w: 1 })) }]);
+    expect(s.notes.at(-1)).toBe("Regions over 6 months: all down; United Kingdom held up best (−1.2%), Emerging markets fell most (−15.1%).");
+  });
+});

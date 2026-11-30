@@ -95,8 +95,12 @@ export function summarise(groups: EtfSection["groups"]): Pick<EtfSection, "headl
   const find = (sym: string) => rows.find((r) => r.symbol === sym);
   const notes: string[] = [];
   const spx = find("^GSPC");
-  if (spx?.vs200 != null)
-    notes.push(`S&P 500 is ${Math.abs(spx.vs200).toFixed(1)}% ${spx.vs200 >= 0 ? "above" : "below"} its 200-day average: long-term uptrend ${spx.vs200 >= 0 ? "intact" : "broken"}.`);
+  if (spx?.vs200 != null) {
+    if (Math.abs(spx.vs200) < 1)
+      notes.push(`S&P 500 is right at its 200-day average (${fmtPct(spx.vs200, 1)}): the long-term trend is being tested.`);
+    else
+      notes.push(`S&P 500 is ${Math.abs(spx.vs200).toFixed(1)}% ${spx.vs200 >= 0 ? "above" : "below"} its 200-day average: long-term uptrend ${spx.vs200 >= 0 ? "intact" : "broken"}.`);
+  }
   const spy = find("SPY");
   const iwm = find("IWM");
   if (spy?.ret6m != null && iwm?.ret6m != null && Math.abs(iwm.ret6m - spy.ret6m) >= 3)
@@ -114,7 +118,9 @@ export function summarise(groups: EtfSection["groups"]): Pick<EtfSection, "headl
   if (regions.length >= 3) {
     const a = regions[0];
     const z = regions[regions.length - 1];
-    notes.push(`Regions over 6 months: ${a.name} strongest (${fmtPct(a.ret6m!, 1)}), ${z.name} weakest (${fmtPct(z.ret6m!, 1)}).`);
+    if (a.ret6m! < 0) notes.push(`Regions over 6 months: all down; ${a.name} held up best (${fmtPct(a.ret6m!, 1)}), ${z.name} fell most (${fmtPct(z.ret6m!, 1)}).`);
+    else if (z.ret6m! > 0) notes.push(`Regions over 6 months: all up; ${a.name} strongest (${fmtPct(a.ret6m!, 1)}), ${z.name} weakest (${fmtPct(z.ret6m!, 1)}).`);
+    else notes.push(`Regions over 6 months: ${a.name} strongest (${fmtPct(a.ret6m!, 1)}), ${z.name} weakest (${fmtPct(z.ret6m!, 1)}).`);
   }
   return { headline, tone, notes };
 }
