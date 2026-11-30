@@ -23,7 +23,6 @@ export const ETF_GROUPS: { id: string; title: string; kind: "index" | "etf"; ite
       { symbol: "^DJI", name: "Dow Jones", proxy: "DIA" },
       { symbol: "^RUT", name: "Russell 2000", proxy: "IWM" },
       { symbol: "^FTSE", name: "FTSE 100", proxy: "EWU" },
-      { symbol: "^FTMC", name: "FTSE 250" },
       { symbol: "^GDAXI", name: "DAX (Germany)", proxy: "EWG" },
       { symbol: "^STOXX50E", name: "Euro Stoxx 50", proxy: "FEZ" },
       { symbol: "^N225", name: "Nikkei 225 (Japan)", proxy: "EWJ" },

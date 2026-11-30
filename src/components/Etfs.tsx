@@ -38,6 +38,7 @@ function RangeBar({ row }: { row: EtfRow }) {
   );
 }
 
+/** Long-term figures as small labelled cells: indices vs their averages, ETFs their returns. */
 function LongTerm({ row }: { row: EtfRow }) {
   const parts: [string, number | undefined][] =
     row.vs200 != null || row.vs50 != null
@@ -52,45 +53,47 @@ function LongTerm({ row }: { row: EtfRow }) {
           ["YTD", row.ytd],
         ];
   return (
-    <p className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs tabular-nums">
+    <div className={`grid gap-1.5 ${parts.length === 2 ? "grid-cols-2" : "grid-cols-4"}`}>
       {parts.map(([label, v]) => (
-        <span key={label}>
-          <span className="text-slate-500">{label} </span>
-          <span className={tone(v)}>{pct(v)}</span>
-        </span>
+        <div key={label} className="rounded-lg bg-white/[0.04] px-2 py-1.5 text-center">
+          <p className="text-[9px] uppercase tracking-wider text-slate-500">{label}</p>
+          <p className={`text-xs tabular-nums ${tone(v)}`}>{pct(v)}</p>
+        </div>
       ))}
-    </p>
+    </div>
   );
 }
 
-function Row({ row }: { row: EtfRow }) {
+/** One compact tile per index / ETF. The one-line view is kept as the tile's pop-up label. */
+function Tile({ row }: { row: EtfRow }) {
   return (
-    <li className="rounded-2xl bg-black/20 p-3 ring-1 ring-white/5 sm:p-4">
-      <div className="grid gap-3 md:grid-cols-[minmax(0,1.5fr)_minmax(0,0.9fr)_minmax(0,1.3fr)_minmax(0,1.3fr)] md:items-center">
-        <div className="min-w-0">
-          <p className="flex items-center gap-2">
-            <span className="truncate text-sm text-slate-100">{row.name}</span>
-            {!row.symbol.startsWith("^") && row.name !== row.symbol && <span className="shrink-0 font-display text-xs font-medium tracking-wide text-slate-400">{row.symbol}</span>}
+    <li
+      className={`flex flex-col gap-3 rounded-2xl bg-black/20 p-3.5 ring-1 ring-white/5 ${row.available ? "" : "opacity-60"}`}
+      title={row.view}
+      aria-label={`${row.name}: ${row.view}`}
+    >
+      <div className="flex items-start gap-2">
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm text-slate-100">{row.name}</p>
+          <p className="truncate text-[10px] text-slate-500">
+            {!row.symbol.startsWith("^") && row.name !== row.symbol && <span className="font-display font-medium tracking-wide text-slate-400">{row.symbol} · </span>}
+            {row.source}
           </p>
-          <p className="mt-0.5 truncate text-[10px] text-slate-500">{row.source}</p>
         </div>
-        {row.available ? (
-          <>
-            <p className="flex items-baseline gap-2 tabular-nums md:block">
-              <span className="text-base text-slate-50">{price(row.price)}</span>
-              <span className={`text-xs md:block ${tone(row.changePct)}`}>{pct(row.changePct, 2)} today</span>
-            </p>
-            <RangeBar row={row} />
-            <div className="flex items-center justify-between gap-2 md:flex-col md:items-end">
-              <LongTerm row={row} />
-              <TrendChip trend={row.trend} />
-            </div>
-          </>
-        ) : (
-          <p className="text-xs text-slate-500 md:col-span-3">{row.view}</p>
-        )}
+        {row.available && <TrendChip trend={row.trend} />}
       </div>
-      {row.available && <p className="mt-2 text-xs text-slate-400">{row.view}</p>}
+      {row.available ? (
+        <>
+          <p className="flex items-baseline gap-2 tabular-nums">
+            <span className="text-lg leading-none text-slate-50">{price(row.price)}</span>
+            <span className={`text-xs ${tone(row.changePct)}`}>{pct(row.changePct, 2)} today</span>
+          </p>
+          <RangeBar row={row} />
+          <LongTerm row={row} />
+        </>
+      ) : (
+        <p className="text-xs text-slate-500">{row.view}</p>
+      )}
     </li>
   );
 }
@@ -112,9 +115,9 @@ export function EtfDetail({ section, editor }: { section: EtfSection; editor: Re
       {section.groups.map((g) => (
         <div key={g.id} className="mb-5 last:mb-0">
           <h3 className="mb-2 text-[11px] font-medium uppercase tracking-[0.18em] text-slate-400">{g.title}</h3>
-          <ul className="space-y-2">
+          <ul className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
             {g.rows.map((r) => (
-              <Row key={`${g.id}-${r.symbol}`} row={r} />
+              <Tile key={`${g.id}-${r.symbol}`} row={r} />
             ))}
           </ul>
         </div>
@@ -122,7 +125,7 @@ export function EtfDetail({ section, editor }: { section: EtfSection; editor: Re
       {editor}
       <p className="mt-3 text-[10px] leading-relaxed text-slate-500">
         Trend: indices compare the price with its 50- and 200-day averages (above both = uptrend, below both = downtrend). ETFs use 6- and 12-month
-        returns (both up = uptrend, both down = downtrend). The bar shows where the price sits between its 52-week low and high.
+        returns (both up = uptrend, both down = downtrend). The bar shows where the price sits between its 52-week low and high. Tap and hold a tile for its one-line summary.
       </p>
     </div>
   );

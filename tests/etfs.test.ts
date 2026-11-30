@@ -78,7 +78,7 @@ describe("Fetching with fake providers", () => {
     const u = new URL(url);
     if (u.hostname === "financialmodelingprep.com") {
       const sym = u.searchParams.get("symbol")!;
-      if (sym === "^N225" || sym === "^FTMC") return new Response("Premium", { status: 402 });
+      if (sym === "^N225") return new Response("Premium", { status: 402 });
       return json([{ symbol: sym, price: 100, changePercentage: 0.5, change: 0.5, yearHigh: 110, yearLow: 80, priceAvg50: 98, priceAvg200: 95 }]);
     }
     if (u.hostname === "finnhub.io") {
@@ -99,7 +99,6 @@ describe("Fetching with fake providers", () => {
     const idx = s.groups.find((g) => g.id === "indices")!.rows;
     expect(idx.find((r) => r.symbol === "^GSPC")).toMatchObject({ source: "FMP · delayed", trend: "Uptrend" });
     expect(idx.find((r) => r.symbol === "^N225")!.source).toBe("Finnhub · EWJ stand-in");
-    expect(idx.find((r) => r.symbol === "^FTMC")!.available).toBe(false); // no stand-in for the FTSE 250
     const mine = s.groups.find((g) => g.id === "mine")!;
     expect(mine.rows[0]).toMatchObject({ symbol: "VOO", ret1y: 12, ytd: 9, trend: "Uptrend" });
     expect(s.sample).toBeUndefined();
