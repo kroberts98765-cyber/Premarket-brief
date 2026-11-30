@@ -64,6 +64,10 @@ A long-term view of global indices, core US ETFs, bonds/commodities/regions, the
 - Indices that FMP doesn't provide use a labelled US-listed ETF stand-in (e.g. EWJ for the Nikkei).
 - It loads just after the main briefing. ETF long-term figures are saved for a day; on the first open
   of the day a few rows may say "loading" if Finnhub asks the app to slow down. Tap ↻ a minute later.
+- **Tap a tile** to open it with its one-line summary and up to 5 recent headlines (last 7 days):
+  the ETF's own news from Finnhub (indices use their stand-in ETF, e.g. EWJ for the Nikkei) plus general
+  market headlines that mention it by keyword. News loads only when you tap and is saved for 30 minutes.
+  Keywords live in `ETF_KEYWORDS` in `src/config/etfs.ts`.
 - Edit the lists in `src/config/etfs.ts`. Research only: it never says buy or sell.
 
 ## 6. Change the scoring weights and rules

@@ -10,6 +10,8 @@ export interface EtfDef {
   name: string;
   /** For indices: a US-listed ETF that tracks it, used if the index itself isn't available. */
   proxy?: string;
+  /** Words that mark a general market headline as relevant to this index/ETF (for its news). */
+  keywords?: string[];
 }
 
 export const ETF_GROUPS: { id: string; title: string; kind: "index" | "etf"; items: EtfDef[] }[] = [
@@ -93,3 +95,39 @@ export const SAMPLE_ETFS = {
   TLT: { price: 91, changePct: -0.4, yearHigh: 101, yearLow: 86, ret13w: -2.5, ret26w: -4.1, ret52w: -7.9, ytd: -6.3 },
   GLD: { price: 222, changePct: 0.4, yearHigh: 225, yearLow: 170, ret13w: 6.2, ret26w: 15.1, ret52w: 28.4, ytd: 19.0 },
 } as Record<string, { price: number; changePct: number; yearHigh: number; yearLow: number; avg50?: number; avg200?: number; ret13w?: number; ret26w?: number; ret52w?: number; ytd?: number }>;
+
+/** Keywords used to find general market headlines for each tile's news. Edit freely. */
+export const ETF_KEYWORDS: Record<string, string[]> = {
+  "^GSPC": ["S&P 500", "S&P", "Wall Street"],
+  "^IXIC": ["Nasdaq"],
+  "^DJI": ["Dow"],
+  "^RUT": ["Russell 2000", "small caps", "small-cap"],
+  "^FTSE": ["FTSE", "London stocks", "UK stocks"],
+  "^GDAXI": ["DAX", "German", "Germany"],
+  "^STOXX50E": ["Euro Stoxx", "European stocks", "eurozone", "ECB"],
+  "^N225": ["Nikkei", "Japan", "Japanese", "BOJ"],
+  "^HSI": ["Hang Seng", "Hong Kong"],
+  "SPY": ["S&P 500", "Wall Street"],
+  "QQQ": ["Nasdaq", "tech stocks"],
+  "IWM": ["Russell 2000", "small caps", "small-cap"],
+  "DIA": ["Dow"],
+  "TLT": ["Treasury", "Treasuries", "bond yields", "bond market"],
+  "GLD": ["gold"],
+  "USO": ["oil", "crude", "OPEC"],
+  "EEM": ["emerging market", "emerging-market"],
+  "VGK": ["Europe", "European", "ECB"],
+  "EWU": ["Britain", "British", "FTSE", "Bank of England", "UK"],
+  "EWJ": ["Japan", "Japanese", "Nikkei", "BOJ"],
+  "FXI": ["China", "Chinese", "Beijing"],
+  "XLK": ["tech stocks", "technology stocks", "chipmakers", "semiconductor"],
+  "XLC": ["communication services", "media stocks"],
+  "XLY": ["retail sales", "retailers", "consumer spending"],
+  "XLF": ["banks", "bank stocks", "lenders"],
+  "XLI": ["industrials", "manufacturing", "factory"],
+  "XLE": ["energy stocks", "oil", "crude"],
+  "XLB": ["miners", "mining", "materials", "copper"],
+  "XLV": ["healthcare", "health care", "drugmakers", "pharma"],
+  "XLP": ["consumer staples"],
+  "XLU": ["utilities"],
+  "XLRE": ["real estate", "REIT", "property"],
+};

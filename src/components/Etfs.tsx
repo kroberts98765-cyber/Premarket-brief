@@ -1,4 +1,7 @@
-import type { EtfRow, EtfSection, Trend } from "@/lib/types";
+"use client";
+
+import { useEffect, useState } from "react";
+import type { EtfRow, EtfSection, NewsItem, Trend } from "@/lib/types";
 
 const trendStyle: Record<Trend, string> = {
   Uptrend: "bg-sea-500/20 text-sea-300 ring-sea-400/30",
@@ -64,13 +67,82 @@ function LongTerm({ row }: { row: EtfRow }) {
   );
 }
 
-/** One compact tile per index / ETF. The one-line view is kept as the tile's pop-up label. */
+const UK = "Europe/London";
+function when(iso: string): string {
+  const d = new Date(iso);
+  const day = (x: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: UK }).format(x);
+  const time = new Intl.DateTimeFormat("en-GB", { timeZone: UK, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(d);
+  if (day(d) === day(new Date())) return `${time} UK`;
+  return `${new Intl.DateTimeFormat("en-GB", { timeZone: UK, weekday: "short", day: "numeric", month: "short" }).format(d)}, ${time}`;
+}
+
+/** Headlines for one tile, fetched the first time it's opened (then kept while the page is open). */
+function TileNews({ symbol }: { symbol: string }) {
+  const [state, setState] = useState<{ status: "loading" | "done" | "error"; items: NewsItem[] }>({ status: "loading", items: [] });
+  useEffect(() => {
+    let alive = true;
+    fetch(`/api/etf-news?symbol=${encodeURIComponent(symbol)}`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((d: { items: NewsItem[]; ok: boolean }) => alive && setState({ status: d.ok ? "done" : "error", items: d.items ?? [] }))
+      .catch(() => alive && setState({ status: "error", items: [] }));
+    return () => {
+      alive = false;
+    };
+  }, [symbol]);
+  return (
+    <div className="border-t border-white/10 pt-3">
+      <h4 className="mb-2 text-[10px] font-medium uppercase tracking-[0.18em] text-slate-400">Recent news</h4>
+      {state.status === "loading" && <p className="text-xs text-slate-500">Loading headlines…</p>}
+      {state.status === "error" && <p className="text-xs text-slate-500">News isn&apos;t available right now. Try again in a minute.</p>}
+      {state.status === "done" && state.items.length === 0 && <p className="text-xs text-slate-500">No recent news in the last 7 days.</p>}
+      {state.items.length > 0 && (
+        <ul className="space-y-2">
+          {state.items.map((n) => (
+            <li key={`${n.datetime}-${n.headline}`} className="rounded-xl bg-white/[0.04] p-2.5">
+              {n.url ? (
+                <a href={n.url} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="text-sm leading-snug text-slate-100 active:underline">
+                  {n.headline}
+                </a>
+              ) : (
+                <p className="text-sm leading-snug text-slate-100">{n.headline}</p>
+              )}
+              <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px] text-slate-500">
+                <span>{n.source}</span>
+                <span aria-hidden>·</span>
+                <span>{when(n.datetime)}</span>
+                {n.tags.map((t) => (
+                  <span key={t} className="rounded-full bg-white/5 px-1.5 py-px text-slate-300 ring-1 ring-white/10">
+                    {t}
+                  </span>
+                ))}
+              </p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+/** One compact tile per index / ETF. Tap to open it across the grid with its summary and news. */
 function Tile({ row }: { row: EtfRow }) {
+  const [open, setOpen] = useState(false);
+  const toggle = () => setOpen((o) => !o);
   return (
     <li
-      className={`flex flex-col gap-3 rounded-2xl bg-black/20 p-3.5 ring-1 ring-white/5 ${row.available ? "" : "opacity-60"}`}
+      className={`flex cursor-pointer flex-col gap-3 rounded-2xl bg-black/20 p-3.5 ring-1 transition-colors active:bg-black/30 ${open ? "ring-wine-400/40 sm:col-span-full" : "ring-white/5"} ${row.available ? "" : "opacity-60"}`}
+      role="button"
+      tabIndex={0}
+      aria-expanded={open}
+      aria-label={`${row.name}: ${row.view}. Tap for news.`}
       title={row.view}
-      aria-label={`${row.name}: ${row.view}`}
+      onClick={toggle}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          toggle();
+        }
+      }}
     >
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
@@ -81,18 +153,29 @@ function Tile({ row }: { row: EtfRow }) {
           </p>
         </div>
         {row.available && <TrendChip trend={row.trend} />}
+        <span className={`mt-0.5 shrink-0 text-slate-500 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </span>
       </div>
       {row.available ? (
-        <>
+        <div className={open ? "grid gap-3 md:grid-cols-3 md:items-center" : "flex flex-col gap-3"}>
           <p className="flex items-baseline gap-2 tabular-nums">
             <span className="text-lg leading-none text-slate-50">{price(row.price)}</span>
             <span className={`text-xs ${tone(row.changePct)}`}>{pct(row.changePct, 2)} today</span>
           </p>
           <RangeBar row={row} />
           <LongTerm row={row} />
-        </>
+        </div>
       ) : (
         <p className="text-xs text-slate-500">{row.view}</p>
+      )}
+      {open && (
+        <>
+          {row.available && <p className="text-sm text-slate-300">{row.view}</p>}
+          <TileNews symbol={row.symbol} />
+        </>
       )}
     </li>
   );
@@ -115,7 +198,7 @@ export function EtfDetail({ section, editor }: { section: EtfSection; editor: Re
       {section.groups.map((g) => (
         <div key={g.id} className="mb-5 last:mb-0">
           <h3 className="mb-2 text-[11px] font-medium uppercase tracking-[0.18em] text-slate-400">{g.title}</h3>
-          <ul className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid grid-flow-row-dense gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
             {g.rows.map((r) => (
               <Tile key={`${g.id}-${r.symbol}`} row={r} />
             ))}
@@ -125,7 +208,7 @@ export function EtfDetail({ section, editor }: { section: EtfSection; editor: Re
       {editor}
       <p className="mt-3 text-[10px] leading-relaxed text-slate-500">
         Trend: indices compare the price with its 50- and 200-day averages (above both = uptrend, below both = downtrend). ETFs use 6- and 12-month
-        returns (both up = uptrend, both down = downtrend). The bar shows where the price sits between its 52-week low and high. Tap and hold a tile for its one-line summary.
+        returns (both up = uptrend, both down = downtrend). The bar shows where the price sits between its 52-week low and high. Tap a tile to open it with its summary and recent news.
       </p>
     </div>
   );

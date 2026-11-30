@@ -37,9 +37,16 @@ export async function finnhubMarketNews(key: string, rec: Recorder): Promise<Raw
 }
 
 /** Finnhub company news for one ticker (free, US companies). */
-export async function finnhubCompanyNews(key: string, symbol: string, from: string, to: string, rec: Recorder): Promise<RawNews[] | null> {
+export async function finnhubCompanyNews(
+  key: string,
+  symbol: string,
+  from: string,
+  to: string,
+  rec: Recorder,
+  ttl: number = NEWS.newsCacheSeconds,
+): Promise<RawNews[] | null> {
   const url = `https://finnhub.io/api/v1/company-news?symbol=${encodeURIComponent(symbol)}&from=${from}&to=${to}&token=${encodeURIComponent(key)}`;
-  const d = await fetchJson<unknown>(url, "finnhub", rec, `${symbol} news`, NEWS.newsCacheSeconds);
+  const d = await fetchJson<unknown>(url, "finnhub", rec, `${symbol} news`, ttl);
   if (!Array.isArray(d)) return null;
   rec.success("finnhub");
   return parse(d, symbol);
