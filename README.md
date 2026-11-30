@@ -68,7 +68,7 @@ A long-term view of global indices, core US ETFs, bonds/commodities/regions, the
   12-month returns (Finnhub). Up on both = Uptrend, down on both = Downtrend, otherwise Mixed.
 - Indices that FMP doesn't provide use a labelled US-listed ETF stand-in (e.g. EWJ for the Nikkei).
 - It loads just after the main briefing. ETF long-term figures are saved for a day; on the first open
-  of the day a few rows may say "loading" if Finnhub asks the app to slow down. Tap ↻ a minute later.
+  of the day a few rows may say "loading" if Finnhub asks the app to slow down. Pull down to refresh a minute later.
 - Each group is one **swipeable row** (3 tiles visible on iPad landscape, 2 portrait, 1 on a phone);
   swipe sideways or use the ‹ › buttons. **Tap a tile** to show, in a panel below the row, its one-line summary and up to 5 recent headlines (last 7 days):
   the ETF's own news from Finnhub (indices use their stand-in ETF, e.g. EWJ for the Nikkei) plus general

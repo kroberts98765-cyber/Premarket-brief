@@ -35,7 +35,7 @@ function trendOf(a?: number, b?: number): Trend {
 
 /** Turn raw figures into one row with a trend label and a one-line long-term view. */
 export function toRow(def: EtfDef, f: RawFigures | null, source: string, pending = false): EtfRow {
-  if (!f) return { symbol: def.symbol, name: def.name, available: false, trend: "n/a", view: pending ? "Loading: try ↻ again in a minute" : "No data right now", source, pending };
+  if (!f) return { symbol: def.symbol, name: def.name, available: false, trend: "n/a", view: pending ? "Loading: pull down to refresh in a minute" : "No data right now", source, pending };
   const hasRange = f.yearHigh != null && f.yearLow != null && f.yearHigh > f.yearLow;
   const rangePct = hasRange ? Math.max(0, Math.min(100, ((f.price - f.yearLow!) / (f.yearHigh! - f.yearLow!)) * 100)) : undefined;
   const fromHighPct = f.yearHigh ? Math.min(0, pctOf(f.price, f.yearHigh)) : undefined;
@@ -209,7 +209,7 @@ export async function buildEtfSection(keys: Keys, myEtfs: string[], rec = new Re
   const summary = summarise(groups);
   const notes = [...summary.notes];
   if (groups.some((g) => g.rows.some((r) => r.pending)))
-    notes.unshift("Some long-term figures are still loading (the data provider asked us to slow down). Tap ↻ in a minute; they're then saved for the day.");
+    notes.unshift("Some long-term figures are still loading (the data provider asked us to slow down). Pull down to refresh in a minute; they're then saved for the day.");
   notes.push("Index trends compare the price with its 50- and 200-day averages; ETF trends use 6- and 12-month returns. Research only, not advice.");
   return { generatedAt: new Date().toISOString(), headline: summary.headline, tone: summary.tone, notes, groups };
 }
