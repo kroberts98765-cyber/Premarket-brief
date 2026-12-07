@@ -16,6 +16,10 @@ const config: Config = {
         graphite: { 600: "#3a3d43", 700: "#2a2c31", 800: "#1f2125" },
         sea: { 300: "#a3dbd1", 400: "#6cbcb0", 500: "#3a8c84", 700: "#1e3f43" },
         copper: { 200: "#f6d2b8", 300: "#f0b48a", 400: "#e39566", 500: "#c8764a", 700: "#6e3a22" },
+        // Theme accent (set at run time from Settings → Colour theme; see src/config/themes.ts).
+        accent: Object.fromEntries(
+          ["200", "300", "400", "500", "600", "700", "800", "900"].map((k) => [k, `rgb(var(--accent-${k}) / <alpha-value>)`]),
+        ),
         // Chart bars: validated for colour-blind separation on the dark background.
         up: "#34b5a2",
         down: "#b8475f",

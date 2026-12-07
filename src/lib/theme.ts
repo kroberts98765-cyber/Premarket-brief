@@ -28,8 +28,8 @@ export const impactPill: Record<Impact, string> = {
   Low: "bg-transparent text-slate-400 ring-1 ring-white/10",
 };
 
-/** Dashboard tiles: a softer version of the banner's teal → wine gradient, frosted. */
-export const glass = "bg-gradient-to-br from-graphite-700/80 via-white/[0.02] to-wine-700/65 backdrop-blur-xl ring-1 ring-white/10";
+/** Glass panel (defined in globals.css): frosted, thin bright edge, soft accent glow. */
+export const glass = "glass-panel";
 
 /** Solid-ish frosted bar for the sticky header and bottom tab bar (content must not show through). */
 export const bar = "bg-ink-800/90 backdrop-blur-xl ring-1 ring-white/10 shadow-xl shadow-black/40";

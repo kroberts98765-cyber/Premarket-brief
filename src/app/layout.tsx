@@ -1,6 +1,8 @@
 import { APP, APP_FULL_NAME } from "@/config/app";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import ThemeProvider from "@/components/ThemeProvider";
+import { themeBootScript } from "@/config/themes";
 
 export const metadata: Metadata = {
   title: APP_FULL_NAME,
@@ -17,8 +19,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-GB" className="dark">
+    <html lang="en-GB" className="dark" suppressHydrationWarning>
       <head>
+        {/* Applies your saved colour theme before the page paints (no flash of the default colour). */}
+        <script dangerouslySetInnerHTML={{ __html: themeBootScript() }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
@@ -28,7 +32,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="min-h-screen">
         <div className="app-glow" aria-hidden />
-        {children}
+        <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
   );

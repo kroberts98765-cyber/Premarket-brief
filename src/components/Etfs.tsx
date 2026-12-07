@@ -128,7 +128,7 @@ function TileNews({ symbol }: { symbol: string }) {
 function Tile({ row, open, onToggle }: { row: EtfRow; open: boolean; onToggle: () => void }) {
   return (
     <li
-      className={`flex w-[85%] shrink-0 snap-start cursor-pointer flex-col gap-3 rounded-2xl bg-white/[0.03] p-3.5 ring-1 transition-colors active:bg-white/[0.06] sm:w-[calc((100%-0.625rem)/2)] lg:w-[calc((100%-1.25rem)/3)] ${open ? "ring-wine-400/60" : "ring-transparent"} ${row.available ? "" : "opacity-60"}`}
+      className={`flex w-[85%] shrink-0 snap-start cursor-pointer flex-col gap-3 rounded-2xl bg-white/[0.03] p-3.5 ring-1 transition-colors active:bg-white/[0.06] sm:w-[calc((100%-0.625rem)/2)] lg:w-[calc((100%-1.25rem)/3)] ${open ? "ring-accent-400/70" : "ring-transparent"} ${row.available ? "" : "opacity-60"}`}
       role="button"
       tabIndex={0}
       aria-expanded={open}
@@ -225,18 +225,18 @@ function Carousel({ title, rows }: { title: string; rows: EtfRow[] }) {
       {pages > 1 && (
         <div className="mt-2 flex justify-center gap-1.5" aria-hidden>
           {Array.from({ length: pages }, (_, i) => (
-            <span key={i} className={`h-1.5 rounded-full transition-all ${i === page ? "w-4 bg-wine-300" : "w-1.5 bg-white/20"}`} />
+            <span key={i} className={`h-1.5 rounded-full transition-all ${i === page ? "w-4 bg-accent-300" : "w-1.5 bg-white/20"}`} />
           ))}
         </div>
       )}
       {openRow && (
-        <div className="mt-3 rounded-2xl bg-white/[0.03] p-3.5 ring-1 ring-wine-400/40">
+        <div className="mt-3 rounded-2xl bg-white/[0.03] p-3.5 ring-1 ring-accent-400/50">
           <div className="mb-2 flex items-start gap-2">
             <p className="min-w-0 flex-1 text-sm text-slate-100">
               {openRow.name}
               {openRow.available && <span className="text-slate-400"> · {openRow.view}</span>}
             </p>
-            <button type="button" onClick={() => setOpenSym(null)} className="shrink-0 text-xs text-wine-300">
+            <button type="button" onClick={() => setOpenSym(null)} className="shrink-0 text-xs text-accent-300">
               Close
             </button>
           </div>

@@ -34,10 +34,10 @@ export default function QuickBrief({ brief, etfs }: { brief: Briefing; etfs: Etf
 
   return (
     <section
-      className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-graphite-700 via-ink-700 to-wine-700 p-4 ring-1 ring-white/10 sm:p-5"
+      className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-graphite-700 via-ink-700 to-accent-700 p-4 ring-1 ring-white/10 sm:p-5"
       aria-label="Today's brief"
     >
-      <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-wine-500/40 blur-3xl" />
+      <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-accent-500/50 blur-3xl" />
       <div className="relative grid gap-5 md:grid-cols-[11rem_minmax(0,1fr)] lg:grid-cols-[11rem_minmax(0,1.3fr)_minmax(0,1fr)]">
         <div>
           <p className="text-xs text-slate-300">{date}</p>

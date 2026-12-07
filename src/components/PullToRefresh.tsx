@@ -60,7 +60,7 @@ export default function PullToRefresh({ onRefresh, busy }: { onRefresh: () => vo
           strokeWidth="2.4"
           strokeLinecap="round"
           style={{ transform: `rotate(${Math.min(pull / THRESHOLD, 1) * 270}deg)` }}
-          className={ready ? "text-wine-300" : "text-slate-400"}
+          className={ready ? "text-accent-300" : "text-slate-400"}
         >
           <path d="M20 12a8 8 0 11-2.3-5.7M20 4v5h-5" />
         </svg>

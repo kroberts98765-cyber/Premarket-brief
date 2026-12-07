@@ -50,7 +50,7 @@ export default function WatchlistEditor({
         <span className="text-[11px] font-medium uppercase tracking-[0.18em] text-slate-400">
           {title} <span className="normal-case tracking-normal text-slate-500">({list.length}/{max})</span>
         </span>
-        <span className="text-xs text-wine-300">{open ? "Done" : "Edit"}</span>
+        <span className="text-xs text-accent-300">{open ? "Done" : "Edit"}</span>
       </button>
       {!open && <p className="mt-1.5 truncate text-sm text-slate-200">{list.join(" · ") || "Empty"}</p>}
       {open && (
@@ -88,7 +88,7 @@ export default function WatchlistEditor({
           autoCapitalize="characters"
           autoCorrect="off"
           spellCheck={false}
-          className="min-w-0 flex-1 rounded-full bg-black/30 px-4 py-2 text-sm uppercase outline-none ring-1 ring-white/10 placeholder:normal-case placeholder:text-slate-500 focus:ring-wine-400"
+          className="min-w-0 flex-1 rounded-full bg-black/30 px-4 py-2 text-sm uppercase outline-none ring-1 ring-white/10 placeholder:normal-case placeholder:text-slate-500 focus:ring-accent-400"
         />
         <button type="submit" className="rounded-full bg-white/10 px-4 py-2 text-sm text-slate-100 ring-1 ring-white/10 active:bg-white/20">
           Add

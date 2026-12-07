@@ -134,7 +134,7 @@ export default function SystemPanel() {
           type="button"
           onClick={sync}
           disabled={!db.connected || busy !== null}
-          className="mt-3 rounded-2xl bg-gradient-to-br from-wine-500 to-wine-800 px-4 py-2 text-sm text-white ring-1 ring-wine-400/30 disabled:opacity-40"
+          className="mt-3 rounded-2xl bg-gradient-to-br from-accent-500 to-accent-800 px-4 py-2 text-sm text-white ring-1 ring-accent-400/40 disabled:opacity-40"
         >
           {busy === "sync" ? "Saving…" : "Save universe to database"}
         </button>
@@ -148,7 +148,7 @@ export default function SystemPanel() {
           type="button"
           onClick={check}
           disabled={busy !== null}
-          className="mt-3 rounded-2xl bg-gradient-to-br from-wine-500 to-wine-800 px-4 py-2 text-sm text-white ring-1 ring-wine-400/30 disabled:opacity-40"
+          className="mt-3 rounded-2xl bg-gradient-to-br from-accent-500 to-accent-800 px-4 py-2 text-sm text-white ring-1 ring-accent-400/40 disabled:opacity-40"
         >
           {busy === "coverage" ? "Checking… (about 15 seconds)" : coverage ? "Check again" : "Check my data coverage"}
         </button>
@@ -174,7 +174,7 @@ export default function SystemPanel() {
               ))}
             </ul>
             {missing.length === 0 && <p className="mt-2 text-sm text-sea-300">Everything the app needs is covered.</p>}
-            <button type="button" onClick={() => setShowProbes((s) => !s)} className="mt-3 text-xs text-wine-300">
+            <button type="button" onClick={() => setShowProbes((s) => !s)} className="mt-3 text-xs text-accent-300">
               {showProbes ? "Hide" : "Show"} each test request
             </button>
             {showProbes && (

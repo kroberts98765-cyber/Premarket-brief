@@ -113,7 +113,7 @@ export function StockTabs({ today, week }: { today: StockIdea[]; week: StockIdea
                   <p className="mt-1 truncate text-[11px] uppercase tracking-wider text-slate-400">{s.name}</p>
                 </div>
                 <span
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-wine-700 text-sm font-semibold tabular-nums text-wine-300 ring-1 ring-wine-400/30"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent-600 text-sm font-semibold tabular-nums text-accent-200 ring-1 ring-accent-400/40"
                   title="Activity score out of 100"
                 >
                   {s.score}

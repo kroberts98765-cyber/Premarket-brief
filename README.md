@@ -78,6 +78,18 @@ Do **not** open the app to other people until all of these are done:
 - **FCA / legal review**: check the app stays "research and education", not regulated advice.
 - **Privacy policy** (and UK GDPR basics) before storing anyone else's data.
 
+## Layout and pages
+
+- **Today**: greeting, today's brief, the S&P 500 chart (1W/1M/3M/1Y), market mood, names to monitor,
+  and this week's event load.
+- **Markets**: macro, markets & sectors, ETFs & indices, and data sources & delays.
+- **Calendar**: event load for the week and the full calendar.
+- **Settings**: colour theme (5 presets or your own colour), watchlist, Setup & status, lock.
+- **Help**: a plain-English guide to every feature (edit `src/app/(app)/help/page.tsx` when adding features).
+
+Colour themes live in `src/config/themes.ts`. Green = up and red = down never change with the theme.
+The chart's price history comes from FMP (about one call per index per 6 hours).
+
 ## 3. Daily use
 
 - Open the app: the last briefing shows instantly, then it refreshes itself.
