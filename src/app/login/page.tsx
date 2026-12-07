@@ -1,4 +1,5 @@
 import Wordmark from "@/components/Wordmark";
+import { APP } from "@/config/app";
 
 export const dynamic = "force-dynamic";
 
@@ -24,7 +25,7 @@ export default async function LoginPage({
         action="/api/login"
         className="w-full max-w-sm space-y-5 rounded-3xl bg-white/[0.045] p-7 ring-1 ring-white/10 backdrop-blur-xl"
       >
-        <h1 aria-label="The Market Brief">
+        <h1 aria-label={APP.name}>
           <Wordmark size="lg" />
         </h1>
         <p className="text-sm text-slate-400">Private research tool. Enter your passcode.</p>

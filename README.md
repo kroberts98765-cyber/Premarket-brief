@@ -1,4 +1,4 @@
-# The Market Brief
+# Calm Markets
 
 A private, top-down pre-market dashboard for a UK-based swing and day trader:
 **Macro → Markets & Sectors → Stocks to Watch → Calendar**, in short readable chunks.
@@ -36,6 +36,47 @@ With no data keys the app runs on **sample data** (badge in the top bar). Each k
 the live data it covers. If a source fails, the app tries a backup, then falls back to sample data for
 that card. The **Data sources & delays** panel at the bottom says what worked, what failed and how
 delayed each source is.
+
+## Database setup (Supabase, free)
+
+The app stores the ticker list, market data, your watchlist, journal and settings in a free
+Supabase database. Without it, the app still works but keeps nothing on the server.
+
+1. Go to **supabase.com** → **Start your project** → sign in with GitHub.
+2. **New project**: name it `calm-markets`, set a database password (save it somewhere safe),
+   choose the region **London (eu-west-2)**, plan **Free**, then **Create new project**. Wait ~2 minutes.
+3. Left menu → **SQL Editor** → **New query**. Open `supabase/schema.sql` from this repo on GitHub,
+   copy everything, paste it in, and tap **Run**. You should see "Success. No rows returned".
+4. Get the two values for Vercel:
+   - **Project URL**: top of the project page, tap **Connect** (or Project Settings → Data API) and copy
+     the URL like `https://abcd1234.supabase.co`.
+   - **Secret key**: Project Settings → **API Keys** → under **Secret keys** copy the key starting
+     `sb_secret_` (older projects: the `service_role` key under "Legacy API keys").
+5. In **Vercel → Settings → Environment Variables** add `SUPABASE_URL` and `SUPABASE_SECRET_KEY`,
+   then **Deployments → ⋯ → Redeploy**.
+6. In the app: footer → **Setup & status** → **Save universe to database**, then
+   **Check my data coverage**.
+
+Notes: every table is locked so only the app's server (with the secret key) can read or write it.
+Free Supabase projects pause after about a week with no activity; open the app or tap **Restore**
+in Supabase to wake it.
+
+## Plans and feature flags (for later)
+
+- `users` table has a `plan` (`free` or `pro`); you are the only user, on `pro`.
+- `src/config/features.ts` is the single list deciding which plan gets which feature.
+- Per-user data (watchlist, journal, settings) is keyed by user id.
+- Data-provider code lives in `src/lib/sources/`, separate from the screens.
+- AI summaries are not built; the flag `aiSummaries` is empty and the code will go in `src/lib/ai/`.
+
+## Before opening to others
+
+Do **not** open the app to other people until all of these are done:
+- **Licensed data**: free Finnhub/FMP/FRED terms are for personal use; showing their data to others
+  needs a commercial data licence.
+- **Payments**: a payment provider for the Pro plan (none is built).
+- **FCA / legal review**: check the app stays "research and education", not regulated advice.
+- **Privacy policy** (and UK GDPR basics) before storing anyone else's data.
 
 ## 3. Daily use
 

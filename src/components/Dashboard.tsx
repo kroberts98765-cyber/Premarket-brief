@@ -16,6 +16,7 @@ import PullToRefresh from "./PullToRefresh";
 import { ETF_SETTINGS } from "@/config/etfs";
 import { DEFAULT_WATCHLIST } from "@/config/calendar";
 import { SETTINGS } from "@/config/settings";
+import { APP } from "@/config/app";
 
 const STORAGE_KEY = "pmb:lastBriefing:v2";
 const WATCHLIST_KEY = "pmb:watchlist:v1";
@@ -207,7 +208,7 @@ export default function Dashboard() {
         <div className={`flex items-center gap-3 rounded-3xl py-2.5 pl-3 pr-2.5 ${bar}`}>
           <LogoMark size={40} />
           <div className="min-w-0 flex-1">
-            <h1 className="min-w-0" aria-label="The Market Brief">
+            <h1 className="min-w-0" aria-label={APP.name}>
               <WordmarkText />
             </h1>
             <div className="mt-1 flex min-w-0 items-center gap-2">
@@ -368,7 +369,10 @@ export default function Dashboard() {
       </main>
 
       <footer className="mt-10 flex flex-col items-center gap-3 px-4 text-center text-xs text-slate-500">
-        <p>Personal research tool only, not financial advice.</p>
+        <p>{APP.footer}</p>
+        <a href="/system" className="underline underline-offset-4">
+          Setup & status
+        </a>
         <form method="POST" action="/api/logout">
           <button type="submit" className="underline underline-offset-4">Lock app</button>
         </form>

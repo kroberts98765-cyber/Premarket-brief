@@ -1,11 +1,12 @@
+import { APP } from "@/config/app";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "The Market Brief",
-  description: "Personal top-down pre-market research dashboard",
+  title: APP.name,
+  description: APP.tagline,
   robots: { index: false, follow: false },
-  appleWebApp: { capable: true, title: "The Market Brief", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: APP.name, statusBarStyle: "black-translucent" },
 };
 
 export const viewport: Viewport = {

@@ -1,4 +1,5 @@
-/** The app's logo: a burgundy gradient mark with a rising line, plus "THE Market Brief". */
+/** The app's logo: a burgundy gradient mark with a rising line, plus the app name from src/config/app.ts. */
+import { APP } from "@/config/app";
 
 export function LogoMark({ size = 36 }: { size?: number }) {
   return (
@@ -22,19 +23,21 @@ export function WordmarkText({ size = "md" }: { size?: "md" | "lg" }) {
   const lg = size === "lg";
   return (
     <span className="flex min-w-0 items-start gap-1.5">
-      <span
-        className={`shrink-0 font-display font-bold uppercase leading-none text-[#a3263f] ${
-          lg ? "mt-1.5 text-xs tracking-[0.35em]" : "mt-[3px] text-[9px] tracking-[0.3em]"
-        }`}
-      >
-        The
-      </span>
+      {APP.kicker && (
+        <span
+          className={`shrink-0 font-display font-bold uppercase leading-none text-[#a3263f] ${
+            lg ? "mt-1.5 text-xs tracking-[0.35em]" : "mt-[3px] text-[9px] tracking-[0.3em]"
+          }`}
+        >
+          {APP.kicker}
+        </span>
+      )}
       <span
         className={`truncate bg-gradient-to-r from-white via-white to-wine-200 bg-clip-text font-display font-bold leading-none tracking-tight text-transparent ${
           lg ? "text-4xl" : "text-xl sm:text-[1.4rem]"
         }`}
       >
-        Market Brief
+        {APP.name}
       </span>
     </span>
   );
