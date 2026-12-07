@@ -86,6 +86,31 @@ export const SETTINGS = {
     watchlistMax: 15,
     companyNewsMax: 8,
   },
+
+  /**
+   * STAGE 2: BACKGROUND LOADING OF ALL TICKERS (Setup & status → Market data).
+   * The loader works in small batches, about one a minute, so it never breaks the free limits.
+   */
+  ingest: {
+    /** Finnhub calls one batch may use. Free limit is 60/min; the rest leaves room for the briefing. */
+    finnhubCallsPerBatch: 40,
+    /** Minimum seconds between batches (Finnhub's limit is per minute). */
+    secondsBetweenBatches: 60,
+    /**
+     * FMP calls the loader may use per day (for price history). The free limit is 250/day and the
+     * daily briefing also uses FMP, so the loader keeps well under it. Counter resets at midnight UTC.
+     */
+    fmpCallsPerDay: 120,
+    /** A ticker's price is reloaded when it is older than this many hours (or after Refresh). */
+    quoteMaxAgeHours: 20,
+    /** Key ratios and price history change slowly: reloaded after this many days. */
+    fundamentalsMaxAgeDays: 7,
+    historyMaxAgeDays: 7,
+    /** How many tickers are fetched at the same time inside a batch. */
+    concurrency: 4,
+    /** Stop starting new tickers after this many seconds (Vercel's free plan stops a request at 60 s). */
+    batchTimeBudgetSeconds: 40,
+  },
 } as const;
 
 export type SectorGroup = "cyclical" | "defensive";

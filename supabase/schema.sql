@@ -77,6 +77,29 @@ create table if not exists public.ticker_data (
   fetched_at    timestamptz
 );
 
+-- Stage 2 additions (safe to run again): when each part of a ticker's data was last loaded.
+alter table public.ticker_data add column if not exists market_cap      numeric;
+alter table public.ticker_data add column if not exists fundamentals_at timestamptz;
+alter table public.ticker_data add column if not exists history_at      timestamptz;
+create index if not exists ticker_data_fetched on public.ticker_data (fetched_at);
+
+-- How many calls each data provider was sent per day (keeps FMP inside 250/day).
+create table if not exists public.api_usage (
+  day       date not null,
+  provider  text not null,
+  calls     integer not null default 0,
+  primary key (day, provider)
+);
+
+-- One row that remembers the loader's state: when Refresh was last pressed, when the last batch ran.
+create table if not exists public.ingest_state (
+  id                    integer primary key default 1 check (id = 1),
+  refresh_requested_at  timestamptz,
+  last_batch_at         timestamptz,
+  last_batch_summary    jsonb
+);
+insert into public.ingest_state (id) values (1) on conflict (id) do nothing;
+
 -- Results of "Check my data coverage".
 create table if not exists public.coverage_reports (
   id          uuid primary key default gen_random_uuid(),
@@ -94,3 +117,5 @@ alter table public.user_settings     enable row level security;
 alter table public.tickers           enable row level security;
 alter table public.ticker_data       enable row level security;
 alter table public.coverage_reports  enable row level security;
+alter table public.api_usage         enable row level security;
+alter table public.ingest_state      enable row level security;

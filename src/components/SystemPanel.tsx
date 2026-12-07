@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { CoverageReport, ProbeStatus } from "@/lib/sources/coverage";
 import { PLANS, type Plan } from "@/config/features";
 import { glass } from "@/lib/theme";
+import IngestPanel from "./IngestPanel";
 
 interface Status {
   database: { configured: boolean; connected: boolean; tablesOk: boolean; problem?: string };
@@ -139,6 +140,8 @@ export default function SystemPanel() {
           {busy === "sync" ? "Saving…" : "Save universe to database"}
         </button>
       </Panel>
+
+      {db.connected && universe.inDatabase > 0 && <IngestPanel />}
 
       <Panel title="What do my free keys cover?">
         <p className="text-xs text-slate-500">

@@ -61,6 +61,38 @@ Notes: every table is locked so only the app's server (with the secret key) can 
 Free Supabase projects pause after about a week with no activity; open the app or tap **Restore**
 in Supabase to wake it.
 
+## Market data for every ticker (Stage 2)
+
+The app can now load data for **all 567 tracked tickers** into Supabase, not just the handful the daily
+briefing uses. It lives on **Setup & status → Market data for every ticker**.
+
+**One-time step:** the database needs three small additions. In Supabase → **SQL Editor** → **New query**,
+paste the whole of `supabase/schema.sql` again and tap **Run** (it's safe to run twice; it only adds
+what's missing).
+
+**How to use it:** tap **Start loading** and keep the page open. You'll see *Loaded X of 567*, a progress
+bar, and your watchlist with a **data as of** date for each ticker. You can leave and come back; it carries
+on from where it stopped. **Refresh all** marks everything out of date and loads it again from the start.
+
+**What it loads per ticker:** latest price (Finnhub), key ratios and market size (Finnhub, refreshed weekly)
+and about a year of daily prices (FMP, refreshed weekly). Each ticker gets a *data as of* date: the US trading
+day its price belongs to.
+
+**Order:** your watchlist first, then mega caps (Apple, Nvidia…), core ETFs, large caps, the rest of the
+S&P 500 (biggest first, once their size is known), then other ETFs.
+
+**Staying inside the free limits** (numbers in `SETTINGS.ingest` in `src/config/settings.ts`):
+- **Finnhub (60 calls a minute):** one batch a minute, using at most 40 calls, so the briefing still has room.
+  The server refuses a second batch inside the same minute, even from two open tabs. A first full load takes
+  about 30 minutes; after that, a daily refresh is about 1 call per ticker (~15 minutes).
+- **FMP (250 calls a day):** the loader uses at most 120 a day (counted in the `api_usage` table) and leaves the
+  rest for the briefing. Price history for all 567 tickers therefore fills in over about 5 days; until then a
+  ticker shows *price only so far*.
+- If a provider says "too many requests", the loader pauses for a minute and carries on.
+
+Prices are reloaded when they're over 20 hours old. It only runs while the Setup page is open (free Vercel
+can't run it in the background every minute).
+
 ## Plans and feature flags (for later)
 
 - `users` table has a `plan` (`free` or `pro`); you are the only user, on `pro`.
