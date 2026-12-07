@@ -102,7 +102,7 @@ export default function SystemPanel() {
       <Panel title="You and your plan">
         <p className="text-sm text-slate-200">
           {user.name} · <span className="text-sea-300">{PLANS[user.plan].label} plan</span>
-          <span className="text-slate-500"> ({user.source === "database" ? "from the database" : "built-in, until the database is connected"})</span>
+          <span className="text-slate-500"> ({user.source === "database" ? "from the database" : `built-in, until the database is connected${user.problem ? `: ${user.problem}` : ""}`})</span>
         </p>
         <p className="mt-2 text-xs text-slate-500">
           Features switched on for this plan ({user.features.length}): {user.features.join(", ")}. Which plan gets what is decided in{" "}

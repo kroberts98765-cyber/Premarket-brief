@@ -23,8 +23,10 @@ export async function systemStatus() {
 
   if (db) {
     try {
-      const { count, error } = await db.from("tickers").select("symbol", { count: "exact", head: true });
+      // A real (non-"head") request, so a wrong address or key shows up as an error instead of "connected".
+      const { count, error } = await db.from("tickers").select("symbol", { count: "exact" }).limit(1);
       if (error) dbProblem = dbReason(error);
+      else if (count === null) dbProblem = "the database replied oddly (check SUPABASE_URL and SUPABASE_SECRET_KEY)";
       else {
         connected = true;
         tablesOk = true;

@@ -3,7 +3,7 @@ import { FEATURES, featuresFor, hasFeature } from "@/config/features";
 import { buildUniverse, universeSummary } from "@/lib/universe";
 import { classify, runCoverage, summariseNeeds, PROBES } from "@/lib/sources/coverage";
 import { BUILT_IN_OWNER, getCurrentUser } from "@/lib/users";
-import { resetDbForTests } from "@/lib/db/client";
+import { cleanSupabaseUrl, dbReason, resetDbForTests } from "@/lib/db/client";
 import { readFileSync } from "node:fs";
 
 afterEach(() => {
@@ -115,5 +115,16 @@ describe("Database schema file", () => {
     for (const t of ["watchlist_items", "journal_entries", "user_settings"]) expect(sql).toMatch(new RegExp(`${t}[\\s\\S]*?user_id\\s+uuid not null references public\\.users|${t} \\(\\s*user_id\\s+uuid primary key references public\\.users`));
     const tables = [...sql.matchAll(/create table if not exists public\.(\w+)/g)].map((m) => m[1]);
     for (const t of tables) expect(sql).toContain(`alter table public.${t}`);
+  });
+});
+
+describe("Supabase address", () => {
+  it("keeps only https://xxxx.supabase.co, whatever was pasted", () => {
+    expect(cleanSupabaseUrl("https://abcd.supabase.co/rest/v1/")).toBe("https://abcd.supabase.co");
+    expect(cleanSupabaseUrl(" https://abcd.supabase.co/ ")).toBe("https://abcd.supabase.co");
+    expect(cleanSupabaseUrl("abcd.supabase.co")).toBe("https://abcd.supabase.co");
+    expect(cleanSupabaseUrl('"https://abcd.supabase.co"')).toBe("https://abcd.supabase.co");
+    expect(cleanSupabaseUrl("")).toBeUndefined();
+    expect(dbReason({ message: "Invalid path specified in request URL" })).toMatch(/SUPABASE_URL/);
   });
 });
