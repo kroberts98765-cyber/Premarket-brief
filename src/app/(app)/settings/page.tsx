@@ -76,6 +76,7 @@ export default function SettingsPage() {
         )}
       </Panel>
 
+      <div id="watchlist" className="scroll-mt-24" />
       <Panel title="Watchlist" hint="Watchlist stocks get a score boost and their own company news.">
         {watchlist ? <WatchlistEditor list={watchlist} max={SETTINGS.scoring.watchlistMax} onChange={setWatchlist} /> : <p className="text-sm text-slate-500">Loading…</p>}
       </Panel>

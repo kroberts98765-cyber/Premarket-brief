@@ -83,8 +83,9 @@ export default function PriceChart({ symbol = "^GSPC" }: { symbol?: string }) {
   const shown = view && hover != null ? view.pts[hover] : view?.last;
 
   return (
-    <section className={`flex h-full flex-col rounded-3xl p-4 sm:p-5 ${glass}`} aria-label={`${data?.name ?? "Index"} chart`}>
-      <div className="flex flex-wrap items-start gap-3">
+    <section className={`flex h-full flex-col overflow-hidden rounded-3xl p-4 sm:p-5 ${glass}`} aria-label={`${data?.name ?? "Index"} chart`}>
+      <div className="pointer-events-none absolute left-[40%] top-[45%] h-56 w-[28rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent-500/45 blur-3xl" aria-hidden />
+      <div className="relative flex flex-wrap items-start gap-3">
         <div className="min-w-0 flex-1">
           <p className="text-xs text-slate-400">
             {data?.name ?? "S&P 500"}
@@ -100,7 +101,7 @@ export default function PriceChart({ symbol = "^GSPC" }: { symbol?: string }) {
             {shown && hover != null && <span className="text-xs text-slate-400">{day(shown.date)}</span>}
           </p>
         </div>
-        <div className="flex rounded-full bg-black/35 p-1 ring-1 ring-white/10" role="tablist" aria-label="Time range">
+        <div className="glass-pill flex rounded-full p-1" role="tablist" aria-label="Time range">
           {(Object.keys(RANGES) as Range[]).map((r) => (
             <button
               key={r}
@@ -111,7 +112,7 @@ export default function PriceChart({ symbol = "^GSPC" }: { symbol?: string }) {
                 setRange(r);
                 setHover(null);
               }}
-              className={`rounded-full px-3 py-1 text-xs transition ${range === r ? "bg-accent-500/60 text-white shadow-[0_0_14px_-3px_rgb(var(--accent-400)/0.8)]" : "text-slate-400"}`}
+              className={`rounded-full px-3 py-1 text-xs transition ${range === r ? "bg-accent-500/70 text-white shadow-[0_0_14px_-3px_rgb(var(--accent-400)/0.8)]" : "text-slate-400"}`}
             >
               {r}
             </button>
@@ -119,7 +120,7 @@ export default function PriceChart({ symbol = "^GSPC" }: { symbol?: string }) {
         </div>
       </div>
 
-      <div className="relative mt-4 min-h-[13rem] flex-1">
+      <div className="relative mt-4 min-h-[14rem] flex-1">
         {!view && !problem && <div className="h-full animate-pulse rounded-2xl bg-white/[0.04]" />}
         {problem && <p className="pt-10 text-center text-sm text-slate-500">{problem}</p>}
         {view && (
@@ -184,7 +185,7 @@ export default function PriceChart({ symbol = "^GSPC" }: { symbol?: string }) {
           </div>
         )}
       </div>
-      <p className="mt-7 text-[10px] text-slate-500">{data ? `${data.source}${data.sample ? " (not real prices)" : ""} · touch the chart to see a day` : " "}</p>
+      <p className="relative mt-7 text-[10px] text-slate-500">{data ? `${data.source}${data.sample ? " (not real prices)" : ""} · touch the chart to see a day` : " "}</p>
     </section>
   );
 }

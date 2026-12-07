@@ -1,35 +1,41 @@
 "use client";
 
 import { useBrief } from "@/components/BriefProvider";
-import QuickBrief from "@/components/QuickBrief";
 import PriceChart from "@/components/PriceChart";
-import { EventWeek, greeting, MarketMood } from "@/components/Widgets";
-import { Skeleton, StocksCard } from "@/components/Sections";
+import { greeting } from "@/components/Widgets";
+import { Skeleton } from "@/components/Sections";
+import { AttentionCard, KpiRow, NamesTable, StatStack, WeekSchedule } from "@/components/Dashboard";
+import { quickLines } from "@/lib/quickBrief";
+import { toneWord } from "@/lib/theme";
 
-/** Today: greeting, today's brief, the S&P 500 chart, market mood, names to monitor and the event week. */
+/** Today: key numbers, the S&P 500 chart with stats beside it, what needs attention, the week, and names to monitor. */
 export default function TodayPage() {
   const { brief, etfs } = useBrief();
+  const lines = brief ? quickLines(brief) : [];
   return (
     <>
-      <div className="px-1 pt-1">
-        <h2 className="font-display text-2xl font-medium tracking-tight text-white">{greeting()}</h2>
-        <p className="mt-0.5 text-sm text-slate-400">Here&apos;s your market brief. Tap any card for the detail.</p>
+      <div className="px-1 pt-2">
+        <h2 className="font-display text-3xl font-semibold tracking-tight text-white">{greeting()}</h2>
+        {brief && (
+          <p className="mt-1 max-w-3xl text-sm text-slate-300">
+            <b className="font-medium text-white">{toneWord[brief.macro.tone]}</b> today: {lines[0]?.text.toLowerCase()}. {lines[1]?.text}.
+          </p>
+        )}
       </div>
       {!brief ? (
         <Skeleton />
       ) : (
         <>
-          <QuickBrief brief={brief} etfs={etfs} />
-          <div className="grid gap-4 lg:grid-cols-3">
-            <div className="lg:col-span-2">
-              <PriceChart symbol="^GSPC" />
-            </div>
-            <MarketMood brief={brief} />
+          <KpiRow brief={brief} />
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_17rem]">
+            <PriceChart symbol="^GSPC" />
+            <StatStack brief={brief} />
           </div>
-          <div className="grid grid-flow-row-dense items-stretch gap-4 md:grid-cols-2">
-            <StocksCard brief={brief} />
-            <EventWeek brief={brief} />
+          <div className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
+            <AttentionCard brief={brief} etfs={etfs} />
+            <WeekSchedule brief={brief} />
           </div>
+          <NamesTable brief={brief} />
           <p className="pt-2 text-center text-xs text-slate-500">That&apos;s today&apos;s brief. More detail in Markets and Calendar.</p>
         </>
       )}

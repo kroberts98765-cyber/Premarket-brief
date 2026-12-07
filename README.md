@@ -80,15 +80,17 @@ Do **not** open the app to other people until all of these are done:
 
 ## Layout and pages
 
-- **Today**: greeting, today's brief, the S&P 500 chart (1W/1M/3M/1Y), market mood, names to monitor,
-  and this week's event load.
-- **Markets**: macro, markets & sectors, ETFs & indices, and data sources & delays.
-- **Calendar**: event load for the week and the full calendar.
-- **Settings**: colour theme (5 presets or your own colour), watchlist, Setup & status, lock.
-- **Help**: a plain-English guide to every feature (edit `src/app/(app)/help/page.tsx` when adding features).
+- **Side panel** (iPad landscape) or **menu button** (portrait/phone): Today, Markets, Calendar, your lists
+  (Watchlist, My ETFs), Settings, Setup & status, Get help, Lock app. Phones also have bottom tabs.
+- **? button** (bottom right): quick tips for the current page, with a link to the full Help page.
+- **Today**: greeting and one-line summary, 4 number cards (S&P 500, FTSE 100, US 10-year, VIX), the S&P 500
+  chart with tone / sectors / top name beside it, "Worth your attention" (next big event + changes since your
+  last visit), this week's schedule (tap a day), and the names-to-monitor table.
+- **Markets**: macro, markets & sectors, ETFs & indices, market mood, data sources.
+- **Calendar**, **Settings** (colour theme incl. your own colour, watchlist) and **Help**.
 
-Colour themes live in `src/config/themes.ts`. Green = up and red = down never change with the theme.
-The chart's price history comes from FMP (about one call per index per 6 hours).
+Styles: glass panels and the background glow are in `src/app/globals.css`; colour themes in
+`src/config/themes.ts`. Green = up and red = down never change with the theme.
 
 ## 3. Daily use
 
