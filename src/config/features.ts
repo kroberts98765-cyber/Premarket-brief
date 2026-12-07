@@ -58,3 +58,22 @@ export function hasFeature(plan: Plan, feature: Feature): boolean {
 export function featuresFor(plan: Plan): Feature[] {
   return (Object.keys(FEATURES) as Feature[]).filter((f) => hasFeature(plan, f));
 }
+
+/** Plain-English names for the Settings page. */
+export const FEATURE_LABELS: Record<Feature, string> = {
+  dailyBriefing: "Daily briefing",
+  topDownHome: "Top-down markets view",
+  eventRadar: "Event radar & calendar",
+  glossary: "Glossary",
+  scoringGuide: "How scores work",
+  screener: "Screener",
+  stockDetail: "Stock & ETF detail pages",
+  scoreBreakdown: "Full score breakdowns",
+  shortlist: "1-2 year shortlist",
+  whyDidThisMove: "Why did this move?",
+  thesisJournal: "Thesis journal",
+  watchlist: "Watchlist",
+  personalStyle: "Personal style & noise filter",
+  etfsAndIndices: "ETFs & indices",
+  aiSummaries: "AI summaries",
+};

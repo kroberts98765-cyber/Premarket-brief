@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useTheme } from "@/components/ThemeProvider";
 import { useBrief } from "@/components/BriefProvider";
-import WatchlistEditor from "@/components/WatchlistEditor";
+import { useEffect, useState } from "react";
+import { FEATURE_LABELS, PLANS, type Feature, type Plan } from "@/config/features";
 import { scaleFromColour, THEMES } from "@/config/themes";
-import { SETTINGS } from "@/config/settings";
 import { glass } from "@/lib/theme";
 
 function Panel({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
@@ -34,7 +34,14 @@ function Swatch({ from, to, selected, label, onClick }: { from: string; to: stri
 
 export default function SettingsPage() {
   const { theme, setTheme } = useTheme();
-  const { watchlist, setWatchlist } = useBrief();
+  const { watchlist, myEtfs } = useBrief();
+  const [plan, setPlan] = useState<{ plan: Plan; features: string[] } | null>(null);
+  useEffect(() => {
+    fetch("/api/system/status", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((s) => setPlan({ plan: s.user.plan, features: s.user.features }))
+      .catch(() => setPlan({ plan: "pro", features: [] }));
+  }, []);
   const customColour = theme.id === "custom" && theme.colour ? theme.colour : "#3b82f6";
   const custom = scaleFromColour(customColour);
 
@@ -42,7 +49,7 @@ export default function SettingsPage() {
     <>
       <div className="px-1 pt-1">
         <h2 className="font-display text-2xl font-medium tracking-tight text-white">Settings</h2>
-        <p className="mt-0.5 text-sm text-slate-400">Saved on this device.</p>
+        <p className="mt-0.5 text-sm text-slate-400">Your plan, colour theme and lists.</p>
       </div>
 
       <Panel title="Colour theme" hint="Changes the accent: glow, buttons, the active page and the chart line. Green for up and red for down never change.">
@@ -76,9 +83,37 @@ export default function SettingsPage() {
         )}
       </Panel>
 
-      <div id="watchlist" className="scroll-mt-24" />
-      <Panel title="Watchlist" hint="Watchlist stocks get a score boost and their own company news.">
-        {watchlist ? <WatchlistEditor list={watchlist} max={SETTINGS.scoring.watchlistMax} onChange={setWatchlist} /> : <p className="text-sm text-slate-500">Loading…</p>}
+      <Panel title="Your plan" hint="The app is private to you. Plans are set up for later; which plan gets what is decided in src/config/features.ts.">
+        {plan ? (
+          <>
+            <p className="flex items-center gap-3">
+              <span className="rounded-full bg-accent-500/50 px-3 py-1 text-sm font-medium text-white ring-1 ring-accent-300/40 shadow-[0_0_20px_-6px_rgb(var(--accent-400)/0.9)]">{PLANS[plan.plan].label}</span>
+              <span className="text-sm text-slate-300">{PLANS[plan.plan].description}</span>
+            </p>
+            <p className="mt-4 text-xs text-slate-500">Included ({plan.features.length})</p>
+            <ul className="mt-2 flex flex-wrap gap-1.5">
+              {plan.features.map((f) => (
+                <li key={f} className="glass-pill rounded-full px-2.5 py-1 text-xs text-slate-200">
+                  {FEATURE_LABELS[f as Feature] ?? f}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 text-[11px] text-slate-500">Some features arrive in later build stages. AI summaries aren&apos;t built yet.</p>
+          </>
+        ) : (
+          <p className="text-sm text-slate-500">Loading…</p>
+        )}
+      </Panel>
+
+      <Panel title="Your lists">
+        <div className="flex flex-wrap gap-3">
+          <Link href="/watchlist" className="glass-pill rounded-2xl px-4 py-2 text-sm text-slate-100">
+            Watchlist ({watchlist?.length ?? 0})
+          </Link>
+          <Link href="/my-etfs" className="glass-pill rounded-2xl px-4 py-2 text-sm text-slate-100">
+            My ETFs ({myEtfs?.length ?? 0})
+          </Link>
+        </div>
       </Panel>
 
       <Panel title="Coming in later stages" hint="Your trading style (long-term, swing or day trader) and a noise filter will appear here.">

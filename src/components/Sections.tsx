@@ -2,6 +2,7 @@
 
 /** The main content cards, shared by the Today, Markets and Calendar pages. Each opens on tap. */
 import { useState } from "react";
+import Link from "next/link";
 import Card from "./Card";
 import { EventList, ItemList, SectorBars, StockTabs } from "./Details";
 import { NewsList, ResultsList } from "./News";
@@ -9,7 +10,6 @@ import { CalendarPreview, MacroPreview, MarketsPreview, StocksPreview } from "./
 import WatchlistEditor from "./WatchlistEditor";
 import { EtfDetail, EtfPreview } from "./Etfs";
 import { useBrief } from "./BriefProvider";
-import { ETF_SETTINGS } from "@/config/etfs";
 import { SETTINGS } from "@/config/settings";
 import type { Briefing } from "@/lib/types";
 
@@ -77,7 +77,7 @@ export function CalendarCard({ brief, defaultOpen }: { brief: Briefing; defaultO
 
 export function EtfsCard({ defaultOpen }: { defaultOpen?: boolean }) {
   const { open, toggle } = useOpen(defaultOpen);
-  const { etfs, myEtfs, setMyEtfs } = useBrief();
+  const { etfs, myEtfs } = useBrief();
   return (
     <Card
       id="etfs"
@@ -94,17 +94,9 @@ export function EtfsCard({ defaultOpen }: { defaultOpen?: boolean }) {
         <EtfDetail
           section={etfs}
           editor={
-            myEtfs && (
-              <WatchlistEditor
-                list={myEtfs}
-                max={ETF_SETTINGS.myEtfsMax}
-                title="My ETFs"
-                help="Add US-listed ETFs you hold or are researching. They appear in a 'My ETFs' group above."
-                noun="ETFs"
-                example="VOO"
-                onChange={setMyEtfs}
-              />
-            )
+            <Link href="/my-etfs" className="mt-2 inline-block text-sm text-accent-300">
+              {myEtfs?.length ? `Manage My ETFs (${myEtfs.length}) →` : "Pick my ETFs →"}
+            </Link>
           }
         />
       ) : (

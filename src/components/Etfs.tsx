@@ -173,7 +173,7 @@ function Tile({ row, open, onToggle }: { row: EtfRow; open: boolean; onToggle: (
 }
 
 /** One group as a swipeable row of tiles, with page dots and an open-tile panel underneath. */
-function Carousel({ title, rows }: { title: string; rows: EtfRow[] }) {
+export function Carousel({ title, rows }: { title: string; rows: EtfRow[] }) {
   const track = useRef<HTMLUListElement>(null);
   const [openSym, setOpenSym] = useState<string | null>(null);
   const [page, setPage] = useState(0);

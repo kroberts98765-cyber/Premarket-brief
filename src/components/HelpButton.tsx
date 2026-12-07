@@ -37,7 +37,17 @@ const TIPS: { match: (p: string) => boolean; title: string; tips: string[] }[] =
   {
     match: (p) => p.startsWith("/settings"),
     title: "Settings",
-    tips: ["Pick a colour theme or your own colour; it only changes the accent. Green/red keep their meaning.", "Edit your watchlist here too."],
+    tips: ["Shows your plan and what it includes.", "Pick a colour theme or your own colour; it only changes the accent. Green/red keep their meaning."],
+  },
+  {
+    match: (p) => p.startsWith("/watchlist"),
+    title: "Watchlist",
+    tips: ["Add US tickers you want to follow. They get a small score boost and their own company news.", "Tap a ticker in the editor to remove it."],
+  },
+  {
+    match: (p) => p.startsWith("/my-etfs"),
+    title: "My ETFs",
+    tips: ["The popular ETFs are examples to get you started.", "Tap 'Pick my ETFs' to add your own US-listed ETFs; they show in your own swipeable row.", "Tap any tile for its summary and recent news."],
   },
   {
     match: (p) => p.startsWith("/system"),
@@ -92,9 +102,9 @@ export default function HelpButton() {
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
           aria-label="Help"
-          className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-accent-400 to-accent-700 text-white shadow-[0_10px_30px_-6px_rgb(var(--accent-400)/0.8)] ring-1 ring-white/25 transition active:scale-95"
+          className="glass-pill flex h-11 w-11 items-center justify-center rounded-full text-white shadow-[0_8px_24px_-8px_rgb(0_0_0/0.8)] transition active:scale-95"
         >
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M9.2 9.2a2.9 2.9 0 115 2.1c-1 .6-2.2 1.3-2.2 2.7M12 17.5h.01" />}
           </svg>
         </button>

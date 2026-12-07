@@ -34,8 +34,8 @@ const MAIN: Item[] = [
   { href: "/calendar", label: "Calendar", icon: "calendar" },
 ];
 const LISTS: Item[] = [
-  { href: "/settings#watchlist", label: "Watchlist", icon: "watchlist" },
-  { href: "/markets#etfs", label: "My ETFs", icon: "etfs" },
+  { href: "/watchlist", label: "Watchlist", icon: "watchlist" },
+  { href: "/my-etfs", label: "My ETFs", icon: "etfs" },
 ];
 const TABS: Item[] = [...MAIN, { href: "/settings", label: "Settings", icon: "settings" }];
 

@@ -12,6 +12,7 @@ export default function WatchlistEditor({
   help = "Watchlist stocks get a score boost and their own company news.",
   noun = "stocks",
   example = "AMZN",
+  startOpen = false,
 }: {
   list: string[];
   max: number;
@@ -20,10 +21,11 @@ export default function WatchlistEditor({
   help?: string;
   noun?: string;
   example?: string;
+  startOpen?: boolean;
 }) {
   const [draft, setDraft] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(startOpen);
 
   const add = () => {
     const items = draft
