@@ -23,7 +23,7 @@ export default async function LoginPage({
       <form
         method="POST"
         action="/api/login"
-        className="w-full max-w-sm space-y-5 rounded-3xl bg-white/[0.045] p-7 ring-1 ring-white/10 backdrop-blur-xl"
+        className="glass-panel w-full max-w-sm space-y-5 rounded-3xl p-7"
       >
         <h1 aria-label={APP_FULL_NAME}>
           <Wordmark size="lg" />
@@ -36,14 +36,14 @@ export default async function LoginPage({
           autoFocus
           required
           disabled={notSet}
-          className="w-full rounded-full bg-black/30 px-5 py-3 text-lg outline-none ring-1 ring-white/10 focus:ring-accent-400"
+          className="glass-pill w-full rounded-full px-5 py-3 text-lg outline-none placeholder:text-slate-500 focus:ring-2 focus:ring-accent-400/60"
           placeholder="Passcode"
         />
         {message && <p className="text-sm text-copper-300">{message}</p>}
         <button
           type="submit"
           disabled={notSet}
-          className="w-full rounded-full bg-gradient-to-br from-accent-500 to-accent-800 py-3 font-medium text-white active:opacity-80 disabled:opacity-40"
+          className="glass-button w-full rounded-full py-3 font-medium text-white transition active:scale-[0.99] active:opacity-90 disabled:opacity-40"
         >
           Unlock
         </button>
