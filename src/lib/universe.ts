@@ -21,7 +21,13 @@ export interface UniverseItem {
 }
 
 /** Bump when the lists change, so the app knows the database copy needs a sync. */
-export const UNIVERSE_VERSION = "2026-12-07";
+export const UNIVERSE_VERSION = "2026-12-07b";
+
+/**
+ * UK-listed tickers (".L") are switched off: the free Finnhub and FMP plans don't cover them
+ * (coverage check, 7 Dec 2026). Set to true if you move to a data plan that includes the LSE.
+ */
+export const INCLUDE_UK_LISTINGS = false;
 
 const CORE_ETFS = ["SPY", "QQQ", "IWM", "DIA", "VOO", "VTI", "TLT", "GLD", "EEM", "VGK", "EWU", "EWJ"];
 
@@ -43,12 +49,13 @@ export function buildUniverse(): UniverseItem[] {
     const priority = MEGA_CAPS.includes(symbol) ? 10 : LARGE_CAPS.includes(symbol) ? 20 : 40;
     add({ symbol, name, country: "US", kind: "stock", sector: third, indexName: "S&P 500", priority });
   }
-  for (const line of UK_LARGE) {
+  for (const line of INCLUDE_UK_LISTINGS ? UK_LARGE : []) {
     const { symbol, name, third } = parse(line);
     add({ symbol, name, country: "UK", kind: "stock", sector: third, indexName: "FTSE 100", priority: 50 });
   }
   for (const line of TOP_ETFS) {
     const { symbol, name, third } = parse(line);
+    if (!INCLUDE_UK_LISTINGS && symbol.endsWith(".L")) continue;
     add({
       symbol,
       name,

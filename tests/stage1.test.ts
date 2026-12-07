@@ -24,11 +24,11 @@ describe("Feature flags", () => {
 
 describe("Ticker universe", () => {
   const u = buildUniverse();
-  it("has the S&P 500, FTSE 100 and top ETFs, with no duplicates", () => {
+  it("has the S&P 500 and top US ETFs, no duplicates, and UK listings switched off", () => {
     const s = universeSummary(u);
     expect(s.usStocks).toBeGreaterThan(490);
-    expect(s.ukStocks).toBeGreaterThan(95);
-    expect(s.usEtfs + s.ukEtfs).toBeGreaterThan(60);
+    expect(s.ukStocks + s.ukEtfs).toBe(0);
+    expect(s.usEtfs).toBeGreaterThan(60);
     expect(new Set(u.map((i) => i.symbol)).size).toBe(u.length);
   });
   it("loads the largest companies and core ETFs first", () => {
@@ -44,7 +44,6 @@ describe("Ticker universe", () => {
       expect(i.symbol).toMatch(/^[A-Z0-9][A-Z0-9.\-]{0,9}$/);
       if (i.kind === "stock") expect(sectors.has(i.sector!)).toBe(true);
     }
-    expect(u.filter((i) => i.country === "UK").every((i) => i.symbol.endsWith(".L"))).toBe(true);
   });
 });
 

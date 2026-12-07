@@ -122,8 +122,10 @@ export default function SystemPanel() {
 
       <Panel title="Ticker universe">
         <p className="text-sm text-slate-200">
-          {universe.bundled.total} tickers: {universe.bundled.usStocks} US stocks (S&amp;P 500), {universe.bundled.ukStocks} UK stocks (FTSE 100),{" "}
-          {universe.bundled.usEtfs} US ETFs, {universe.bundled.ukEtfs} UK ETFs.
+          {universe.bundled.total} tickers: {universe.bundled.usStocks} US stocks (S&amp;P 500) and {universe.bundled.usEtfs} US ETFs
+          {universe.bundled.ukStocks + universe.bundled.ukEtfs > 0
+            ? `, plus ${universe.bundled.ukStocks} UK stocks and ${universe.bundled.ukEtfs} UK ETFs.`
+            : ". UK-listed shares are switched off (not covered by your free keys)."}
         </p>
         <p className="mt-1 text-xs text-slate-500">
           In the database: {db.connected ? `${universe.inDatabase} tickers` : "not connected"} · list version {universe.version}
