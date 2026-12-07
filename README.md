@@ -1,4 +1,4 @@
-# Calm Markets
+# The Market Brief
 
 A private, top-down pre-market dashboard for a UK-based swing and day trader:
 **Macro → Markets & Sectors → Stocks to Watch → Calendar**, in short readable chunks.
@@ -43,7 +43,7 @@ The app stores the ticker list, market data, your watchlist, journal and setting
 Supabase database. Without it, the app still works but keeps nothing on the server.
 
 1. Go to **supabase.com** → **Start your project** → sign in with GitHub.
-2. **New project**: name it `calm-markets`, set a database password (save it somewhere safe),
+2. **New project**: name it `market-brief`, set a database password (save it somewhere safe),
    choose the region **London (eu-west-2)**, plan **Free**, then **Create new project**. Wait ~2 minutes.
 3. Left menu → **SQL Editor** → **New query**. Open `supabase/schema.sql` from this repo on GitHub,
    copy everything, paste it in, and tap **Run**. You should see "Success. No rows returned".

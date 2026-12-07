@@ -16,7 +16,7 @@ import PullToRefresh from "./PullToRefresh";
 import { ETF_SETTINGS } from "@/config/etfs";
 import { DEFAULT_WATCHLIST } from "@/config/calendar";
 import { SETTINGS } from "@/config/settings";
-import { APP } from "@/config/app";
+import { APP, APP_FULL_NAME } from "@/config/app";
 
 const STORAGE_KEY = "pmb:lastBriefing:v2";
 const WATCHLIST_KEY = "pmb:watchlist:v1";
@@ -208,7 +208,7 @@ export default function Dashboard() {
         <div className={`flex items-center gap-3 rounded-3xl py-2.5 pl-3 pr-2.5 ${bar}`}>
           <LogoMark size={40} />
           <div className="min-w-0 flex-1">
-            <h1 className="min-w-0" aria-label={APP.name}>
+            <h1 className="min-w-0" aria-label={APP_FULL_NAME}>
               <WordmarkText />
             </h1>
             <div className="mt-1 flex min-w-0 items-center gap-2">

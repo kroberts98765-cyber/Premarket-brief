@@ -1,12 +1,12 @@
-import { APP } from "@/config/app";
+import { APP, APP_FULL_NAME } from "@/config/app";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: APP.name,
+  title: APP_FULL_NAME,
   description: APP.tagline,
   robots: { index: false, follow: false },
-  appleWebApp: { capable: true, title: APP.name, statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: APP_FULL_NAME, statusBarStyle: "black-translucent" },
 };
 
 export const viewport: Viewport = {

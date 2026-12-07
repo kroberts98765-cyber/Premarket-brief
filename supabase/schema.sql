@@ -1,5 +1,5 @@
 -- ============================================================================
--- Calm Markets database tables (Supabase / Postgres).
+-- The Market Brief database tables (Supabase / Postgres).
 -- HOW TO USE: Supabase dashboard → SQL Editor → New query → paste this whole file → Run.
 -- Safe to run more than once (it only creates what's missing).
 -- ============================================================================
