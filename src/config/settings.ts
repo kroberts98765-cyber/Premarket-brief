@@ -115,6 +115,8 @@ export const SETTINGS = {
     concurrency: 4,
     /** Stop starting new tickers after this many seconds (Vercel's free plan stops a request at 60 s). */
     batchTimeBudgetSeconds: 40,
+    /** Most price-history catch-ups per batch (FMP only, from leftover daily allowance). */
+    backfillPerBatch: 8,
   },
 } as const;
 

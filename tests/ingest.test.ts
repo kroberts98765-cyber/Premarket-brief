@@ -150,7 +150,7 @@ describe("Running a batch", () => {
     expect(again.nextInSeconds).toBe(50);
     const second = await runBatch([], new Date(T0.getTime() + 61_000));
     expect(second.finished).toBe(true);
-    expect(second.progress).toEqual({ total: 32, loaded: 31, waiting: 0, failed: 1 });
+    expect(second.progress).toEqual({ total: 32, loaded: 31, waiting: 0, failed: 1, historyMissing: 0 });
   });
 
   it("stops using FMP when today's allowance is used up, and keeps the price", async () => {
@@ -159,6 +159,26 @@ describe("Running a batch", () => {
     expect(calls.fmp).toBe(0);
     expect(r.done!.filter((d) => d.symbol !== "GONE").every((d) => d.status === "partial")).toBe(true);
     expect(r.done!.find((d) => d.symbol === "NVDA")!.error).toMatch(/tomorrow/);
+  });
+
+  it("fills in missing price history from the next day's FMP allowance, most important first", async () => {
+    tables.api_usage = [{ day: "2026-12-07", provider: "fmp", calls: SETTINGS.ingest.fmpCallsPerDay }];
+    await runBatch([], T0);
+    await runBatch([], new Date(T0.getTime() + 61_000));
+    const before = await ingestStatus([], new Date(T0.getTime() + 120_000));
+    expect(before.progress!.historyMissing).toBe(31);
+    // Next day (UTC), prices still fresh: only history catch-ups, FMP only.
+    calls = { finnhub: 0, fmp: 0 };
+    const nextDay = new Date("2026-12-08T01:00:00Z");
+    const r = await runBatch([], nextDay);
+    expect(calls.finnhub).toBe(0);
+    expect(calls.fmp).toBe(SETTINGS.ingest.backfillPerBatch);
+    expect(r.done![0].symbol).toBe("NVDA");
+    expect(r.progress!.historyMissing).toBe(31 - SETTINGS.ingest.backfillPerBatch);
+    expect(r.finished).toBe(false);
+    const nvda = tables.ticker_data.find((x) => x.symbol === "NVDA")!;
+    expect(nvda).toMatchObject({ status: "ok", error: null });
+    expect(Array.isArray(nvda.history)).toBe(true);
   });
 
   it("Refresh makes loaded tickers due again", async () => {

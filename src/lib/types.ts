@@ -19,6 +19,8 @@ export interface NewsItem {
   /** ISO timestamp */
   datetime: string;
   url?: string;
+  /** A few sentences from the source, shown as a preview when the headline is tapped. */
+  summary?: string;
   /** Why it was kept, e.g. ["Rates"] or ["NVDA", "Upgrade"] */
   tags: string[];
   watchlist?: boolean;

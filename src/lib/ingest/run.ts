@@ -11,8 +11,9 @@
 import { SETTINGS } from "@/config/settings";
 import { dbReason, getDb } from "@/lib/db/client";
 import { readKeys } from "@/lib/system";
+import { buildUniverse } from "@/lib/universe";
 import { fetchFundamentals, fetchHistory, fetchQuote } from "./fetchers";
-import { buildQueue, isDue, isUpToDate, nyDate, pickBatch, rowStatus, staleCutoff, usageDay, type LoadedRow, type QueueItem, type TickerRow } from "./queue";
+import { buildQueue, historyBackfill, isDue, isUpToDate, nyDate, pickBatch, rowStatus, staleCutoff, usageDay, type LoadedRow, type QueueItem, type TickerRow } from "./queue";
 
 type Db = NonNullable<ReturnType<typeof getDb>>;
 
@@ -21,6 +22,8 @@ export interface Progress {
   loaded: number;
   waiting: number;
   failed: number;
+  /** Loaded tickers still waiting for their price history (filled from leftover FMP allowance). */
+  historyMissing?: number;
 }
 
 export interface WatchlistRow {
@@ -77,7 +80,9 @@ async function loadAll(db: Db) {
   if (e1) throw e1;
   const { data: d, error: e2 } = await db.from("ticker_data").select(META_COLS).limit(5000);
   if (e2) throw e2;
-  const tickers: TickerRow[] = (t ?? []).map((r) => ({ symbol: String(r.symbol), priority: Number(r.priority) }));
+  // Use today's priorities from the code, so changes apply without re-saving the universe.
+  const current = new Map(buildUniverse().map((u) => [u.symbol, u.priority]));
+  const tickers: TickerRow[] = (t ?? []).map((r) => ({ symbol: String(r.symbol), priority: current.get(String(r.symbol)) ?? Number(r.priority) }));
   const loaded = new Map<string, LoadedRow & { error?: string | null }>();
   for (const r of d ?? []) loaded.set(String(r.symbol), r as LoadedRow & { error?: string | null });
   return { tickers, loaded };
@@ -135,7 +140,7 @@ export async function ingestStatus(watchlist: string[], now = new Date()): Promi
     const cutoff = staleCutoff(now, state.refreshRequestedAt);
     return {
       ok: true,
-      progress: progressOf(tickers, loaded, cutoff),
+      progress: { ...progressOf(tickers, loaded, cutoff), historyMissing: historyBackfill(tickers, loaded, now, state.refreshRequestedAt).length },
       fmp: { used: await fmpUsedToday(db, now), limit: SETTINGS.ingest.fmpCallsPerDay, hasKey: !!keys.fmp },
       hasFinnhubKey: !!keys.finnhub,
       watchlist: watchlistRows(watchlist, tickers, loaded),
@@ -263,18 +268,48 @@ export async function runBatch(watchlist: string[], now = new Date()): Promise<B
       const { error } = await db.from("ticker_data").upsert(rows, { onConflict: "symbol" });
       if (error) throw error;
     }
+    for (const r of rows) loaded.set(String(r.symbol), r as unknown as LoadedRow & { error?: string | null });
+
+    // History catch-up: spend leftover FMP allowance on loaded tickers that still have no price history.
+    const inBatch = new Set(batch.map((b) => b.symbol));
+    const catchUp = keys.fmp
+      ? historyBackfill(tickers, loaded, now, state.refreshRequestedAt).filter((s) => !inBatch.has(s)).slice(0, Math.min(fmpLeft, cfg.backfillPerBatch))
+      : [];
+    for (const symbol of catchUp) {
+      if (fmpLeft <= 0 || Date.now() - started > cfg.batchTimeBudgetSeconds * 1000) break;
+      fmpLeft--;
+      fmpUsed++;
+      const h = await fetchHistory(symbol, keys.fmp!, now);
+      if (h.rateLimited) {
+        fmpLeft = 0;
+        break;
+      }
+      const prev = loaded.get(symbol)!;
+      const missingRatios = (prev.error ?? "").includes("ratios");
+      const patch: Record<string, unknown> = { history_at: nowIso };
+      if (h.data) {
+        patch.history = h.data;
+        patch.status = missingRatios ? "partial" : "ok";
+        patch.error = missingRatios ? "missing: ratios" : null;
+      }
+      const { error } = await db.from("ticker_data").update(patch).eq("symbol", symbol);
+      if (error) throw error;
+      loaded.set(symbol, { ...prev, ...(patch as Partial<LoadedRow>) });
+      done.push({ symbol, status: (patch.status as LoadedRow["status"]) ?? prev.status, error: h.data ? undefined : "no price history available" });
+    }
     await addUsage(db, now, "fmp", fmpUsed);
     await addUsage(db, now, "finnhub", finnhubUsed);
     await db.from("ingest_state").update({ last_batch_summary: { at: nowIso, loaded: done.length, rateLimited, fmpUsed, finnhubUsed } }).eq("id", 1);
 
-    for (const r of rows) loaded.set(String(r.symbol), r as unknown as LoadedRow & { error?: string | null });
     const cutoff = staleCutoff(now, state.refreshRequestedAt);
-    const progress = progressOf(tickers, loaded, cutoff);
+    const historyMissing = historyBackfill(tickers, loaded, now, state.refreshRequestedAt).length;
+    const progress = { ...progressOf(tickers, loaded, cutoff), historyMissing };
     return {
       ok: true,
       done,
       rateLimited,
-      finished: progress.waiting === 0,
+      // Done when every price is fresh and either all history is in or today's FMP allowance is used up.
+      finished: progress.waiting === 0 && (historyMissing === 0 || fmpLeft <= 0 || !keys.fmp),
       progress,
       fmp: { used: keys.fmp ? cfg.fmpCallsPerDay - fmpLeft : 0, limit: cfg.fmpCallsPerDay, hasKey: !!keys.fmp },
       hasFinnhubKey: true,

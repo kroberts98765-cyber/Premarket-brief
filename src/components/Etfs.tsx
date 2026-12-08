@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
+import { NewsHeadline } from "./NewsHeadline";
 import type { EtfRow, EtfSection, NewsItem, Trend } from "@/lib/types";
 import { Sparkline } from "./Insights";
 
@@ -100,23 +101,22 @@ function TileNews({ symbol }: { symbol: string }) {
         <ul className="space-y-2">
           {state.items.map((n) => (
             <li key={`${n.datetime}-${n.headline}`} className="border-t border-white/5 py-2.5 first:border-0 first:pt-0">
-              {n.url ? (
-                <a href={n.url} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="text-sm leading-snug text-slate-100 active:underline">
-                  {n.headline}
-                </a>
-              ) : (
-                <p className="text-sm leading-snug text-slate-100">{n.headline}</p>
-              )}
-              <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px] text-slate-500">
-                <span>{n.source}</span>
-                <span aria-hidden>·</span>
-                <span>{when(n.datetime)}</span>
-                {n.tags.map((t) => (
-                  <span key={t} className="rounded-full bg-white/5 px-1.5 py-px text-slate-300 ring-1 ring-white/10">
-                    {t}
-                  </span>
-                ))}
-              </p>
+              <NewsHeadline
+                item={n}
+                compact
+                meta={
+                  <>
+                    <span>{n.source}</span>
+                    <span aria-hidden>·</span>
+                    <span>{when(n.datetime)}</span>
+                    {n.tags.map((t) => (
+                      <span key={t} className="rounded-full bg-white/5 px-1.5 py-px text-slate-300 ring-1 ring-white/10">
+                        {t}
+                      </span>
+                    ))}
+                  </>
+                }
+              />
             </li>
           ))}
         </ul>
@@ -182,6 +182,24 @@ function Tile({ row, open, onToggle, grid = false }: { row: EtfRow; open: boolea
 /**
  * One group of tiles with an open-tile panel underneath: a swipeable row, or (grid) every tile on screen at once.
  */
+/** The opened tile's news. */
+function OpenPanel({ row, onClose, className = "" }: { row: EtfRow; onClose: () => void; className?: string }) {
+  return (
+    <div className={`animate-drop rounded-2xl bg-white/[0.03] p-3.5 ring-1 ring-accent-400/50 ${className}`}>
+      <div className="mb-2 flex items-start gap-2">
+        <p className="min-w-0 flex-1 text-sm text-slate-100">
+          {row.name}
+          {row.available && <span className="text-slate-400"> · {row.view}</span>}
+        </p>
+        <button type="button" onClick={onClose} className="shrink-0 text-xs text-accent-300">
+          Close
+        </button>
+      </div>
+      <TileNews key={row.symbol} symbol={row.symbol} />
+    </div>
+  );
+}
+
 export function Carousel({ title, rows, grid = false }: { title: string; rows: EtfRow[]; grid?: boolean }) {
   const track = useRef<HTMLUListElement>(null);
   const [openSym, setOpenSym] = useState<string | null>(null);
@@ -228,10 +246,18 @@ export function Carousel({ title, rows, grid = false }: { title: string; rows: E
       </div>
       <ul
         ref={track}
-        className={grid ? "grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3" : "no-scrollbar -mx-1 flex snap-x snap-mandatory gap-2.5 overflow-x-auto scroll-px-1 px-1 py-1"}
+        className={grid ? "grid grid-flow-row-dense grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3" : "no-scrollbar -mx-1 flex snap-x snap-mandatory gap-2.5 overflow-x-auto scroll-px-1 px-1 py-1"}
       >
         {rows.map((r) => (
-          <Tile key={r.symbol} row={r} grid={grid} open={openSym === r.symbol} onToggle={() => setOpenSym((s) => (s === r.symbol ? null : r.symbol))} />
+          <Fragment key={r.symbol}>
+            <Tile row={r} grid={grid} open={openSym === r.symbol} onToggle={() => setOpenSym((s) => (s === r.symbol ? null : r.symbol))} />
+            {/* Grid: the news drops down right under the tapped tile's row (the other tiles close up around it). */}
+            {grid && openSym === r.symbol && (
+              <li className="col-span-full list-none">
+                <OpenPanel row={r} onClose={() => setOpenSym(null)} />
+              </li>
+            )}
+          </Fragment>
         ))}
       </ul>
       {!grid && pages > 1 && (
@@ -241,20 +267,7 @@ export function Carousel({ title, rows, grid = false }: { title: string; rows: E
           ))}
         </div>
       )}
-      {openRow && (
-        <div className="mt-3 rounded-2xl bg-white/[0.03] p-3.5 ring-1 ring-accent-400/50">
-          <div className="mb-2 flex items-start gap-2">
-            <p className="min-w-0 flex-1 text-sm text-slate-100">
-              {openRow.name}
-              {openRow.available && <span className="text-slate-400"> · {openRow.view}</span>}
-            </p>
-            <button type="button" onClick={() => setOpenSym(null)} className="shrink-0 text-xs text-accent-300">
-              Close
-            </button>
-          </div>
-          <TileNews key={openRow.symbol} symbol={openRow.symbol} />
-        </div>
-      )}
+      {!grid && openRow && <OpenPanel row={openRow} onClose={() => setOpenSym(null)} className="mt-3" />}
     </div>
   );
 }

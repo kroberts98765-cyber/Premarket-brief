@@ -27,8 +27,9 @@ const config: Config = {
       },
       keyframes: {
         indeterminate: { "0%": { transform: "translateX(-100%)" }, "100%": { transform: "translateX(350%)" } },
+        drop: { "0%": { opacity: "0", transform: "translateY(-6px)" }, "100%": { opacity: "1", transform: "translateY(0)" } },
       },
-      animation: { indeterminate: "indeterminate 1.3s ease-in-out infinite" },
+      animation: { indeterminate: "indeterminate 1.3s ease-in-out infinite", drop: "drop 0.22s ease-out" },
       fontFamily: {
         display: ['"Manrope"', "system-ui", "-apple-system", "sans-serif"],
         sans: ['"Inter"', "system-ui", "-apple-system", "sans-serif"],

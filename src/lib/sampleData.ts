@@ -39,7 +39,7 @@ export function sampleBriefing(now = new Date()): Briefing {
       ],
       notes: ["Sample figures only. Add API keys in Vercel to see live data."],
       news: [
-        { headline: "SAMPLE: Fed officials signal patience on further rate cuts", source: "Sample Wire", datetime: ago(2), tags: ["Rates"] },
+        { headline: "SAMPLE: Fed officials signal patience on further rate cuts", source: "Sample Wire", datetime: ago(2), tags: ["Rates"], summary: "SAMPLE preview: Two Federal Reserve officials said on Monday they were in no hurry to lower interest rates again, pointing to inflation that remains above the central bank's 2% goal and a labour market that is cooling only slowly." },
         { headline: "SAMPLE: UK inflation edges lower ahead of Bank of England meeting", source: "Sample Wire", datetime: ago(9), tags: ["Inflation", "Rates"] },
       ],
       sample: true,

@@ -1,5 +1,6 @@
 import type { EarningsResult, NewsItem } from "@/lib/types";
 import { formatUkDay } from "@/lib/time";
+import { NewsHeadline } from "./NewsHeadline";
 
 const UK = "Europe/London";
 
@@ -28,30 +29,26 @@ export function NewsList({ title, items }: { title: string; items?: NewsItem[] }
         <ul className="space-y-2">
           {items.map((n) => (
             <li key={`${n.datetime}-${n.headline}`} className="rounded-2xl bg-white/[0.03] p-3">
-              {n.url ? (
-                <a href={n.url} target="_blank" rel="noopener noreferrer" className="text-sm leading-snug text-slate-100 underline-offset-4 active:underline">
-                  {n.headline}
-                </a>
-              ) : (
-                <p className="text-sm leading-snug text-slate-100">{n.headline}</p>
-              )}
-              <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
-                <span>{n.source}</span>
-                <span aria-hidden>·</span>
-                <span>{when(n.datetime)} UK</span>
-                {n.tags.map((t) => (
-                  <span
-                    key={t}
-                    className={`rounded-full px-1.5 py-px text-[10px] ring-1 ${
-                      n.watchlist && /^[A-Z.]{1,6}$/.test(t)
-                        ? "bg-white/10 text-slate-100 ring-white/20"
-                        : "bg-white/5 text-slate-300 ring-white/10"
-                    }`}
-                  >
-                    {t}
-                  </span>
-                ))}
-              </div>
+              <NewsHeadline
+                item={n}
+                meta={
+                  <>
+                    <span>{n.source}</span>
+                    <span aria-hidden>·</span>
+                    <span>{when(n.datetime)} UK</span>
+                    {n.tags.map((t) => (
+                      <span
+                        key={t}
+                        className={`rounded-full px-1.5 py-px text-[10px] ring-1 ${
+                          n.watchlist && /^[A-Z.]{1,6}$/.test(t) ? "bg-white/10 text-slate-100 ring-white/20" : "bg-white/5 text-slate-300 ring-white/10"
+                        }`}
+                      >
+                        {t}
+                      </span>
+                    ))}
+                  </>
+                }
+              />
             </li>
           ))}
         </ul>

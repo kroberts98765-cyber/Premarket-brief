@@ -1,4 +1,5 @@
 import { COMPANY_NAMES, NEWS, NEWS_NOISE, NEWS_RULES, type NewsCard } from "@/config/news";
+import { previewText } from "@/lib/newsText";
 import { DEFAULT_WATCHLIST, LARGE_CAPS, MEGA_CAPS } from "@/config/calendar";
 import type { EarningsResult, NewsItem } from "./types";
 import type { Keys } from "./market";
@@ -74,6 +75,7 @@ export function classify(n: RawNews, watchlist: string[], now: Date): Scored | n
     source: n.source,
     datetime: new Date(n.datetime * 1000).toISOString(),
     url: safeUrl(n.url),
+    summary: previewText(n.summary, n.headline),
     tags: tags.length ? tags : hits.slice(0, 1).map((h) => h.r.tag),
     watchlist: tickers.length > 0 || undefined,
     score,

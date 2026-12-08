@@ -84,7 +84,17 @@ export async function loadStore(now = Date.now()): Promise<StoreSnapshot> {
       if (e1) throw e1;
       const { data: d, error: e2 } = await db.from("ticker_data").select("symbol, quote, history, market_cap, data_as_of").limit(5000);
       if (e2) throw e2;
-      const saved = new Map((d ?? []).map((r) => [String(r.symbol), r]));
+      const saved = new Map<string, Record<string, unknown>>((d ?? []).map((r) => [String(r.symbol), r]));
+      // Tickers still waiting for price history: borrow Finnhub's saved key figures (3M, 1Y, 52-week range).
+      const noHistory = [...saved.values()].filter((r) => !Array.isArray(r.history) || (r.history as unknown[]).length < 20).map((r) => String(r.symbol));
+      for (let i = 0; i < noHistory.length; i += 150) {
+        const { data: f } = await db.from("ticker_data").select("symbol, fundamentals").in("symbol", noHistory.slice(i, i + 150));
+        for (const r of f ?? []) {
+          const metric = (r.fundamentals as { metric?: Record<string, unknown> } | null)?.metric;
+          const row = saved.get(String(r.symbol));
+          if (row && metric) row.metric = metric;
+        }
+      }
       const rows: StoredRow[] = (t ?? [])
         .filter((x) => saved.has(String(x.symbol)))
         .map((x) => ({ ...(saved.get(String(x.symbol)) as object), symbol: String(x.symbol), name: String(x.name), kind: x.kind === "etf" ? "etf" : "stock", sector: x.sector as string | null }));

@@ -39,6 +39,24 @@ export interface StoredRow {
   history?: HistoryRow[] | null;
   market_cap?: number | null;
   data_as_of?: string | null;
+  /** Finnhub's key figures (saved weekly); only used while a ticker has no price history yet. */
+  metric?: Record<string, unknown> | null;
+}
+
+const numOr = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : undefined);
+
+/** Stand-in figures from Finnhub's saved key figures. No 1-month change: Finnhub doesn't give one. */
+export function metricStats(m: Record<string, unknown> | null | undefined): Partial<TickerStats> {
+  if (!m) return {};
+  return {
+    ret1w: numOr(m["5DayPriceReturnDaily"]),
+    ret3m: numOr(m["13WeekPriceReturnDaily"]),
+    ret6m: numOr(m["26WeekPriceReturnDaily"]),
+    ret1y: numOr(m["52WeekPriceReturnDaily"]),
+    ytd: numOr(m["yearToDatePriceReturnDaily"]),
+    yearHigh: numOr(m["52WeekHigh"]),
+    yearLow: numOr(m["52WeekLow"]),
+  };
 }
 
 const DAY = 86400_000;
@@ -83,7 +101,11 @@ export function computeStats(row: StoredRow): TickerStats | null {
     dataAsOf: row.data_as_of ?? null,
     marketCap: row.market_cap ?? null,
   };
-  if (h.length < 20) return base;
+  if (h.length < 20) {
+    // Drop missing figures so they don't overwrite anything.
+    const extra = Object.fromEntries(Object.entries(metricStats(row.metric)).filter(([, v]) => v !== undefined));
+    return { ...base, ...extra };
+  }
 
   // "Now" is the newer of the price date and the last history date.
   const end = [row.data_as_of ?? "", last![0]].sort().at(-1)!;

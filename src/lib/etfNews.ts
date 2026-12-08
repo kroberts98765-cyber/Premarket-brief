@@ -5,6 +5,7 @@
  * - Plus general market headlines that mention the index/asset by keyword ("Nikkei", "gold", …).
  * Same clickbait filter as the rest of the app; at most 5, newest first.
  */
+import { previewText } from "@/lib/newsText";
 import { ETF_GROUPS, ETF_KEYWORDS } from "@/config/etfs";
 import { NEWS_NOISE, NEWS_RULES } from "@/config/news";
 import type { NewsItem } from "./types";
@@ -58,6 +59,7 @@ export function pickEtfNews(symbol: string, company: RawNews[], market: RawNews[
       source: n.source,
       datetime: new Date(n.datetime * 1000).toISOString(),
       url: n.url && /^https?:\/\//i.test(n.url) ? n.url : undefined,
+      summary: previewText(n.summary, n.headline),
       tags: newsTicker && n.symbol === newsTicker ? [newsTicker, ...tags].slice(0, 3) : tags,
     });
     if (out.length >= MAX) break;

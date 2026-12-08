@@ -90,6 +90,29 @@ export function buildQueue(
     });
 }
 
+/**
+ * History catch-up: tickers whose price is up to date but whose price history is missing or a week
+ * old (usually because the FMP allowance ran out the day they loaded). Highest priority first.
+ * These only use FMP, so the loader fills them in with whatever is left of today's allowance.
+ */
+export function historyBackfill(
+  tickers: TickerRow[],
+  loaded: Map<string, LoadedRow>,
+  now: Date,
+  refreshRequestedAt: string | null,
+  cfg = SETTINGS.ingest,
+): string[] {
+  const cutoff = staleCutoff(now, refreshRequestedAt, cfg);
+  const historyCutoff = now.getTime() - cfg.historyMaxAgeDays * DAY;
+  return tickers
+    .filter((t) => {
+      const row = loaded.get(t.symbol);
+      return isUpToDate(row, cutoff) && older(row?.history_at ?? null, historyCutoff);
+    })
+    .sort((a, b) => a.priority - b.priority || (loaded.get(b.symbol)?.market_cap ?? -1) - (loaded.get(a.symbol)?.market_cap ?? -1) || a.symbol.localeCompare(b.symbol))
+    .map((t) => t.symbol);
+}
+
 /** Finnhub calls a ticker needs: 1 for the price, +1 for key ratios when they're out of date. */
 export const finnhubCallsFor = (q: QueueItem) => 1 + (q.needsFundamentals ? 1 : 0);
 

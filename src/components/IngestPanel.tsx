@@ -129,6 +129,11 @@ export default function IngestPanel() {
             Price history (FMP) used today: {status.fmp?.used ?? 0} of {status.fmp?.limit ?? 0} calls
             {status.fmp && !status.fmp.hasKey && " (no FMP key, so no history)"}. Resets at midnight UTC (midnight UK time in winter, 1 am in summer).
           </p>
+          {p && (p.historyMissing ?? 0) > 0 && (
+            <p className="mt-1 text-xs text-slate-500">
+              {p.historyMissing} tickers still need their price history (used for 1W, 1M and 1Y changes and trend lines). Spare FMP calls fill these in, most-used ETFs first.
+            </p>
+          )}
 
           <div className="mt-3 flex flex-wrap items-center gap-2">
             {running ? (

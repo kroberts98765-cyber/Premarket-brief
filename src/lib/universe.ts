@@ -8,6 +8,7 @@ import { US_LARGE } from "@/data/universe/usLarge";
 import { UK_LARGE } from "@/data/universe/ukLarge";
 import { TOP_ETFS } from "@/data/universe/etfs";
 import { LARGE_CAPS, MEGA_CAPS } from "@/config/calendar";
+import { ETF_GROUPS } from "@/config/etfs";
 
 export interface UniverseItem {
   symbol: string;
@@ -29,6 +30,8 @@ export const UNIVERSE_VERSION = "2026-12-07b";
  */
 export const INCLUDE_UK_LISTINGS = false;
 
+/** ETFs the Sectors, ETFs and Indices pages show (incl. index stand-ins): loaded early so their history arrives first. */
+const PAGE_ETFS = new Set(ETF_GROUPS.flatMap((g) => g.items.flatMap((i) => [i.symbol, i.proxy ?? ""])).filter(Boolean));
 const CORE_ETFS = ["SPY", "QQQ", "IWM", "DIA", "VOO", "VTI", "TLT", "GLD", "EEM", "VGK", "EWU", "EWJ"];
 
 function parse(line: string) {
@@ -63,7 +66,7 @@ export function buildUniverse(): UniverseItem[] {
       kind: "etf",
       assetClass: third,
       indexName: "ETF",
-      priority: CORE_ETFS.includes(symbol) ? 15 : 60,
+      priority: CORE_ETFS.includes(symbol) || PAGE_ETFS.has(symbol) ? 15 : 60,
     });
   }
   return out.sort((a, b) => a.priority - b.priority || a.symbol.localeCompare(b.symbol));

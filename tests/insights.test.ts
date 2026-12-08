@@ -172,3 +172,30 @@ describe("What's happening notes", () => {
     expect(etfsNote(null)).toEqual(["Loading ETFs…"]);
   });
 });
+
+describe("Stand-in figures and news previews", () => {
+  it("uses Finnhub's saved key figures while a ticker has no price history", () => {
+    const s = computeStats({
+      symbol: "XLK",
+      name: "Tech",
+      kind: "etf",
+      quote: { price: 250, changePct: 0.4 },
+      history: null,
+      metric: { "5DayPriceReturnDaily": 1.2, "13WeekPriceReturnDaily": 6.5, "52WeekPriceReturnDaily": 21, "52WeekHigh": 260, "52WeekLow": 190, "26WeekPriceReturnDaily": "n/a" },
+    })!;
+    expect(s).toMatchObject({ ret1w: 1.2, ret3m: 6.5, ret1y: 21, yearHigh: 260, yearLow: 190 });
+    expect(s.ret1m).toBeUndefined();
+    expect(s.ret6m).toBeUndefined();
+  });
+
+  it("makes a short, clean preview from the source's summary", async () => {
+    const { previewText } = await import("@/lib/newsText");
+    expect(previewText("", "Hi")).toBeUndefined();
+    expect(previewText("Apple beats estimates on iPhone sales", "Apple beats estimates on iPhone sales")).toBeUndefined();
+    expect(previewText("<p>Shares rose&nbsp;3% after the company &amp; its partner said...</p>", "X")).toBe("Shares rose 3% after the company & its partner said...");
+    const long = "Word ".repeat(200);
+    const p = previewText(long, "X")!;
+    expect(p.length).toBeLessThanOrEqual(361);
+    expect(p.endsWith("…")).toBe(true);
+  });
+});
