@@ -1,11 +1,16 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { AUTH_COOKIE, safeEqual, tokenFor } from "@/lib/auth";
+import { AUTH_COOKIE, isRobotRequest, safeEqual, tokenFor } from "@/lib/auth";
 
 export async function middleware(req: NextRequest) {
   const passcode = process.env.APP_PASSCODE;
   const cookie = req.cookies.get(AUTH_COOKIE)?.value;
 
   if (passcode && cookie && safeEqual(cookie, await tokenFor(passcode))) {
+    return NextResponse.next();
+  }
+
+  // The weekday-morning GitHub job (see .github/workflows/morning-load.yml) uses its own secret.
+  if (isRobotRequest(req.nextUrl.pathname, req.headers.get("authorization"), process.env.INGEST_SECRET)) {
     return NextResponse.next();
   }
 

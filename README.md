@@ -93,6 +93,24 @@ S&P 500 (biggest first, once their size is known), then other ETFs.
 Prices are reloaded when they're over 20 hours old. It only runs while the Setup page is open (free Vercel
 can't run it in the background every minute).
 
+## Automatic weekday-morning load (GitHub)
+
+A small GitHub job (`.github/workflows/morning-load.yml`) loads fresh data every weekday at about
+5 am UK time (4:50 am in winter, 5:50 am in summer), so the app is up to date before you open it.
+It presses "Refresh all", then asks the app for one batch a minute until everything is loaded
+(about 30 minutes). The usual limits still apply. It's free (public repository).
+
+Set it up once:
+1. Make up a long random phrase (at least 20 characters, letters and numbers, no spaces).
+2. **Vercel** → your project → Settings → Environment Variables → add `INGEST_SECRET` = that phrase → then Deployments → ⋯ → Redeploy.
+3. **GitHub** → this repository → Settings → Secrets and variables → Actions → New repository secret:
+   - `APP_URL` = your app's address (e.g. `https://your-app.vercel.app`)
+   - `INGEST_SECRET` = the same phrase
+4. Test it: GitHub → Actions → "Morning data load" → Run workflow. A green tick means it worked; tap the run to see progress.
+
+The secret only opens the loader (load, refresh, status), nothing else in the app. Without
+`INGEST_SECRET` in Vercel the job is simply refused. To stop it: Actions → Morning data load → ⋯ → Disable workflow.
+
 ## Plans and feature flags (for later)
 
 - `users` table has a `plan` (`free` or `pro`); you are the only user, on `pro`.

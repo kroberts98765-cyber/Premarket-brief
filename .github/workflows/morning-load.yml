@@ -1,0 +1,77 @@
+# Weekday-morning data load for The Market Brief.
+#
+# What it does: at about 5 am UK time (Mon–Fri) it presses "Refresh all" and then asks the app to load
+# one batch a minute until every ticker is up to date: the same thing the Setup & status page does
+# while it's open. The app's own limits still apply (Finnhub per minute, FMP 120 a day).
+#
+# It needs two GitHub secrets (Settings → Secrets and variables → Actions):
+#   APP_URL        your app's address, e.g. https://your-app.vercel.app
+#   INGEST_SECRET  the same long random phrase you saved as INGEST_SECRET in Vercel
+#
+# You can also run it any time from the Actions tab: "Morning data load" → "Run workflow".
+name: Morning data load
+
+on:
+  schedule:
+    # 04:50 UTC = 4:50 am UK in winter, 5:50 am in summer. GitHub can start a little late at busy times.
+    - cron: "50 4 * * 1-5"
+  workflow_dispatch: {}
+
+permissions: {}
+
+concurrency:
+  group: morning-load
+  cancel-in-progress: false
+
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Load fresh market data
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          INGEST_SECRET: ${{ secrets.INGEST_SECRET }}
+        run: |
+          set -u
+          if [ -z "${APP_URL:-}" ] || [ -z "${INGEST_SECRET:-}" ]; then
+            echo "::error::Add the APP_URL and INGEST_SECRET secrets first (see the notes at the top of this file)."
+            exit 1
+          fi
+          base="${APP_URL%/}"
+          call() {
+            curl -sS --max-time 75 -X POST -H "Authorization: Bearer $INGEST_SECRET" -o out.json -w '%{http_code}' "$base$1" || echo 000
+          }
+
+          code=$(call /api/ingest/refresh)
+          if [ "$code" != "200" ]; then
+            echo "::error::Refresh failed (HTTP $code): $(cat out.json 2>/dev/null)"
+            [ "$code" = "401" ] && echo "::error::The app didn't accept the secret: check INGEST_SECRET matches in Vercel and GitHub, and that Vercel was redeployed."
+            exit 1
+          fi
+          echo "Refresh requested. Loading one batch a minute…"
+          sleep 61
+
+          problems=0
+          for i in $(seq 1 80); do
+            code=$(call /api/ingest/batch)
+            if [ "$code" != "200" ]; then
+              problems=$((problems + 1))
+              echo "Batch $i: problem (HTTP $code) $(head -c 300 out.json 2>/dev/null)"
+              if [ "$problems" -ge 5 ]; then echo "::error::Stopped after 5 problems in a row."; exit 1; fi
+              sleep 65
+              continue
+            fi
+            problems=0
+            summary=$(jq -r '"loaded \(.progress.loaded // "?") of \(.progress.total // "?") · waiting \(.progress.waiting // "?") · history still missing \(.progress.historyMissing // 0) · FMP \(.fmp.used // "?")/\(.fmp.limit // "?")\(if .waited then " (waited its turn)" else "" end)\(if .rateLimited then " (provider asked us to slow down)" else "" end)"' out.json)
+            echo "Batch $i: $summary"
+            if [ "$(jq -r '.finished // false' out.json)" = "true" ]; then
+              echo "All tickers are up to date."
+              echo "### Morning load finished: $summary" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            wait=$(jq -r '.nextInSeconds // 60' out.json)
+            sleep $(( wait < 5 ? 5 : wait + 2 ))
+          done
+          echo "::warning::Not finished after 80 batches; whatever is left loads next time."
+          echo "### Morning load stopped early: $summary" >> "$GITHUB_STEP_SUMMARY"

@@ -128,3 +128,19 @@ describe("Supabase address", () => {
     expect(dbReason({ message: "Invalid path specified in request URL" })).toMatch(/SUPABASE_URL/);
   });
 });
+
+describe("Morning GitHub job's secret", () => {
+  it("only opens the loader addresses, and only with the right secret", async () => {
+    const { isRobotRequest } = await import("@/lib/auth");
+    const secret = "a-long-random-secret-phrase-123";
+    expect(isRobotRequest("/api/ingest/batch", `Bearer ${secret}`, secret)).toBe(true);
+    expect(isRobotRequest("/api/ingest/refresh", `Bearer ${secret}`, secret)).toBe(true);
+    expect(isRobotRequest("/api/ingest/batch", "Bearer wrong-secret-of-some-length", secret)).toBe(false);
+    expect(isRobotRequest("/api/settings", `Bearer ${secret}`, secret)).toBe(false);
+    expect(isRobotRequest("/", `Bearer ${secret}`, secret)).toBe(false);
+    expect(isRobotRequest("/api/ingest/batch", null, secret)).toBe(false);
+    // Off when no secret (or a short one) is set in Vercel
+    expect(isRobotRequest("/api/ingest/batch", "Bearer ", undefined)).toBe(false);
+    expect(isRobotRequest("/api/ingest/batch", "Bearer short", "short")).toBe(false);
+  });
+});
