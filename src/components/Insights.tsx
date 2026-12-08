@@ -280,6 +280,12 @@ export function SectorHeatmap({ rows, brief }: { rows: SectorRow[]; brief: Brief
     <section className={`rounded-3xl p-4 sm:p-5 ${glass}`} aria-label="Sector heatmap">
       <h3 className="text-[11px] font-medium uppercase tracking-[0.18em] text-slate-400">Sector heatmap</h3>
       <p className="mt-1 text-xs text-slate-500">Each sector&apos;s ETF over 1 day to 1 year. Stronger colour = bigger move. Tap a column to sort, a sector to see its biggest companies.</p>
+      {data.some((r) => r.ret1m == null) && (
+        <p className="mt-1 text-xs text-slate-500">
+          A &ldquo;–&rdquo; under 1M means that fund&apos;s daily price history isn&apos;t saved yet (1M can only be worked out from it). Spare FMP calls fill it in
+          each day: open Setup &amp; status and let the loader run.
+        </p>
+      )}
       <div className="mt-3 overflow-x-auto">
         <table className="w-full border-separate border-spacing-1 text-sm">
           <thead>
