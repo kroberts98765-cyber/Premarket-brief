@@ -136,6 +136,9 @@ Do **not** open the app to other people until all of these are done:
   closes, no extra FMP calls), "What's happening", performance vs the S&P 500, key figures explained in plain English
   (Finnhub, saved weekly; rules in `src/lib/tickerDetail.ts`), results (Finnhub earnings, cached) and news, plus an
   add-to-watchlist / My ETFs button. Tickers in movers, the heatmap, tables and tile news link to it.
+- **Screener** (`/screener`): every saved ticker in one sortable table (Performance or Company figures), filtered by
+  type, sector, text and combinable "ideas" defined in `src/lib/screener.ts` (edit or add your own there). Uses only
+  saved data: no provider calls.
 - **? button** (bottom right): quick tips for the current page, with a link to the full Help page.
 - **Today**: greeting and one-line summary, 4 number cards (tap S&P 500 / FTSE 100 to open Markets, US 10-year / VIX to
   open Macro), a row of **Top-down** tiles that open each page, the S&P 500 chart with tone (opens Macro) / sectors

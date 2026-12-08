@@ -34,6 +34,11 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
           (biggest movers, heatmap companies, tables, tile news) to open it.
         </li>
         <li>
+          <b>Screener</b>: narrow all tracked stocks and ETFs with plain-English &ldquo;ideas&rdquo; (in an uptrend, near a 52-week high, cheap-looking, dividend payers,
+          fast growers…), a sector and stock/ETF filter, then sort any column. Switch between Performance and Company figures; tap a row for its page.
+          Your filters are kept while you look at a stock and come back.
+        </li>
+        <li>
           <b>Settings</b>: colour theme, watchlist, and the link to Setup &amp; status.
         </li>
         <li>

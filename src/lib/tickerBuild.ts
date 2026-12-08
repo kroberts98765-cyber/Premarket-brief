@@ -20,7 +20,7 @@ export function universeItem(symbol: string): UniverseItem | undefined {
 }
 
 /** Made-up key figures for sample mode (clearly labelled as sample in the app). */
-function sampleMetric(symbol: string, kind: "stock" | "etf"): Record<string, unknown> {
+export function sampleMetric(symbol: string, kind: "stock" | "etf"): Record<string, unknown> {
   const h = [...symbol].reduce((a, c) => a * 31 + c.charCodeAt(0), 7);
   const r = (k: number) => ((Math.abs(h * k) % 1000) / 1000);
   const base = { beta: 0.6 + r(3) * 1.2, currentDividendYieldTTM: r(5) * 3, "10DayAverageTradingVolume": 10 + r(7) * 10, "3MonthAverageTradingVolume": 12 };
