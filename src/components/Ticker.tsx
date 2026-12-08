@@ -9,7 +9,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import type { TickerDetail } from "@/lib/tickerDetail";
 
-type Entry = { s: string; n: string; k: "stock" | "etf"; g: string };
+type Entry = { s: string; n: string; k: "stock" | "etf"; g: string; a?: string };
 let listCache: Promise<Entry[]> | null = null;
 const loadList = () => (listCache ??= fetch("/api/tickers").then((r) => (r.ok ? r.json() : [])).catch(() => ((listCache = null), [])));
 
@@ -38,7 +38,7 @@ export function TickerSearch({ autoFocus = false, placeholder = "Find a stock or
     const scored = list
       .map((e) => {
         const s = e.s.toLowerCase();
-        const n = e.n.toLowerCase();
+        const n = `${e.n} ${e.a ?? ""}`.toLowerCase();
         const score = s === t ? 0 : s.startsWith(t) ? 1 : n.startsWith(t) ? 2 : n.split(/\s+/).some((w) => w.startsWith(t)) ? 3 : n.includes(t) ? 4 : 9;
         return { e, score };
       })
@@ -78,7 +78,10 @@ export function TickerSearch({ autoFocus = false, placeholder = "Find a stock or
             <li key={m.s}>
               <button type="button" onClick={() => go(m.s)} className="flex w-full items-center gap-3 px-4 py-2.5 text-left active:bg-white/10 hover:bg-white/5">
                 <span className="w-16 shrink-0 font-display text-sm font-medium tracking-wide text-white">{m.s}</span>
-                <span className="min-w-0 flex-1 truncate text-sm text-slate-300">{m.n}</span>
+                <span className="min-w-0 flex-1 truncate text-sm text-slate-300">
+                  {m.n}
+                  {m.a && <span className="text-slate-500"> · {m.a}</span>}
+                </span>
                 <span className="shrink-0 text-[10px] uppercase tracking-wider text-slate-500">{m.k === "etf" ? "ETF" : m.g || "Stock"}</span>
               </button>
             </li>

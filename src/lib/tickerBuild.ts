@@ -175,5 +175,24 @@ async function companyAbout(symbol: string, base: TickerDetail, sample: boolean)
 
 /** Everything the search box needs: symbol, name and type of every tracked ticker. */
 export function searchList() {
-  return buildUniverse().map((u) => ({ s: u.symbol, n: u.name, k: u.kind, g: u.sector ?? u.assetClass ?? "" }));
+  return buildUniverse().map((u) => ({ s: u.symbol, n: u.name, k: u.kind, g: u.sector ?? u.assetClass ?? "", a: SEARCH_ALIASES[u.symbol] }));
 }
+
+/** Everyday names that differ from the listed company name, so searching "Google" finds Alphabet. */
+const SEARCH_ALIASES: Record<string, string> = {
+  GOOGL: "Google (voting shares)",
+  GOOG: "Google (non-voting shares)",
+  META: "Facebook Instagram WhatsApp",
+  "BRK.B": "Berkshire Hathaway Warren Buffett",
+  KO: "Coke",
+  XOM: "Exxon",
+  JPM: "JP Morgan",
+  TSLA: "Tesla",
+  WMT: "Walmart",
+  DIS: "Disney",
+  MCD: "McDonalds",
+  NFLX: "Netflix",
+  SPY: "S&P 500 tracker",
+  QQQ: "Nasdaq 100 tracker",
+  DIA: "Dow Jones tracker",
+};
