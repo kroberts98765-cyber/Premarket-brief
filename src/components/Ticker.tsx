@@ -11,7 +11,7 @@ import type { TickerDetail } from "@/lib/tickerDetail";
 
 type Entry = { s: string; n: string; k: "stock" | "etf"; g: string; a?: string };
 let listCache: Promise<Entry[]> | null = null;
-const loadList = () => (listCache ??= fetch("/api/tickers").then((r) => (r.ok ? r.json() : [])).catch(() => ((listCache = null), [])));
+const loadList = () => (listCache ??= fetch("/api/tickers?v=2").then((r) => (r.ok ? r.json() : [])).catch(() => ((listCache = null), [])));
 
 export const tickerHref = (symbol: string) => `/t/${encodeURIComponent(symbol)}`;
 
