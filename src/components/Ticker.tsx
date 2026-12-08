@@ -260,3 +260,117 @@ export function AboutBox({ d }: { d: TickerDetail }) {
     </div>
   );
 }
+
+/** Colour for a 0–100 score: green when strong, red when weak. */
+export function scoreTone(v: number | null | undefined): string {
+  if (v == null) return "bg-white/5 text-slate-500 ring-white/10";
+  if (v >= 70) return "bg-sea-500/40 text-white ring-sea-300/60";
+  if (v >= 55) return "bg-sea-500/10 text-sea-300 ring-sea-400/20";
+  if (v > 45) return "bg-white/5 text-slate-200 ring-white/15";
+  if (v > 30) return "bg-wine-500/15 text-wine-300 ring-wine-400/20";
+  return "bg-wine-500/30 text-wine-200 ring-wine-400/40";
+}
+
+export function ScoreChip({ v, className = "" }: { v: number | null | undefined; className?: string }) {
+  return <span className={`inline-block min-w-[2.5rem] rounded-full px-2 py-0.5 text-center text-xs tabular-nums ring-1 ${scoreTone(v)} ${className}`}>{v ?? "–"}</span>;
+}
+
+const FACTOR_INFO = [
+  { key: "value", label: "Value", q: "Is it cheap or pricey for what it earns?" },
+  { key: "quality", label: "Quality", q: "Is it a profitable business without too much debt?" },
+  { key: "growth", label: "Growth", q: "Are sales and profits rising?" },
+  { key: "momentum", label: "Momentum", q: "Is the price trending up?" },
+] as const;
+
+/** The stock page's long-term scores: overall, four factor bars with a reason each, and risk. */
+export function ScoresPanel({ d }: { d: TickerDetail }) {
+  const sc = d.scores;
+  if (!sc) return <p className="text-sm text-slate-500">Scores appear once this stock&apos;s key figures and prices are saved.</p>;
+  return (
+    <div>
+      <div className="flex flex-wrap items-center gap-4">
+        <div className={`flex h-20 w-20 shrink-0 flex-col items-center justify-center rounded-3xl ring-1 ${scoreTone(sc.overall)}`}>
+          <span className="font-display text-3xl font-medium leading-none">{sc.overall ?? "–"}</span>
+          <span className="mt-1 text-[10px] uppercase tracking-wider opacity-80">Overall</span>
+        </div>
+        <div className="min-w-0 flex-1 text-sm text-slate-300">
+          {sc.overall == null ? (
+            <p>Not enough figures saved yet for an overall score.</p>
+          ) : (
+            <p>
+              Better than about <span className="font-medium text-white">{sc.overall}%</span> of S&amp;P 500 companies on these four measures combined.
+            </p>
+          )}
+          {sc.risk && (
+            <p className="mt-1 text-xs text-slate-400">
+              Risk level: <span className={sc.risk === "High" ? "text-wine-300" : sc.risk === "Low" ? "text-sea-300" : "text-slate-200"}>{sc.risk}</span>
+              {sc.reasons.risk && <> · {sc.reasons.risk}</>}
+            </p>
+          )}
+        </div>
+      </div>
+      <ul className="mt-4 space-y-3">
+        {FACTOR_INFO.map((f) => {
+          const v = sc[f.key];
+          return (
+            <li key={f.key}>
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="text-sm text-slate-100">
+                  {f.label} <span className="text-[11px] text-slate-500">{f.q}</span>
+                </span>
+                <ScoreChip v={v} />
+              </div>
+              <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/10">
+                {v != null && <div className={`h-full rounded-full ${v >= 55 ? "bg-sea-400" : v > 45 ? "bg-slate-300" : "bg-wine-400"}`} style={{ width: `${Math.max(3, v)}%` }} />}
+              </div>
+              <p className="mt-1 text-xs text-slate-400">{sc.reasons[f.key] ?? (v == null ? "Not enough figures saved yet." : "")}</p>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="mt-4 text-[11px] text-slate-500">
+        Value and Quality compare it with {sc.peers === "the S&P 500" ? "the whole S&P 500" : `other ${sc.peers} companies`}; Growth and Momentum with the whole S&amp;P 500.{" "}
+        <Link href="/scores" className="text-accent-300">
+          How scores work
+        </Link>
+        . A score is a starting point for research, not advice.
+      </p>
+    </div>
+  );
+}
+
+type Compact = Record<string, [number | null, number | null, number | null, number | null, number | null, string | null]>;
+let scoresCache: Promise<Compact> | null = null;
+
+/** Long-term scores for every stock (fetched once per visit). */
+export function useLongScores(): Compact | null {
+  const [s, setS] = useState<Compact | null>(null);
+  useEffect(() => {
+    scoresCache ??= fetch("/api/scores")
+      .then((r) => (r.ok ? r.json() : {}))
+      .catch(() => ((scoresCache = null), {}));
+    scoresCache.then(setS);
+  }, []);
+  return s;
+}
+
+/** One line: "Long-term scores: Overall 72 · Value 60 · …" with a link to how they work. */
+export function LongScoreLine({ symbol }: { symbol: string }) {
+  const all = useLongScores();
+  const row = all?.[symbol];
+  if (!row || row.slice(0, 5).every((v) => v == null)) return null;
+  const labels = ["Overall", "Value", "Quality", "Growth", "Momentum"];
+  return (
+    <p className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
+      <span>Long-term scores:</span>
+      {labels.map((l, i) => (
+        <span key={l} className="inline-flex items-center gap-1">
+          {l} <ScoreChip v={row[i] as number | null} className="min-w-[2rem] px-1.5 py-0 text-[10px]" />
+        </span>
+      ))}
+      <Link href="/scores" className="text-accent-300">
+        What are these?
+      </Link>
+    </p>
+  );
+}

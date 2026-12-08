@@ -39,6 +39,10 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
           Your filters are kept while you look at a stock and come back.
         </li>
         <li>
+          <b>Long-term scores</b>: every S&amp;P 500 stock is scored 0–100 on Value, Quality, Growth and Momentum, plus an Overall score and a Risk level. See them on
+          each stock&apos;s page and in the Screener&apos;s Scores view. <a href="/scores">How scores work</a> explains exactly how they&apos;re calculated.
+        </li>
+        <li>
           <b>Settings</b>: colour theme, watchlist, and the link to Setup &amp; status.
         </li>
         <li>

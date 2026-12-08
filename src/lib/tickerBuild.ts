@@ -150,6 +150,10 @@ export async function buildTickerDetail(symbol: string, now = new Date()): Promi
     ];
   }
   detail.about = await companyAbout(symbol, base, sample);
+  if (base.kind === "stock") {
+    const { buildScores } = await import("@/lib/scoresBuild"); // loaded here to avoid a circular import
+    detail.scores = (await buildScores().catch(() => null))?.get(symbol);
+  }
   detail.note = tickerNote(detail, now);
   return detail;
 }

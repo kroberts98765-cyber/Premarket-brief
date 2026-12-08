@@ -4,7 +4,7 @@ import { figuresFrom } from "@/lib/screenerBuild";
 
 const row = (s: string, over: Partial<ScreenRow> = {}): ScreenRow => ({
   s, n: `${s} Inc`, k: "stock", g: "Information Technology", price: 100, d1: 0.5, w1: 1, m1: 2, m3: 5, y1: 10, ytd: 8,
-  fromHigh: -10, trend: "up", cap: 50_000, pe: 20, dy: 1, growth: 5, margin: 10, beta: 1, ...over,
+  fromHigh: -10, trend: "up", cap: 50_000, pe: 20, dy: 1, growth: 5, margin: 10, beta: 1, o: 50, v: 50, q: 50, gr: 50, mo: 50, risk: "Medium", ...over,
 });
 const none = { kind: "all" as const, group: "", text: "", ideas: [] as string[] };
 

@@ -6,6 +6,7 @@ import { getDb } from "@/lib/db/client";
 import { loadStore } from "@/lib/store/load";
 import { trendOf, type ScreenRow } from "@/lib/screener";
 import { sampleMetric, universeItem } from "@/lib/tickerBuild";
+import { buildScores } from "@/lib/scoresBuild";
 
 type Figures = { pe: number | null; dy: number | null; growth: number | null; margin: number | null; beta: number | null; cap: number | null };
 
@@ -58,6 +59,7 @@ export async function buildScreener(now = Date.now()): Promise<ScreenerData> {
   const snap = await loadStore(now);
   if (!snap.stats.size) return { ok: false, problem: snap.problem ?? "no saved market data yet: load it on Setup & status", rows: [] };
   const figs = snap.sample ? new Map<string, Figures>() : await savedFigures();
+  const scores = await buildScores(now).catch(() => new Map());
   const dates: string[] = [];
   const rows: ScreenRow[] = [...snap.stats.values()].map((s) => {
     const item = universeItem(s.symbol);
@@ -84,6 +86,12 @@ export async function buildScreener(now = Date.now()): Promise<ScreenerData> {
       growth: isStock ? r1(f.growth) : null,
       margin: isStock ? r1(f.margin) : null,
       beta: r1(f.beta),
+      o: scores.get(s.symbol)?.overall ?? null,
+      v: scores.get(s.symbol)?.value ?? null,
+      q: scores.get(s.symbol)?.quality ?? null,
+      gr: scores.get(s.symbol)?.growth ?? null,
+      mo: scores.get(s.symbol)?.momentum ?? null,
+      risk: scores.get(s.symbol)?.risk ?? null,
     };
   });
   dates.sort();

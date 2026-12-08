@@ -26,6 +26,13 @@ export interface ScreenRow {
   growth: number | null;
   margin: number | null;
   beta: number | null;
+  /** Long-term scores 0–100 (stocks only). */
+  o: number | null;
+  v: number | null;
+  q: number | null;
+  gr: number | null;
+  mo: number | null;
+  risk: "Low" | "Medium" | "High" | null;
 }
 
 export interface Idea {
@@ -39,6 +46,8 @@ export interface Idea {
 const has = (v: number | null): v is number => v != null && Number.isFinite(v);
 
 export const IDEAS: Idea[] = [
+  { id: "topScore", label: "Top overall score", hint: "Overall long-term score of 70 or more (see How scores work).", test: (r) => has(r.o) && r.o >= 70 },
+  { id: "qualityValue", label: "Quality at a fair price", hint: "Quality score 70+ and Value score 50+: a strong business that isn't expensive for its sector.", test: (r) => has(r.q) && r.q >= 70 && has(r.v) && r.v >= 50 },
   { id: "uptrend", label: "In an uptrend", hint: "Price above its 50- and 200-day averages and up over the year.", test: (r) => r.trend === "up" && has(r.y1) && r.y1 > 0 },
   { id: "nearHigh", label: "Near 52-week high", hint: "Within 3% of its highest price of the past year.", test: (r) => has(r.fromHigh) && r.fromHigh >= -3 },
   { id: "beatenDown", label: "Beaten down", hint: "25% or more below its high of the past year.", test: (r) => has(r.fromHigh) && r.fromHigh <= -25 },
@@ -70,7 +79,7 @@ export function applyScreen(rows: ScreenRow[], f: ScreenFilter): ScreenRow[] {
   );
 }
 
-export type SortKey = "s" | "price" | "d1" | "w1" | "m1" | "m3" | "y1" | "ytd" | "fromHigh" | "cap" | "pe" | "dy" | "growth" | "margin" | "beta";
+export type SortKey = "s" | "price" | "d1" | "w1" | "m1" | "m3" | "y1" | "ytd" | "fromHigh" | "cap" | "pe" | "dy" | "growth" | "margin" | "beta" | "o" | "v" | "q" | "gr" | "mo";
 
 /** Sort; empty values always go last whichever way you sort. */
 export function sortScreen(rows: ScreenRow[], key: SortKey, dir: "asc" | "desc"): ScreenRow[] {

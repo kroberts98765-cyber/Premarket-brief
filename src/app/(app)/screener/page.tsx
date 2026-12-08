@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { tickerHref } from "@/components/Ticker";
+import { ScoreChip, tickerHref } from "@/components/Ticker";
 import { Panel } from "@/components/TopDown";
 import { applyScreen, IDEAS, sortScreen, type ScreenFilter, type ScreenRow, type SortKey } from "@/lib/screener";
 import type { ScreenerData } from "@/lib/screenerBuild";
@@ -38,8 +38,16 @@ const FIGURES: Col[] = [
   { key: "beta", label: "Beta", fmt: (r) => (r.beta == null ? "–" : r.beta.toFixed(2)) },
 ];
 
+const SCORES: Col[] = [
+  { key: "o", label: "Overall", fmt: (r) => <ScoreChip v={r.o} /> },
+  { key: "v", label: "Value", fmt: (r) => <ScoreChip v={r.v} /> },
+  { key: "q", label: "Quality", fmt: (r) => <ScoreChip v={r.q} /> },
+  { key: "gr", label: "Growth", fmt: (r) => <ScoreChip v={r.gr} /> },
+  { key: "mo", label: "Momentum", fmt: (r) => <ScoreChip v={r.mo} /> },
+];
+
 interface UiState extends ScreenFilter {
-  view: "performance" | "figures";
+  view: "performance" | "figures" | "scores";
   sort: SortKey;
   dir: "asc" | "desc";
 }
@@ -76,7 +84,7 @@ export default function ScreenerPage() {
     return [...new Set(rows.map((r) => r.g).filter(Boolean))].sort();
   }, [data, ui.kind]);
   const result = useMemo(() => sortScreen(applyScreen(data?.rows ?? [], ui), ui.sort, ui.dir), [data, ui]);
-  const cols = ui.view === "performance" ? PERFORMANCE : FIGURES;
+  const cols = ui.view === "performance" ? PERFORMANCE : ui.view === "scores" ? SCORES : FIGURES;
   const sortBy = (key: SortKey) => set(ui.sort === key ? { dir: ui.dir === "desc" ? "asc" : "desc" } : { sort: key, dir: key === "s" ? "asc" : "desc" });
   const toggleIdea = (id: string) => set({ ideas: ui.ideas.includes(id) ? ui.ideas.filter((x) => x !== id) : [...ui.ideas, id] });
   const chosen = IDEAS.filter((i) => ui.ideas.includes(i.id));
@@ -178,6 +186,9 @@ export default function ScreenerPage() {
             <button type="button" onClick={() => setUi((u) => ({ ...u, view: "figures" }))} aria-pressed={ui.view === "figures"} className={seg(ui.view === "figures")}>
               Company figures
             </button>
+            <button type="button" onClick={() => setUi((u) => ({ ...u, view: "scores", sort: u.view === "scores" ? u.sort : "o", dir: "desc" }))} aria-pressed={ui.view === "scores"} className={seg(ui.view === "scores")}>
+              Scores
+            </button>
           </div>
         </div>
 
@@ -206,6 +217,7 @@ export default function ScreenerPage() {
                       </th>
                     ))}
                     {ui.view === "performance" && <th className="px-4 py-2 text-right font-normal sm:px-5">Trend</th>}
+                    {ui.view === "scores" && <th className="px-4 py-2 text-right font-normal sm:px-5">Risk</th>}
                   </tr>
                 </thead>
                 <tbody>
@@ -226,6 +238,9 @@ export default function ScreenerPage() {
                           </td>
                         );
                       })}
+                      {ui.view === "scores" && (
+                        <td className={`whitespace-nowrap px-4 py-2 text-right text-xs sm:px-5 ${r.risk === "High" ? "text-wine-300" : r.risk === "Low" ? "text-sea-300" : "text-slate-400"}`}>{r.risk ?? "–"}</td>
+                      )}
                       {ui.view === "performance" && (
                         <td className="whitespace-nowrap px-4 py-2 text-right text-xs sm:px-5">
                           <span className={r.trend === "up" ? "text-sea-300" : r.trend === "down" ? "text-wine-300" : "text-slate-400"}>{r.trend ? trendText[r.trend] : "–"}</span>
@@ -245,7 +260,11 @@ export default function ScreenerPage() {
             )}
             <p className="mt-3 text-[10px] text-slate-500">
               Prices{data.asOf ? ` as of ${new Date(`${data.asOf}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })}` : ""} from the saved data
-              {data.sample ? " (sample data)" : ""}; company figures from Finnhub, refreshed weekly. “–” = not available yet. A screen is a starting point for research, not advice.
+              {data.sample ? " (sample data)" : ""}; company figures from Finnhub, refreshed weekly. “–” = not available yet (ETFs have no scores).{" "}
+              <Link href="/scores" className="text-accent-300">
+                How scores work
+              </Link>
+              . A screen is a starting point for research, not advice.
             </p>
           </>
         )}

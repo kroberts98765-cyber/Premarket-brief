@@ -2,7 +2,7 @@
 
 /** Building blocks for the Today dashboard. */
 import Link from "next/link";
-import { TickerLink } from "./Ticker";
+import { LongScoreLine, TickerLink } from "./Ticker";
 import { useEffect, useState } from "react";
 import type { Briefing, CalendarEvent, DetailItem, EtfSection, StockIdea } from "@/lib/types";
 import { biasPill, impactPill, toneWord } from "@/lib/theme";
@@ -251,6 +251,7 @@ function NameRow({ s }: { s: StockIdea }) {
           <p className="md:hidden text-xs text-slate-500">Catalyst: {s.catalyst}</p>
           <p className="mt-1">{s.reason}</p>
           {s.breakdown && <p className="mt-2 text-[11px] text-slate-500">Score: {s.breakdown.map((b) => `${b.label} ${b.label === "Watchlist" ? "+" : ""}${b.points}`).join(" · ")}</p>}
+          <LongScoreLine symbol={s.ticker} />
           <TickerLink symbol={s.ticker} className="mt-3 inline-flex items-center gap-1 rounded-full bg-white/5 px-3 py-1.5 text-xs text-accent-300 ring-1 ring-white/10">
             Full details for {s.ticker} <span aria-hidden>→</span>
           </TickerLink>

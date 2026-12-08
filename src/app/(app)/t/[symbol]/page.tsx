@@ -7,7 +7,7 @@ import { useBrief } from "@/components/BriefProvider";
 import { TileNews } from "@/components/Etfs";
 import { PageNote } from "@/components/Insights";
 import PriceChart from "@/components/PriceChart";
-import { AboutBox, Earnings, KeyFigures, money, Performance, TickerSearch } from "@/components/Ticker";
+import { AboutBox, Earnings, KeyFigures, money, Performance, ScoresPanel, TickerSearch } from "@/components/Ticker";
 import { Panel } from "@/components/TopDown";
 import { ETF_SETTINGS } from "@/config/etfs";
 import { SETTINGS } from "@/config/settings";
@@ -124,6 +124,11 @@ export default function TickerPage() {
           <Panel title="Performance">
             <Performance d={d} />
           </Panel>
+          {!isEtf && (
+            <Panel title="Long-term scores">
+              <ScoresPanel d={d} />
+            </Panel>
+          )}
           <Panel title={isEtf ? "About this fund" : "Key figures, explained"}>
             <KeyFigures d={d} />
             {d.figures.length > 0 && <p className="mt-3 text-[10px] text-slate-500">From Finnhub, refreshed weekly{d.sample ? " (sample figures)" : ""}.</p>}

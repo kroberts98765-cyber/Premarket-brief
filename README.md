@@ -139,6 +139,10 @@ Do **not** open the app to other people until all of these are done:
 - **Screener** (`/screener`): every saved ticker in one sortable table (Performance or Company figures), filtered by
   type, sector, text and combinable "ideas" defined in `src/lib/screener.ts` (edit or add your own there). Uses only
   saved data: no provider calls.
+- **Long-term scores** (stock pages, Screener "Scores" view, `/scores` explains them): Value, Quality, Growth and
+  Momentum 0–100 as percentile ranks (Value/Quality within the sector, Growth/Momentum across the S&P 500), an Overall
+  average and a Risk level from beta. Rules in `src/lib/longScores.ts`; built from saved data only, cached for an hour.
+  Separate from the "names to monitor" activity scores in `src/lib/scoring.ts`.
 - **? button** (bottom right): quick tips for the current page, with a link to the full Help page.
 - **Today**: greeting and one-line summary, 4 number cards (tap S&P 500 / FTSE 100 to open Markets, US 10-year / VIX to
   open Macro), a row of **Top-down** tiles that open each page, the S&P 500 chart with tone (opens Macro) / sectors

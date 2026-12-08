@@ -3,6 +3,7 @@
  * so they can be tested. Uses the saved price history plus Finnhub's saved key figures.
  */
 import type { TickerStats } from "@/lib/store/stats";
+import type { LongScore } from "@/lib/longScores";
 
 export interface KeyFigure {
   label: string;
@@ -36,6 +37,8 @@ export interface TickerDetail {
   volumeRatio?: number;
   nextEarnings?: { date: string; hour?: string; epsEstimate?: number | null } | null;
   earnings?: EarningsQuarter[];
+  /** Long-term scores (stocks only). */
+  scores?: LongScore;
   /** Short "About" description. */
   about?: About;
   /** S&P 500 (SPY) returns for comparison. */
