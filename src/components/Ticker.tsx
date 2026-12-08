@@ -228,3 +228,32 @@ export function Earnings({ d }: { d: TickerDetail }) {
     </div>
   );
 }
+
+/** A short "About" box: what the company or fund does, with "Read more" for the full text. */
+export function AboutBox({ d }: { d: TickerDetail }) {
+  const [more, setMore] = useState(false);
+  const a = d.about;
+  if (!a) return null;
+  const host = a.website ? a.website.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/.*$/, "") : null;
+  return (
+    <div className="mt-3 rounded-2xl bg-white/[0.04] p-3.5 ring-1 ring-white/10">
+      <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-slate-400">About</p>
+      <p className="mt-1 text-[13px] leading-relaxed text-slate-300">{more && a.full ? a.full : a.short}</p>
+      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500">
+        {a.full && (
+          <button type="button" onClick={() => setMore((m) => !m)} className="text-accent-300">
+            {more ? "Show less" : "Read more"}
+          </button>
+        )}
+        {a.industry && <span>{a.industry}</span>}
+        {a.employees && <span>{a.employees.toLocaleString("en-GB")} employees</span>}
+        {a.website && host && (
+          <a href={a.website} target="_blank" rel="noopener noreferrer" className="text-slate-400 underline-offset-4 hover:underline">
+            {host} ↗
+          </a>
+        )}
+        <span className="ml-auto text-[10px]">Source: {a.source}</span>
+      </div>
+    </div>
+  );
+}

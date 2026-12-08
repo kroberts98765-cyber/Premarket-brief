@@ -58,3 +58,19 @@ describe("Stock detail page", () => {
     expect(earningsFrom("nope")).toEqual([]);
   });
 });
+
+describe("About box", () => {
+  it("shortens a long description at a sentence end and keeps the full text", async () => {
+    const { shortAbout, aboutFrom } = await import("@/lib/tickerDetail");
+    const long = "Apple Inc. designs, manufactures, and markets smartphones, personal computers, tablets, wearables, and accessories worldwide. The company offers iPhone, a line of smartphones. It also offers Mac, a line of personal computers. It also provides AppleCare support and cloud services. The company serves consumers and businesses.";
+    const a = shortAbout(long);
+    expect(a.short.endsWith(".")).toBe(true);
+    expect(a.short.length).toBeLessThanOrEqual(280);
+    expect(a.full).toBe(long);
+    expect(shortAbout("Short one.").full).toBeUndefined();
+    const fromFmp = aboutFrom([{ description: long, industry: "Consumer Electronics", website: "https://www.apple.com", fullTimeEmployees: "164000" }], { name: "Apple", kind: "stock" });
+    expect(fromFmp).toMatchObject({ industry: "Consumer Electronics", website: "https://www.apple.com", employees: 164000, source: "Financial Modeling Prep" });
+    expect(aboutFrom(null, { name: "SPDR S&P 500", kind: "etf", assetClass: "US equity" }).short).toMatch(/exchange-traded fund.*US equity/);
+    expect(aboutFrom({ error: "x" }, { name: "Apple", kind: "stock", sector: "Information Technology" }).short).toMatch(/Information Technology sector/);
+  });
+});

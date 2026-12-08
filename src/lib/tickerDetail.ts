@@ -36,6 +36,8 @@ export interface TickerDetail {
   volumeRatio?: number;
   nextEarnings?: { date: string; hour?: string; epsEstimate?: number | null } | null;
   earnings?: EarningsQuarter[];
+  /** Short "About" description. */
+  about?: About;
   /** S&P 500 (SPY) returns for comparison. */
   benchmark?: { ret1m?: number; ret1y?: number; ytd?: number };
 }
@@ -208,6 +210,50 @@ export function tickerNote(d: Pick<TickerDetail, "stats" | "live" | "volumeRatio
     if (days >= 0 && days <= 21) lines.push(`Reports results on ${dayName(next)}: prices often move more around results.`);
   }
   return lines;
+}
+
+export interface About {
+  /** First two or three sentences. */
+  short: string;
+  /** The full description, when longer than `short`. */
+  full?: string;
+  industry?: string;
+  website?: string;
+  employees?: number;
+  source: string;
+}
+
+/** Trim a company description to its first sentences (about 280 characters). */
+export function shortAbout(text: string, max = 280): { short: string; full?: string } {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (clean.length <= max) return { short: clean };
+  // Sentence ends: ". " followed by a capital letter (avoids "Inc. " and "U.S. " where possible).
+  const ends = [...clean.matchAll(/[.!?]\s+(?=[A-Z])/g)].map((m) => m.index! + 1).filter((i) => i >= 60);
+  const cut = ends.filter((i) => i <= max).at(-1);
+  if (cut) return { short: clean.slice(0, cut).trim(), full: clean };
+  return { short: `${clean.slice(0, clean.lastIndexOf(" ", max))}…`, full: clean };
+}
+
+/** FMP /profile reply → About; a plain built-in line when the provider has nothing. */
+export function aboutFrom(raw: unknown, fallback: { name: string; kind: "stock" | "etf"; sector?: string; assetClass?: string }): About {
+  const p = (Array.isArray(raw) ? raw[0] : raw) as Record<string, unknown> | undefined;
+  const desc = typeof p?.description === "string" ? p.description.trim() : "";
+  if (desc.length >= 40) {
+    const emp = Number(p?.fullTimeEmployees);
+    const site = typeof p?.website === "string" && /^https?:\/\//i.test(p.website) ? p.website : undefined;
+    return {
+      ...shortAbout(desc),
+      industry: typeof p?.industry === "string" && p.industry ? p.industry : undefined,
+      website: site,
+      employees: Number.isFinite(emp) && emp > 0 ? emp : undefined,
+      source: "Financial Modeling Prep",
+    };
+  }
+  const short =
+    fallback.kind === "etf"
+      ? `${fallback.name} is an exchange-traded fund (ETF): a ready-made basket of investments you buy and sell like a single share${fallback.assetClass ? `. It sits in the "${fallback.assetClass}" group` : ""}.`
+      : `${fallback.name} is one of the large US companies in the S&P 500${fallback.sector ? `, in the ${fallback.sector} sector` : ""}.`;
+  return { short, source: "Built-in summary (no description from the data provider)" };
 }
 
 /** Finnhub /stock/earnings rows → last 4 quarters, newest first. */

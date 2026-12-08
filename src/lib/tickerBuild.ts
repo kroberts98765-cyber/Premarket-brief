@@ -9,7 +9,7 @@ import type { PricePoint } from "@/lib/sources/history";
 import { loadStore, sampleRows } from "@/lib/store/load";
 import { computeStats, type HistoryRow, type StoredRow } from "@/lib/store/stats";
 import { buildUniverse, type UniverseItem } from "@/lib/universe";
-import { earningsFrom, keyFigures, tickerNote, volumeRatio, type TickerDetail } from "@/lib/tickerDetail";
+import { aboutFrom, earningsFrom, keyFigures, tickerNote, volumeRatio, type TickerDetail } from "@/lib/tickerDetail";
 
 export const SYMBOL_RE = /^[A-Z][A-Z0-9.\-]{0,9}$/;
 
@@ -149,8 +149,28 @@ export async function buildTickerDetail(symbol: string, now = new Date()): Promi
       { period: "2025-12-31", actual: 1.3, estimate: 1.21, surprisePct: 7.4 },
     ];
   }
+  detail.about = await companyAbout(symbol, base, sample);
   detail.note = tickerNote(detail, now);
   return detail;
+}
+
+const SAMPLE_ABOUT =
+  "SAMPLE description: This company designs and sells products and services to customers around the world. It is organised into several business divisions and competes with other large firms in its industry. It was founded several decades ago and is based in the United States.";
+
+/** A short description: FMP's company profile (cached for 30 days), else a plain built-in line. */
+async function companyAbout(symbol: string, base: TickerDetail, sample: boolean) {
+  const fallback = { name: base.name, kind: base.kind, sector: base.sector, assetClass: base.assetClass };
+  if (sample) return { ...aboutFrom([{ description: SAMPLE_ABOUT, industry: "Sample industry", fullTimeEmployees: 12000 }], fallback), source: "Sample data" };
+  const key = process.env.FMP_API_KEY?.trim();
+  if (!key) return aboutFrom(null, fallback);
+  const raw = await fetchJson<unknown>(
+    `https://financialmodelingprep.com/stable/profile?symbol=${encodeURIComponent(symbol)}&apikey=${encodeURIComponent(key)}`,
+    "fmp",
+    new Recorder(),
+    `${symbol} profile`,
+    30 * 86400,
+  ).catch(() => null);
+  return aboutFrom(raw, fallback);
 }
 
 /** Everything the search box needs: symbol, name and type of every tracked ticker. */

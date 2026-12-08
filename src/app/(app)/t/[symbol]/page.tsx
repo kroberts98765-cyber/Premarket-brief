@@ -7,7 +7,7 @@ import { useBrief } from "@/components/BriefProvider";
 import { TileNews } from "@/components/Etfs";
 import { PageNote } from "@/components/Insights";
 import PriceChart from "@/components/PriceChart";
-import { Earnings, KeyFigures, money, Performance, TickerSearch } from "@/components/Ticker";
+import { AboutBox, Earnings, KeyFigures, money, Performance, TickerSearch } from "@/components/Ticker";
 import { Panel } from "@/components/TopDown";
 import { ETF_SETTINGS } from "@/config/etfs";
 import { SETTINGS } from "@/config/settings";
@@ -97,6 +97,7 @@ export default function TickerPage() {
             </button>
           )}
         </div>
+        {d?.ok && <AboutBox d={d} />}
       </section>
 
       {failed ? (
