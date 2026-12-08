@@ -22,6 +22,11 @@ export async function GET(req: NextRequest) {
   const key = process.env.FMP_API_KEY?.trim() || undefined;
   const sample = process.env.SAMPLE_MODE === "true" || !key;
   const history = sample ? sampleHistory(symbol) : await chartHistory(symbol, key, new Recorder());
-  if (!history) return NextResponse.json({ error: "Price history isn't available right now" }, { status: 503 });
+  if (!history) {
+    const error = CHART_SYMBOLS[symbol]
+      ? "Price history isn't available right now"
+      : `No daily price history saved for ${symbol} yet. The morning load adds it using spare FMP calls, so it should appear within a day or two.`;
+    return NextResponse.json({ error }, { status: 503 });
+  }
   return NextResponse.json({ ...history, name: CHART_SYMBOLS[symbol]?.name ?? symbol, sample }, { headers: { "Cache-Control": "no-store" } });
 }

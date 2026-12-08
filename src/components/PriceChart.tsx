@@ -26,7 +26,7 @@ const fmt = (n: number) => n.toLocaleString("en-GB", { minimumFractionDigits: 2,
 const day = (d: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${d}T12:00:00Z`));
 const monthLabel = (d: string) => new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "UTC" }).format(new Date(`${d}T12:00:00Z`));
 
-export default function PriceChart({ symbol = "^GSPC" }: { symbol?: string }) {
+export default function PriceChart({ symbol = "^GSPC", label }: { symbol?: string; label?: string }) {
   const [data, setData] = useState<ChartData | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [range, setRange] = useState<Range>("3M");
@@ -83,12 +83,12 @@ export default function PriceChart({ symbol = "^GSPC" }: { symbol?: string }) {
   const shown = view && hover != null ? view.pts[hover] : view?.last;
 
   return (
-    <section className={`flex h-full flex-col overflow-hidden rounded-3xl p-4 sm:p-5 ${glass}`} aria-label={`${data?.name ?? "Index"} chart`}>
+    <section className={`flex h-full flex-col overflow-hidden rounded-3xl p-4 sm:p-5 ${glass}`} aria-label={`${data?.name ?? label ?? symbol} chart`}>
       <div className="pointer-events-none absolute left-[40%] top-[45%] h-56 w-[28rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent-500/45 blur-3xl" aria-hidden />
       <div className="relative flex flex-wrap items-start gap-3">
         <div className="min-w-0 flex-1">
           <p className="text-xs text-slate-400">
-            {data?.name ?? "S&P 500"}
+            {data?.name ?? label ?? (symbol === "^GSPC" ? "S&P 500" : symbol)}
             {data?.standIn && <span className="text-slate-500"> (via {data.standIn})</span>}
           </p>
           <p className="mt-1 flex flex-wrap items-baseline gap-x-2 tabular-nums">
