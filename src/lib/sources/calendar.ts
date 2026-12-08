@@ -72,7 +72,7 @@ export async function fredReleaseDates(key: string, from: string, to: string, re
   const url =
     `https://api.stlouisfed.org/fred/releases/dates?api_key=${encodeURIComponent(key)}&file_type=json` +
     `&realtime_start=${from}&realtime_end=${to}&include_release_dates_with_no_data=true&sort_order=asc&limit=1000`;
-  const d = await fetchJson<{ release_dates?: { release_name: string; date: string }[] }>(url, "fred", rec, "release dates", TTL);
+  const d = await fetchJson<{ release_dates?: { release_name: string; date: string }[] }>(url, "fred", rec, "release dates", TTL, SETTINGS.slowTimeoutMs);
   if (!d?.release_dates) return null;
   rec.success("fred");
   const out: CalendarEvent[] = [];

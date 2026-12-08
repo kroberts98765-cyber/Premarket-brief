@@ -13,6 +13,11 @@ export const SETTINGS = {
 
   /** Give up on a provider call after this many milliseconds. */
   timeoutMs: 6000,
+  /**
+   * FRED's "release dates" list is large and FRED often takes longer than 6 seconds to send it, so it gets
+   * more time. Once it arrives it's reused for 3 hours, so only the first load of the day waits for it.
+   */
+  slowTimeoutMs: 20000,
 
   /** Repeat Refresh taps within this many seconds get the briefing that was just built. */
   briefingReuseSeconds: 30,

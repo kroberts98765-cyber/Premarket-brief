@@ -60,12 +60,13 @@ export async function fetchJson<T = unknown>(
   rec: Recorder,
   label?: string,
   revalidateSeconds?: number,
+  timeoutMs: number = SETTINGS.timeoutMs,
 ): Promise<T | null> {
   const tag = (why: string) => (label ? `${label}: ${why}` : why);
   rec.attempt(provider);
   try {
     const res = await fetch(url, {
-      signal: AbortSignal.timeout(SETTINGS.timeoutMs),
+      signal: AbortSignal.timeout(timeoutMs),
       next: { revalidate: revalidateSeconds ?? SETTINGS.cacheSeconds[provider] },
     } as RequestInit);
     if (!res.ok) {
