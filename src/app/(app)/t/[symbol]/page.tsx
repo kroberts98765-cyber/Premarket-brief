@@ -119,9 +119,7 @@ export default function TickerPage() {
       ) : (
         <div className="mt-4 space-y-4">
           {d.note.length > 0 && <PageNote lines={d.note} asOf={s?.dataAsOf} sample={d.sample} />}
-          <div className="h-[22rem]">
-            <PriceChart key={symbol} symbol={symbol} />
-          </div>
+          <PriceChart key={symbol} symbol={symbol} />
           <Panel title="Performance">
             <Performance d={d} />
           </Panel>
