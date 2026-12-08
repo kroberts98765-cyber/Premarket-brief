@@ -29,6 +29,11 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
           <b>Calendar</b>: upcoming economic data, Fed and Bank of England decisions and big-company earnings, in UK time.
         </li>
         <li>
+          <b>Find a stock or ETF</b>: search by symbol or name. Each ticker has its own page: price chart, &ldquo;What&apos;s happening&rdquo;, performance against the S&amp;P 500,
+          key figures explained in plain English, results (earnings) and news, plus a button to add it to your watchlist or My ETFs. Tap a ticker almost anywhere
+          (biggest movers, heatmap companies, tables, tile news) to open it.
+        </li>
+        <li>
           <b>Settings</b>: colour theme, watchlist, and the link to Setup &amp; status.
         </li>
         <li>

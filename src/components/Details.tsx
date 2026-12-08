@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { TickerLink } from "./Ticker";
 import type { CalendarEvent, DetailItem, SectorPerf, StockIdea } from "@/lib/types";
 import { biasPill, impactPill, toneText } from "@/lib/theme";
 
@@ -103,7 +104,7 @@ export function StockTabs({ today, week }: { today: StockIdea[]; week: StockIdea
               <div className="flex items-start gap-3">
                 <div className="min-w-0 flex-1">
                   <p className="flex items-center gap-2 font-display text-xl font-medium leading-none tracking-wide text-slate-50">
-                    {s.ticker}
+                    <TickerLink symbol={s.ticker}>{s.ticker} <span className="text-sm text-slate-500">›</span></TickerLink>
                     {s.watchlist && (
                       <span className="rounded-full bg-white/10 px-1.5 py-px font-sans text-[9px] uppercase tracking-wider text-slate-200 ring-1 ring-white/15">
                         Watchlist

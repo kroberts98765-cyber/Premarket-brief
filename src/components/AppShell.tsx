@@ -28,12 +28,14 @@ const ICONS = {
   help: <path d="M12 21a9 9 0 100-18 9 9 0 000 18zM9.5 9.5a2.5 2.5 0 114 2c-.9.5-1.5 1.1-1.5 2M12 17h.01" />,
   lock: <path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 017 0v3" />,
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,
+  search: <path d="M11 18a7 7 0 100-14 7 7 0 000 14zM20 20l-4-4" />,
 };
 
 type Item = { href: string; label: string; icon: keyof typeof ICONS };
 const MAIN: Item[] = [
   { href: "/", label: "Today", icon: "today" },
   { href: "/calendar", label: "Calendar", icon: "calendar" },
+  { href: "/t", label: "Find a stock or ETF", icon: "search" },
 ];
 /** The top-down pages, in reading order. */
 const TOP_DOWN: Item[] = [
@@ -58,7 +60,7 @@ function Icon({ name, size = 18 }: { name: keyof typeof ICONS; size?: number }) 
   );
 }
 
-const isActive = (path: string, href: string) => (href === "/" ? path === "/" : !href.includes("#") && path.startsWith(href));
+const isActive = (path: string, href: string) => (href === "/" ? path === "/" : !href.includes("#") && (path === href || path.startsWith(`${href}/`)));
 
 function NavLink({ item, path, onClick, compact = false }: { item: Item; path: string; onClick?: () => void; compact?: boolean }) {
   const active = isActive(path, item.href);
@@ -87,6 +89,7 @@ function SidePanel({ path, onNavigate }: { path: string; onNavigate?: () => void
       </Link>
       <nav className="flex flex-col gap-1" aria-label="Main">
         <NavLink item={MAIN[0]} path={path} onClick={onNavigate} />
+        <NavLink item={MAIN[2]} path={path} onClick={onNavigate} />
         <p className="mb-0.5 mt-3 px-3 text-[11px] text-slate-500">Top-down</p>
         {TOP_DOWN.map((i) => (
           <NavLink key={i.href} item={i} path={path} onClick={onNavigate} compact />

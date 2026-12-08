@@ -1,5 +1,8 @@
 "use client";
 
+import Link from "next/link";
+import { tickerHref } from "./Ticker";
+
 /**
  * Building blocks for the top-down pages: the "What's happening" note, sparklines, Macro mini charts,
  * market breadth, biggest movers, the sector heatmap and the sortable ETF/index table.
@@ -222,13 +225,16 @@ function MoverList({ title, rows }: { title: string; rows: Mover[] }) {
       <ul className="divide-y divide-white/5">
         {rows.length === 0 && <li className="py-2 text-sm text-slate-500">None today.</li>}
         {rows.map((m) => (
-          <li key={m.symbol} className="flex items-center gap-3 py-2">
-            <span className="w-14 shrink-0 font-display text-sm font-medium text-white">{m.symbol}</span>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm text-slate-200">{m.name}</span>
-              <span className="block truncate text-[11px] text-slate-500">{m.sector}</span>
-            </span>
-            <span className={`shrink-0 text-sm tabular-nums ${toneOf(m.changePct)}`}>{f1(m.changePct)}</span>
+          <li key={m.symbol}>
+            <Link href={tickerHref(m.symbol)} className="-mx-2 flex items-center gap-3 rounded-xl px-2 py-2 active:bg-white/5 hover:bg-white/[0.03]">
+              <span className="w-14 shrink-0 font-display text-sm font-medium text-white">{m.symbol}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm text-slate-200">{m.name}</span>
+                <span className="block truncate text-[11px] text-slate-500">{m.sector}</span>
+              </span>
+              <span className={`shrink-0 text-sm tabular-nums ${toneOf(m.changePct)}`}>{f1(m.changePct)}</span>
+              <span aria-hidden className="text-slate-600">›</span>
+            </Link>
           </li>
         ))}
       </ul>
@@ -324,10 +330,13 @@ export function SectorHeatmap({ rows, brief }: { rows: SectorRow[]; brief: Brief
                       </p>
                       <ul className="grid gap-x-6 sm:grid-cols-2">
                         {r.top.map((m) => (
-                          <li key={m.symbol} className="flex items-center gap-2 border-b border-white/5 py-1.5">
-                            <span className="w-14 shrink-0 font-display text-sm text-white">{m.symbol}</span>
-                            <span className="min-w-0 flex-1 truncate text-xs text-slate-400">{m.name}</span>
-                            <span className={`text-sm tabular-nums ${toneOf(m.changePct)}`}>{f1(m.changePct)}</span>
+                          <li key={m.symbol} className="border-b border-white/5">
+                            <Link href={tickerHref(m.symbol)} onClick={(e) => e.stopPropagation()} className="flex items-center gap-2 py-1.5 active:bg-white/5">
+                              <span className="w-14 shrink-0 font-display text-sm text-white">{m.symbol}</span>
+                              <span className="min-w-0 flex-1 truncate text-xs text-slate-400">{m.name}</span>
+                              <span className={`text-sm tabular-nums ${toneOf(m.changePct)}`}>{f1(m.changePct)}</span>
+                              <span aria-hidden className="text-slate-600">›</span>
+                            </Link>
                           </li>
                         ))}
                       </ul>
@@ -401,8 +410,14 @@ export function EtfTable({ rows, longTerm = "returns" }: { rows: EtfRow[]; longT
           {sorted.map((r) => (
             <tr key={r.symbol} className="border-t border-white/5">
               <td className="max-w-[12rem] px-2 py-2">
-                <span className="block truncate text-slate-100">{r.name}</span>
-                {!r.symbol.startsWith("^") && <span className="text-[10px] text-slate-500">{r.symbol}</span>}
+                {r.symbol.startsWith("^") ? (
+                  <span className="block truncate text-slate-100">{r.name}</span>
+                ) : (
+                  <Link href={tickerHref(r.symbol)} className="block">
+                    <span className="block truncate text-slate-100 underline-offset-4 hover:underline">{r.name}</span>
+                    <span className="text-[10px] text-slate-500">{r.symbol} ›</span>
+                  </Link>
+                )}
               </td>
               <td className="px-2 py-2 text-right tabular-nums text-slate-200">{price(r.price)}</td>
               {cols.map((c) =>

@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { NewsHeadline } from "./NewsHeadline";
 import type { EtfRow, EtfSection, NewsItem, Trend } from "@/lib/types";
 import { Sparkline } from "./Insights";
@@ -79,7 +80,7 @@ function when(iso: string): string {
 }
 
 /** Headlines for one tile, fetched the first time it's opened (then kept while the page is open). */
-function TileNews({ symbol }: { symbol: string }) {
+export function TileNews({ symbol, bare = false }: { symbol: string; bare?: boolean }) {
   const [state, setState] = useState<{ status: "loading" | "done" | "error"; items: NewsItem[] }>({ status: "loading", items: [] });
   useEffect(() => {
     let alive = true;
@@ -92,8 +93,8 @@ function TileNews({ symbol }: { symbol: string }) {
     };
   }, [symbol]);
   return (
-    <div className="border-t border-white/10 pt-3">
-      <h4 className="mb-2 text-[10px] font-medium uppercase tracking-[0.18em] text-slate-400">Recent news</h4>
+    <div className={bare ? "" : "border-t border-white/10 pt-3"}>
+      <h4 className={`mb-2 font-medium uppercase tracking-[0.18em] text-slate-400 ${bare ? "text-[11px]" : "text-[10px]"}`}>Recent news</h4>
       {state.status === "loading" && <p className="text-xs text-slate-500">Loading headlines…</p>}
       {state.status === "error" && <p className="text-xs text-slate-500">News isn&apos;t available right now. Try again in a minute.</p>}
       {state.status === "done" && state.items.length === 0 && <p className="text-xs text-slate-500">No recent news in the last 7 days.</p>}
@@ -196,6 +197,11 @@ function OpenPanel({ row, onClose, className = "" }: { row: EtfRow; onClose: () 
         </button>
       </div>
       <TileNews key={row.symbol} symbol={row.symbol} />
+      {!row.symbol.startsWith("^") && (
+        <Link href={`/t/${encodeURIComponent(row.symbol)}`} className="mt-3 inline-flex items-center gap-1 rounded-full bg-white/5 px-3 py-1.5 text-xs text-accent-300 ring-1 ring-white/10">
+          Full details for {row.symbol} <span aria-hidden>→</span>
+        </Link>
+      )}
     </div>
   );
 }

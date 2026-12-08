@@ -34,7 +34,7 @@ export function resetStoreCache() {
 }
 
 /** Deterministic made-up history so sample mode looks realistic (and is labelled as sample). */
-function sampleRows(): StoredRow[] {
+export function sampleRows(): StoredRow[] {
   const items = buildUniverse();
   const today = new Date();
   let seed = 7;
