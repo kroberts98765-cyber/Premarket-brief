@@ -124,6 +124,15 @@ Do **not** open the app to other people until all of these are done:
   3. **Sectors**: the 11 US sectors today, market mood, and each sector ETF's long-term trend.
   4. **ETFs**: My ETFs, core US ETFs, and bonds / commodities / regions.
   5. **Indices**: global indices with trends against their 50- and 200-day averages, plus notes.
+  Every page opens with **What's happening**: 2–4 sentences written by simple rules from the data (no AI), in
+  `src/lib/pageNotes.ts`.
+  - Macro: each number has a 1-year chart (FRED; gold uses the saved GLD history) and a "what this means" line.
+  - Markets: index chart (S&P 500 / Nasdaq / Dow / FTSE 100), **breadth** (how many S&P 500 stocks rose, % above their
+    50- and 200-day averages, near 52-week highs/lows) and the **biggest movers**.
+  - Sectors: **heatmap** of each sector ETF over 1D / 1W / 1M / 3M / 1Y (tap a column to sort, a sector for its biggest companies).
+  - ETFs / Indices: 6-month trend line in every tile, and a sortable **Table** view.
+- These figures come from the **saved market data** (Setup & status → Market data), worked out in `src/lib/store/`, so they
+  use no extra provider calls. ETF tiles add a live Finnhub price when the limit allows, otherwise they show the saved price.
 - **Data sources & delays** is now on **Setup & status**.
 - **Calendar**, **Settings** (colour theme incl. your own colour, watchlist) and **Help**.
 

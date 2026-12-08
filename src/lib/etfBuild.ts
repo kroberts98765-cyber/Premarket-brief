@@ -9,6 +9,42 @@ import type { Keys } from "./market";
 import { Recorder } from "./sources/http";
 import { finnhubQuote, fmpQuote } from "./sources/quotes";
 import { finnhubMetrics } from "./sources/stocks";
+import { loadStore } from "./store/load";
+import type { TickerStats } from "./store/stats";
+
+/** Long-term figures from the saved data (Setup & status → Market data). ETFs keep using returns for their trend. */
+export function figuresFromStore(s: TickerStats, live?: { price: number; changePct: number } | null): RawFigures {
+  const price = live?.price ?? s.price;
+  return {
+    price,
+    changePct: live?.changePct ?? s.changePct ?? 0,
+    yearHigh: s.yearHigh != null ? Math.max(s.yearHigh, price) : undefined,
+    yearLow: s.yearLow != null ? Math.min(s.yearLow, price) : undefined,
+    ret13w: s.ret3m,
+    ret26w: s.ret6m,
+    ret52w: s.ret1y,
+    ytd: s.ytd,
+    ret1w: s.ret1w,
+    ret1m: s.ret1m,
+    spark: s.spark,
+  };
+}
+
+const shortDate = (d: string | null) => (d ? new Date(`${d}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }) : "");
+
+async function storeMap(): Promise<Map<string, TickerStats>> {
+  try {
+    return (await loadStore()).stats;
+  } catch {
+    return new Map();
+  }
+}
+
+/** Indices: borrow the trend line of their stand-in ETF (the shape is the same). */
+function withProxySpark(row: EtfRow, def: EtfDef, store: Map<string, TickerStats>): EtfRow {
+  const p = def.proxy ? store.get(def.proxy) : undefined;
+  return p?.spark ? { ...row, spark: p.spark, sparkNote: `Trend line: ${def.proxy}` } : row;
+}
 
 export interface RawFigures {
   price: number;
@@ -21,6 +57,9 @@ export interface RawFigures {
   ret26w?: number;
   ret52w?: number;
   ytd?: number;
+  ret1w?: number;
+  ret1m?: number;
+  spark?: number[];
 }
 
 const pctOf = (a: number, b: number) => (a / b - 1) * 100;
@@ -67,10 +106,13 @@ export function toRow(def: EtfDef, f: RawFigures | null, source: string, pending
     fromHighPct,
     vs50,
     vs200,
+    ret1w: f.ret1w,
+    ret1m: f.ret1m,
     ret3m: f.ret13w,
     ret6m: f.ret26w,
     ret1y: f.ret52w,
     ytd: f.ytd,
+    spark: f.spark,
     trend,
     view: view.charAt(0).toUpperCase() + view.slice(1),
     source,
@@ -154,18 +196,27 @@ export function cleanTickers(raw: string | null | undefined, max: number): strin
   return [...new Set(list)].slice(0, max);
 }
 
-function sampleSection(myEtfs: string[]): EtfSection {
+function sampleSection(myEtfs: string[], store: Map<string, TickerStats>): EtfSection {
   const groups = ETF_GROUPS.map((g) => ({
     id: g.id,
     title: g.title,
-    rows: g.items.filter((d) => SAMPLE_ETFS[d.symbol]).map((d) => toRow(d, SAMPLE_ETFS[d.symbol], "Sample data")),
+    rows: g.items
+      .map((d) => {
+        const sample = SAMPLE_ETFS[d.symbol as keyof typeof SAMPLE_ETFS] as RawFigures | undefined;
+        const s = store.get(d.symbol);
+        if (g.kind === "index") return sample ? withProxySpark(toRow(d, sample, "Sample data"), d, store) : null;
+        if (s) return toRow(d, figuresFromStore(s), "Sample data");
+        return sample ? toRow(d, sample, "Sample data") : null;
+      })
+      .filter((r): r is EtfRow => !!r),
   })).filter((g) => g.rows.length > 0);
   if (myEtfs.length) groups.push({ id: "mine", title: "My ETFs", rows: myEtfs.map((s) => toRow({ symbol: s, name: s }, null, "Sample mode")) });
   return { generatedAt: new Date().toISOString(), ...summarise(groups), groups, sample: true };
 }
 
 export async function buildEtfSection(keys: Keys, myEtfs: string[], rec = new Recorder()): Promise<EtfSection> {
-  if (process.env.SAMPLE_MODE === "true" || (!keys.finnhub && !keys.fmp)) return sampleSection(myEtfs);
+  const store = await storeMap();
+  if (process.env.SAMPLE_MODE === "true" || (!keys.finnhub && !keys.fmp)) return sampleSection(myEtfs, store);
 
   const groups: EtfSection["groups"] = [];
   const mine: (typeof ETF_GROUPS)[number] = { id: "mine", title: "My ETFs", kind: "etf", items: myEtfs.map((s): EtfDef => ({ symbol: s, name: s })) };
@@ -177,8 +228,10 @@ export async function buildEtfSection(keys: Keys, myEtfs: string[], rec = new Re
       g.items.map(async (d): Promise<EtfRow> => {
         if (keys.fmp) {
           const q = await fmpQuote(d.symbol, keys.fmp, rec).catch(() => null);
-          if (q) return toRow(d, q, "FMP · delayed");
+          if (q) return withProxySpark(toRow(d, q, "FMP · delayed"), d, store);
         }
+        const ps = d.proxy ? store.get(d.proxy) : undefined;
+        if (ps) return withProxySpark(toRow(d, figuresFromStore(ps), `Saved · ${d.proxy} stand-in · as of ${shortDate(ps.dataAsOf)}`), d, store);
         if (d.proxy && keys.finnhub) {
           const f = await etfFigures(d.proxy, keys.finnhub, rec);
           if (f) return toRow(d, f, `Finnhub · ${d.proxy} stand-in`);
@@ -195,13 +248,24 @@ export async function buildEtfSection(keys: Keys, myEtfs: string[], rec = new Re
       groups.push({ id: g.id, title: g.title, rows: g.items.map((d) => toRow(d, null, "Needs a Finnhub key")) });
       continue;
     }
-    const results = await inBatches(g.items, ETF_SETTINGS.metricsConcurrency, rec, (d) => etfFigures(d.symbol, keys.finnhub!, rec));
+    // Saved figures first (no provider calls); a live Finnhub price on top when the limit allows.
+    const results = await inBatches(g.items, ETF_SETTINGS.metricsConcurrency, rec, async (d): Promise<{ row: EtfRow }> => {
+      const s = store.get(d.symbol);
+      if (s && (s.ret1y != null || s.yearHigh != null)) {
+        const live = rec.rateLimited ? null : await finnhubQuote(d.symbol, keys.finnhub!, rec).catch(() => null);
+        const src = live ? "Finnhub price · saved history" : `Saved · as of ${shortDate(s.dataAsOf)}`;
+        return { row: toRow(d, figuresFromStore(s, live), src) };
+      }
+      const f = await etfFigures(d.symbol, keys.finnhub!, rec);
+      const partial = f != null && f.ret52w == null && f.yearHigh == null && rec.rateLimited;
+      return { row: toRow(d, f, "Finnhub · last US price", partial) };
+    });
     const rows = g.items.map((d, i) => {
       const r = results[i];
-      if (r === "skipped") return toRow(d, null, "Finnhub", true);
-      // A quote without long-term figures after a rate limit: show it, flagged as still loading.
-      const partial = r != null && r.ret52w == null && r.yearHigh == null && rec.rateLimited;
-      return toRow(d, r, "Finnhub · last US price", partial);
+      if (r !== "skipped") return r.row;
+      // Skipped because Finnhub asked us to slow down: use saved figures if there are any.
+      const s = store.get(d.symbol);
+      return s ? toRow(d, figuresFromStore(s), `Saved · as of ${shortDate(s.dataAsOf)}`) : toRow(d, null, "Finnhub", true);
     });
     groups.push({ id: g.id, title: g.title, rows });
   }

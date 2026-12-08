@@ -1,15 +1,20 @@
 "use client";
 
+import { useState } from "react";
 import { useBrief } from "@/components/BriefProvider";
 import { SectorBars } from "@/components/Details";
 import { Carousel } from "@/components/Etfs";
+import { EtfTable, PageNote, SectorHeatmap, useInsights, ViewToggle } from "@/components/Insights";
 import { Skeleton } from "@/components/Sections";
 import { Panel, TopDownHeader } from "@/components/TopDown";
 import { MarketMood, moodCounts } from "@/components/Widgets";
+import { sectorsNote } from "@/lib/pageNotes";
 
-/** 3. Sectors: which of the 11 US sectors are up or down today, plus each sector ETF's long-term trend. */
+/** 3. Sectors: today's moves, the heatmap over time (tap for biggest companies), market mood and sector ETF trends. */
 export default function SectorsPage() {
   const { brief, etfs } = useBrief();
+  const ins = useInsights();
+  const [view, setView] = useState<"tiles" | "table">("tiles");
   const c = moodCounts(brief?.markets.sectors ?? []);
   const sectorEtfs = etfs?.groups.find((g) => g.id === "sectors");
   return (
@@ -23,19 +28,31 @@ export default function SectorsPage() {
         <Skeleton />
       ) : (
         <>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_20rem]">
+          <PageNote lines={sectorsNote(brief, ins?.ok ? ins : null)} asOf={ins?.asOf} sample={brief.sampleMode || ins?.sample} />
+          {ins?.ok && ins.sectors ? (
+            <SectorHeatmap rows={ins.sectors} brief={brief} />
+          ) : (
             <Panel>
-              <div className="[&>div]:mt-0">
-                <SectorBars sectors={brief.markets.sectors ?? []} />
-              </div>
+              <p className="text-sm text-slate-500">{ins ? `The heatmap needs the saved market data: ${ins.problem}.` : "Loading the heatmap…"}</p>
+            </Panel>
+          )}
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_20rem]">
+            <Panel className="[&>div]:mt-0">
+              <SectorBars sectors={brief.markets.sectors ?? []} />
             </Panel>
             <MarketMood brief={brief} />
           </div>
           <Panel>
-            {sectorEtfs ? (
-              <Carousel title="Sector ETFs: long-term view" rows={sectorEtfs.rows} grid />
-            ) : (
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <h3 className="text-[11px] font-medium uppercase tracking-[0.18em] text-slate-400">Sector ETFs: long-term view</h3>
+              <ViewToggle view={view} onChange={setView} />
+            </div>
+            {!sectorEtfs ? (
               <p className="text-sm text-slate-500">{etfs ? "Sector ETF trends aren't available right now." : "Loading the long-term view…"}</p>
+            ) : view === "table" ? (
+              <EtfTable rows={sectorEtfs.rows} />
+            ) : (
+              <Carousel title="Tap a tile for its news" rows={sectorEtfs.rows} grid />
             )}
           </Panel>
         </>

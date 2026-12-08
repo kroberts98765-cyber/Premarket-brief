@@ -60,10 +60,16 @@ export interface EtfRow {
   vs50?: number;
   vs200?: number;
   /** Price returns in % (ETFs). */
+  ret1w?: number;
+  ret1m?: number;
   ret3m?: number;
   ret6m?: number;
   ret1y?: number;
   ytd?: number;
+  /** Small trend line (about 6 months), from the saved price history. */
+  spark?: number[];
+  /** Note shown under the trend line, e.g. "Trend line: SPY". */
+  sparkNote?: string;
   trend: Trend;
   /** One rule-based line, e.g. "Uptrend, 3% below its 52-week high". */
   view: string;

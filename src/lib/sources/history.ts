@@ -43,6 +43,7 @@ export const CHART_SYMBOLS: Record<string, { name: string; chain: string[] }> = 
   "^GSPC": { name: "S&P 500", chain: ["^GSPC", "SPY"] },
   "^IXIC": { name: "Nasdaq", chain: ["^IXIC", "QQQ"] },
   "^DJI": { name: "Dow Jones", chain: ["^DJI", "DIA"] },
+  "^FTSE": { name: "FTSE 100", chain: ["^FTSE", "EWU"] },
 };
 
 export async function chartHistory(symbol: string, key: string | undefined, rec: Recorder): Promise<History | null> {

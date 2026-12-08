@@ -24,7 +24,10 @@ const TIPS: { match: (p: string) => boolean; title: string; tips: string[] }[] =
     tips: [
       "Read them in order with the numbered tabs at the top: 1 Macro, 2 Markets, 3 Sectors, 4 ETFs, 5 Indices.",
       "Macro = the big picture (rates, dollar, fear). Markets = index moves. Sectors = which parts of the market lead.",
-      "On ETFs, Indices and Sectors, tap a tile for its summary and recent news.",
+      "'What's happening' at the top is written by simple rules from the data, not AI.",
+      "Markets: breadth shows how many stocks joined in; movers are the biggest S&P 500 risers and fallers.",
+      "Sectors: tap a heatmap column to sort, or a sector for its biggest companies.",
+      "On ETFs, Indices and Sectors, tap a tile for its news, or switch to Table and tap a column to sort.",
       "What worked on the last refresh is on Setup & status → Data sources & delays.",
     ],
   },

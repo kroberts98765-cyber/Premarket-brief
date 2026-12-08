@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { EtfRow, EtfSection, NewsItem, Trend } from "@/lib/types";
+import { Sparkline } from "./Insights";
 
 const trendStyle: Record<Trend, string> = {
   Uptrend: "bg-sea-500/20 text-sea-300 ring-sea-400/30",
@@ -162,6 +163,12 @@ function Tile({ row, open, onToggle, grid = false }: { row: EtfRow; open: boolea
             <span className="text-lg leading-none text-slate-50">{price(row.price)}</span>
             <span className={`text-xs ${tone(row.changePct)}`}>{pct(row.changePct, 2)} today</span>
           </p>
+          {row.spark && (
+            <div title={row.sparkNote ?? "Last 6 months"}>
+              <Sparkline values={row.spark} height={34} />
+              <p className="mt-0.5 text-[9px] text-slate-500">{row.sparkNote ? `6 months · ${row.sparkNote}` : "6 months"}</p>
+            </div>
+          )}
           <RangeBar row={row} />
           <LongTerm row={row} />
         </div>
