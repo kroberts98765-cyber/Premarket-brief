@@ -33,6 +33,8 @@ export interface ScreenRow {
   gr: number | null;
   mo: number | null;
   risk: "Low" | "Medium" | "High" | null;
+  /** Price line for the cards: about 6 months scaled to whole numbers 0–100 (small to send). */
+  spark: number[] | null;
 }
 
 export interface Idea {
@@ -100,4 +102,33 @@ export function trendOf(price: number, avg50?: number, avg200?: number): ScreenR
   const a = price > avg50;
   const b = price > avg200;
   return a && b ? "up" : !a && !b ? "down" : "mixed";
+}
+
+/** Scale a price line to whole numbers 0–100 so it's small to send; null if too short. */
+export function sparkShape(values: number[] | undefined): number[] | null {
+  const v = (values ?? []).filter((x) => Number.isFinite(x));
+  if (v.length < 2) return null;
+  const lo = Math.min(...v);
+  const span = Math.max(...v) - lo;
+  return v.map((x) => (span ? Math.round(((x - lo) / span) * 100) : 50));
+}
+
+/** Which extra figure a card's back shows: the one that matches the first chosen idea. */
+export type CardFigure = "y1" | "w1" | "fromHigh" | "pe" | "dy" | "growth" | "margin" | "beta" | "cap" | "qv";
+const IDEA_FIGURE: Record<string, CardFigure> = {
+  qualityValue: "qv",
+  uptrend: "y1",
+  nearHigh: "fromHigh",
+  beatenDown: "fromHigh",
+  bigMove: "w1",
+  cheap: "pe",
+  dividend: "dy",
+  growth: "growth",
+  quality: "margin",
+  steady: "beta",
+  mega: "cap",
+};
+export function cardFigure(ideas: string[]): CardFigure {
+  for (const id of ideas) if (IDEA_FIGURE[id]) return IDEA_FIGURE[id];
+  return "y1";
 }

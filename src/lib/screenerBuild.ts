@@ -4,7 +4,7 @@
  */
 import { getDb } from "@/lib/db/client";
 import { loadStore } from "@/lib/store/load";
-import { trendOf, type ScreenRow } from "@/lib/screener";
+import { sparkShape, trendOf, type ScreenRow } from "@/lib/screener";
 import { sampleMetric, universeItem } from "@/lib/tickerBuild";
 import { buildScores } from "@/lib/scoresBuild";
 
@@ -92,6 +92,7 @@ export async function buildScreener(now = Date.now()): Promise<ScreenerData> {
       gr: scores.get(s.symbol)?.growth ?? null,
       mo: scores.get(s.symbol)?.momentum ?? null,
       risk: scores.get(s.symbol)?.risk ?? null,
+      spark: sparkShape(s.spark),
     };
   });
   dates.sort();

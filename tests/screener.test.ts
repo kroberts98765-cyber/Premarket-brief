@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { applyScreen, IDEAS, sortScreen, trendOf, type ScreenRow } from "@/lib/screener";
+import { applyScreen, cardFigure, IDEAS, sortScreen, sparkShape, trendOf, type ScreenRow } from "@/lib/screener";
 import { figuresFrom } from "@/lib/screenerBuild";
 
 const row = (s: string, over: Partial<ScreenRow> = {}): ScreenRow => ({
   s, n: `${s} Inc`, k: "stock", g: "Information Technology", price: 100, d1: 0.5, w1: 1, m1: 2, m3: 5, y1: 10, ytd: 8,
-  fromHigh: -10, trend: "up", cap: 50_000, pe: 20, dy: 1, growth: 5, margin: 10, beta: 1, o: 50, v: 50, q: 50, gr: 50, mo: 50, risk: "Medium", ...over,
+  fromHigh: -10, trend: "up", cap: 50_000, pe: 20, dy: 1, growth: 5, margin: 10, beta: 1, o: 50, v: 50, q: 50, gr: 50, mo: 50, risk: "Medium", spark: null, ...over,
 });
 const none = { kind: "all" as const, group: "", text: "", ideas: [] as string[] };
 
@@ -44,5 +44,15 @@ describe("Screener", () => {
     expect(trendOf(95, 100, 90)).toBe("mixed");
     expect(trendOf(95)).toBeNull();
     expect(figuresFrom({ peTTM: "23.5", beta: 1.1, currentDividendYieldTTM: "x" })).toMatchObject({ pe: 23.5, beta: 1.1, dy: null });
+  });
+
+  it("card price lines are scaled 0–100 and the back figure follows the first matching idea", () => {
+    expect(sparkShape([10, 15, 20])).toEqual([0, 50, 100]);
+    expect(sparkShape([5, 5])).toEqual([50, 50]);
+    expect(sparkShape([7])).toBeNull();
+    expect(sparkShape(undefined)).toBeNull();
+    expect(cardFigure([])).toBe("y1");
+    expect(cardFigure(["topScore", "dividend", "cheap"])).toBe("dy");
+    expect(cardFigure(["beatenDown"])).toBe("fromHigh");
   });
 });

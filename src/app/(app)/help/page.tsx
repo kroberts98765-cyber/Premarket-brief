@@ -35,7 +35,8 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
         </li>
         <li>
           <b>Screener</b>: narrow all tracked stocks and ETFs with plain-English &ldquo;ideas&rdquo; (in an uptrend, near a 52-week high, cheap-looking, dividend payers,
-          fast growers…), a sector and stock/ETF filter, then sort any column. Switch between Performance and Company figures; tap a row for its page.
+          fast growers…), a sector and stock/ETF filter, then sort. Each match is a card: tap it or swipe it left to flip it and see its overall score, risk and the figure that matters for your idea
+          (&ldquo;Show scores on all&rdquo; flips every card). &ldquo;Detailed&rdquo; switches to the full table with Performance, Company figures and Scores columns.
           Your filters are kept while you look at a stock and come back.
         </li>
         <li>

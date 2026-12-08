@@ -136,7 +136,9 @@ Do **not** open the app to other people until all of these are done:
   closes, no extra FMP calls), "What's happening", performance vs the S&P 500, key figures explained in plain English
   (Finnhub, saved weekly; rules in `src/lib/tickerDetail.ts`), results (Finnhub earnings, cached) and news, plus an
   add-to-watchlist / My ETFs button. Tickers in movers, the heatmap, tables and tile news link to it.
-- **Screener** (`/screener`): every saved ticker in one sortable table (Performance or Company figures), filtered by
+- **Screener** (`/screener`): every saved ticker as flip cards (front: price line coloured by today's move, price,
+  today's change; tap or swipe left for overall score, risk and the figure matching the first chosen idea) with a
+  quick summary on top, or a "Detailed" sortable table (Performance, Company figures, Scores). Filtered by
   type, sector, text and combinable "ideas" defined in `src/lib/screener.ts` (edit or add your own there). Uses only
   saved data: no provider calls.
 - **Long-term scores** (stock pages, Screener "Scores" view, `/scores` explains them): Value, Quality, Growth and
