@@ -5,6 +5,7 @@ import PriceChart from "@/components/PriceChart";
 import { greeting } from "@/components/Widgets";
 import { Skeleton } from "@/components/Sections";
 import { AttentionCard, KpiRow, NamesTable, StatStack, WeekSchedule } from "@/components/Dashboard";
+import { TopDownTiles } from "@/components/TopDown";
 import { quickLines } from "@/lib/quickBrief";
 import { toneWord } from "@/lib/theme";
 
@@ -27,6 +28,7 @@ export default function TodayPage() {
       ) : (
         <>
           <KpiRow brief={brief} />
+          <TopDownTiles brief={brief} etfs={etfs} />
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_17rem]">
             <PriceChart symbol="^GSPC" />
             <StatStack brief={brief} />
@@ -36,7 +38,7 @@ export default function TodayPage() {
             <WeekSchedule brief={brief} />
           </div>
           <NamesTable brief={brief} />
-          <p className="pt-2 text-center text-xs text-slate-500">That&apos;s today&apos;s brief. More detail in Markets and Calendar.</p>
+          <p className="pt-2 text-center text-xs text-slate-500">That&apos;s today&apos;s brief. More detail in Macro, Markets, Sectors, ETFs, Indices and Calendar.</p>
         </>
       )}
     </>

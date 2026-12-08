@@ -1,32 +1,29 @@
 "use client";
 
 import { useBrief } from "@/components/BriefProvider";
-import DataSources from "@/components/DataSources";
-import { MarketMood } from "@/components/Widgets";
-import { EtfsCard, MacroCard, MarketsCard, Skeleton } from "@/components/Sections";
+import { ItemList } from "@/components/Details";
+import { NewsList } from "@/components/News";
+import { Skeleton } from "@/components/Sections";
+import { Panel, TopDownHeader } from "@/components/TopDown";
 
-/** Markets: top-down view (macro, then markets and sectors, then ETFs & indices) and data sources. */
+/** 2. Markets: today's US and UK index moves and market headlines. */
 export default function MarketsPage() {
   const { brief } = useBrief();
   return (
     <>
-      <div className="px-1 pt-1">
-        <h2 className="font-display text-2xl font-medium tracking-tight text-white">Markets</h2>
-        <p className="mt-0.5 text-sm text-slate-400">Top-down: the big picture first, then sectors, then indices and ETFs.</p>
-      </div>
+      <TopDownHeader title="Markets" blurb="How the main US and UK stock indices moved in the latest session." headline={brief?.markets.headline} tone={brief?.markets.tone} />
       {!brief ? (
         <Skeleton />
       ) : (
         <>
-          <div className="grid grid-flow-row-dense items-stretch gap-4 md:grid-cols-2">
-            <MacroCard brief={brief} />
-            <MarketsCard brief={brief} />
-          </div>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_20rem]">
-            <EtfsCard />
-            <MarketMood brief={brief} />
-          </div>
-          <DataSources brief={brief} />
+          <Panel title="Indices today">
+            <ItemList items={brief.markets.items} notes={brief.markets.notes} />
+          </Panel>
+          {brief.markets.news && brief.markets.news.length > 0 && (
+            <Panel className="[&_h3:first-child]:mt-0 [&_h4:first-child]:mt-0">
+              <NewsList title="Market headlines" items={brief.markets.news} />
+            </Panel>
+          )}
         </>
       )}
     </>

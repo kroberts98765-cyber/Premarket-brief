@@ -17,6 +17,9 @@ import { formatUkDateTime } from "@/lib/time";
 const ICONS = {
   today: <path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z" />,
   markets: <path d="M4 20V11M10 20V5M16 20v-6M22 20H2" />,
+  macro: <path d="M12 21a9 9 0 100-18 9 9 0 000 18zM3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" />,
+  sectors: <path d="M12 3v9h9a9 9 0 11-9-9zM15 3.5A9 9 0 0120.5 9H15z" />,
+  indices: <path d="M3 17l5-5 4 3 8-8M15 7h5v5" />,
   calendar: <path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2" />,
   watchlist: <path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z" />,
   etfs: <path d="M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5M3 17.5l9 5 9-5" />,
@@ -30,14 +33,22 @@ const ICONS = {
 type Item = { href: string; label: string; icon: keyof typeof ICONS };
 const MAIN: Item[] = [
   { href: "/", label: "Today", icon: "today" },
-  { href: "/markets", label: "Markets", icon: "markets" },
   { href: "/calendar", label: "Calendar", icon: "calendar" },
+];
+/** The top-down pages, in reading order. */
+const TOP_DOWN: Item[] = [
+  { href: "/macro", label: "Macro", icon: "macro" },
+  { href: "/markets", label: "Markets", icon: "markets" },
+  { href: "/sectors", label: "Sectors", icon: "sectors" },
+  { href: "/etfs", label: "ETFs", icon: "etfs" },
+  { href: "/indices", label: "Indices", icon: "indices" },
 ];
 const LISTS: Item[] = [
   { href: "/watchlist", label: "Watchlist", icon: "watchlist" },
   { href: "/my-etfs", label: "My ETFs", icon: "etfs" },
 ];
-const TABS: Item[] = [...MAIN, { href: "/settings", label: "Settings", icon: "settings" }];
+/** Phone bottom tabs: "Markets" opens the top-down pages, which have their own tab strip. */
+const TABS: Item[] = [MAIN[0], TOP_DOWN[1], MAIN[1], { href: "/settings", label: "Settings", icon: "settings" }];
 
 function Icon({ name, size = 18 }: { name: keyof typeof ICONS; size?: number }) {
   return (
@@ -49,13 +60,13 @@ function Icon({ name, size = 18 }: { name: keyof typeof ICONS; size?: number }) 
 
 const isActive = (path: string, href: string) => (href === "/" ? path === "/" : !href.includes("#") && path.startsWith(href));
 
-function NavLink({ item, path, onClick }: { item: Item; path: string; onClick?: () => void }) {
+function NavLink({ item, path, onClick, compact = false }: { item: Item; path: string; onClick?: () => void; compact?: boolean }) {
   const active = isActive(path, item.href);
   return (
     <Link
       href={item.href}
       onClick={onClick}
-      className={`flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm transition ${
+      className={`flex items-center gap-3 rounded-2xl px-3 ${compact ? "py-1.5" : "py-2.5"} text-sm transition ${
         active ? "glass-pill text-white shadow-[0_0_24px_-8px_rgb(var(--accent-400)/0.9)]" : "text-slate-400 hover:bg-white/[0.04] hover:text-slate-100"
       }`}
     >
@@ -69,17 +80,21 @@ function NavLink({ item, path, onClick }: { item: Item; path: string; onClick?: 
 
 function SidePanel({ path, onNavigate }: { path: string; onNavigate?: () => void }) {
   return (
-    <div className="glass-panel flex h-full flex-col rounded-[2rem] p-4">
-      <Link href="/" onClick={onNavigate} className="flex items-center gap-3 px-1 pb-6 pt-1" aria-label={APP_FULL_NAME}>
+    <div className="glass-panel no-scrollbar flex h-full flex-col overflow-y-auto rounded-[2rem] p-4">
+      <Link href="/" onClick={onNavigate} className="flex items-center gap-3 px-1 pb-4 pt-1" aria-label={APP_FULL_NAME}>
         <LogoMark size={36} />
         <WordmarkText size="sm" />
       </Link>
       <nav className="flex flex-col gap-1" aria-label="Main">
-        {MAIN.map((i) => (
-          <NavLink key={i.href} item={i} path={path} onClick={onNavigate} />
+        <NavLink item={MAIN[0]} path={path} onClick={onNavigate} />
+        <p className="mb-0.5 mt-3 px-3 text-[11px] text-slate-500">Top-down</p>
+        {TOP_DOWN.map((i) => (
+          <NavLink key={i.href} item={i} path={path} onClick={onNavigate} compact />
         ))}
+        <div className="mt-3" />
+        <NavLink item={MAIN[1]} path={path} onClick={onNavigate} />
       </nav>
-      <p className="mb-1 mt-6 px-3 text-[11px] text-slate-500">Your lists</p>
+      <p className="mb-1 mt-4 px-3 text-[11px] text-slate-500">Your lists</p>
       <nav className="flex flex-col gap-1" aria-label="Your lists">
         {LISTS.map((i) => (
           <NavLink key={i.href} item={i} path={path} onClick={onNavigate} />

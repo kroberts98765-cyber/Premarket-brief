@@ -10,7 +10,8 @@ const TIPS: { match: (p: string) => boolean; title: string; tips: string[] }[] =
     match: (p) => p === "/",
     title: "Today",
     tips: [
-      "The top cards show key numbers; the badge is today's change (green up, red down).",
+      "The top cards show key numbers; tap one to open its page. The badge is today's change (green up, red down).",
+      "The Top-down tiles open Macro, Markets, Sectors, ETFs and Indices.",
       "Touch and drag the S&P 500 chart to see any day. Switch 1W, 1M, 3M or 1Y.",
       "'Worth your attention' shows the next big event and what changed since your last visit.",
       "Tap a day in the week strip to see its events. Tap a name in the table for its reason and score breakdown.",
@@ -18,12 +19,13 @@ const TIPS: { match: (p: string) => boolean; title: string; tips: string[] }[] =
     ],
   },
   {
-    match: (p) => p.startsWith("/markets"),
-    title: "Markets",
+    match: (p) => ["/macro", "/markets", "/sectors", "/etfs", "/indices"].some((x) => p.startsWith(x)),
+    title: "Top-down pages",
     tips: [
-      "Top-down: start with Macro (rates, dollar, fear), then sectors, then indices and ETFs.",
-      "Tap a card to open it. Swipe the ETF rows sideways; tap a tile for its news.",
-      "Data sources at the bottom show what worked and how delayed each source is.",
+      "Read them in order with the numbered tabs at the top: 1 Macro, 2 Markets, 3 Sectors, 4 ETFs, 5 Indices.",
+      "Macro = the big picture (rates, dollar, fear). Markets = index moves. Sectors = which parts of the market lead.",
+      "On ETFs, Indices and Sectors, tap a tile for its summary and recent news.",
+      "What worked on the last refresh is on Setup & status → Data sources & delays.",
     ],
   },
   {
@@ -52,7 +54,7 @@ const TIPS: { match: (p: string) => boolean; title: string; tips: string[] }[] =
   {
     match: (p) => p.startsWith("/system"),
     title: "Setup & status",
-    tips: ["Shows the database, your plan and what your data keys cover.", "Run 'Check my data coverage' again after changing keys."],
+    tips: ["Shows the database, loading data for every ticker, which sources worked, and what your data keys cover.", "Run 'Check my data coverage' again after changing keys."],
   },
 ];
 

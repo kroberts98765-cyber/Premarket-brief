@@ -112,13 +112,19 @@ Do **not** open the app to other people until all of these are done:
 
 ## Layout and pages
 
-- **Side panel** (iPad landscape) or **menu button** (portrait/phone): Today, Markets, Calendar, your lists
-  (Watchlist, My ETFs), Settings, Setup & status, Get help, Lock app. Phones also have bottom tabs.
+- **Side panel** (iPad landscape) or **menu button** (portrait/phone): Today, the five **Top-down** pages, Calendar,
+  your lists (Watchlist, My ETFs), Settings, Setup & status, Get help, Lock app. Phones also have bottom tabs.
 - **? button** (bottom right): quick tips for the current page, with a link to the full Help page.
-- **Today**: greeting and one-line summary, 4 number cards (S&P 500, FTSE 100, US 10-year, VIX), the S&P 500
-  chart with tone / sectors / top name beside it, "Worth your attention" (next big event + changes since your
-  last visit), this week's schedule (tap a day), and the names-to-monitor table.
-- **Markets**: macro, markets & sectors, ETFs & indices, market mood, data sources.
+- **Today**: greeting and one-line summary, 4 number cards (tap S&P 500 / FTSE 100 to open Markets, US 10-year / VIX to
+  open Macro), a row of **Top-down** tiles that open each page, the S&P 500 chart with tone (opens Macro) / sectors
+  (opens Sectors) / top name beside it, "Worth your attention", this week's schedule and the names-to-monitor table.
+- **Top-down pages**, each with numbered tabs at the top to move between them:
+  1. **Macro**: rates, dollar, VIX, oil, gold, GBP/USD and macro headlines.
+  2. **Markets**: S&P 500, Nasdaq, Dow, FTSE 100 today and market headlines.
+  3. **Sectors**: the 11 US sectors today, market mood, and each sector ETF's long-term trend.
+  4. **ETFs**: My ETFs, core US ETFs, and bonds / commodities / regions.
+  5. **Indices**: global indices with trends against their 50- and 200-day averages, plus notes.
+- **Data sources & delays** is now on **Setup & status**.
 - **Calendar**, **Settings** (colour theme incl. your own colour, watchlist) and **Help**.
 
 Styles: glass panels and the background glow are in `src/app/globals.css`; colour themes in

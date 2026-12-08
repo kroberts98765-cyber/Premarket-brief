@@ -28,10 +28,10 @@ function caption(item: DetailItem) {
   return `${dir} today`;
 }
 
-function Kpi({ item }: { item?: DetailItem }) {
+function Kpi({ item, href }: { item?: DetailItem; href: string }) {
   if (!item) return null;
   return (
-    <div className="glass-panel flex flex-col rounded-3xl p-4">
+    <Link href={href} className="glass-panel flex flex-col rounded-3xl p-4 transition active:scale-[0.98]">
       <div className="flex items-start justify-between gap-2">
         <p className="text-xs text-slate-400">{SHORT[item.label] ?? item.label}</p>
         {item.note && <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] tabular-nums ring-1 ${changePill(item)}`}>{item.note}</span>}
@@ -39,17 +39,23 @@ function Kpi({ item }: { item?: DetailItem }) {
       <p className="mt-2 font-display text-2xl font-medium tabular-nums tracking-tight text-white sm:text-[1.7rem]">{item.value}</p>
       <p className="mt-auto pt-2 text-xs text-slate-300">{caption(item)}</p>
       {item.source && <p className="truncate text-[10px] text-slate-500">{item.source}</p>}
-    </div>
+    </Link>
   );
 }
 
 export function KpiRow({ brief }: { brief: Briefing }) {
   const find = (items: DetailItem[], p: string) => items.find((i) => i.label.startsWith(p));
-  const picks = [find(brief.markets.items, "S&P"), find(brief.markets.items, "FTSE"), find(brief.macro.items, "US 10-year"), find(brief.macro.items, "VIX")];
+  // Index cards open Markets; yield and VIX open Macro.
+  const picks = [
+    { item: find(brief.markets.items, "S&P"), href: "/markets" },
+    { item: find(brief.markets.items, "FTSE"), href: "/markets" },
+    { item: find(brief.macro.items, "US 10-year"), href: "/macro" },
+    { item: find(brief.macro.items, "VIX"), href: "/macro" },
+  ];
   return (
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       {picks.map((p, i) => (
-        <Kpi key={p?.label ?? i} item={p} />
+        <Kpi key={p.item?.label ?? i} item={p.item} href={p.href} />
       ))}
     </div>
   );
@@ -65,12 +71,12 @@ export function StatStack({ brief }: { brief: Briefing }) {
   const seg = (n: number) => `${c.total ? (n / c.total) * 100 : 0}%`;
   return (
     <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
-      <div className="glass-panel rounded-3xl p-4">
+      <Link href="/macro" className="glass-panel block rounded-3xl p-4">
         <p className="text-xs text-slate-400">Today&apos;s tone</p>
         <p className="mt-1 font-display text-2xl font-medium text-white">{toneWord[brief.macro.tone]}</p>
         <p className="mt-1 text-xs leading-snug text-slate-400">{lines[0].text}</p>
-      </div>
-      <Link href="/markets" className="glass-panel block rounded-3xl p-4">
+      </Link>
+      <Link href="/sectors" className="glass-panel block rounded-3xl p-4">
         <p className="text-xs text-slate-400">Sectors</p>
         <p className="mt-1 font-display text-2xl font-medium text-white">
           {c.up} <span className="text-base text-slate-400">of {c.total || 11} up</span>

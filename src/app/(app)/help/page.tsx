@@ -21,7 +21,9 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
           <b>Today</b>: your daily brief in a few minutes. Start here.
         </li>
         <li>
-          <b>Markets</b>: the top-down detail: macro, markets &amp; sectors, ETFs &amp; indices, and which data sources worked.
+          <b>Top-down pages</b>, read in order: <b>Macro</b> (rates, dollar, fear gauge, oil, gold), <b>Markets</b> (US and UK index
+          moves), <b>Sectors</b> (which US sectors lead and lag), <b>ETFs</b> and <b>Indices</b> (long-term trends). Open them from the side
+          panel, the tiles on Today, or the numbered tabs at the top of each page.
         </li>
         <li>
           <b>Calendar</b>: upcoming economic data, Fed and Bank of England decisions and big-company earnings, in UK time.
@@ -119,7 +121,7 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
       <ul>
         <li>Free data from Finnhub, Financial Modeling Prep and FRED. It is delayed: prices are the latest US session or end-of-day; yields are the previous close.</li>
         <li>UK-listed shares aren&apos;t covered by the free data plans, so the UK is shown through the FTSE 100 index and UK ETFs.</li>
-        <li>Markets → <b>Data sources &amp; delays</b> shows what worked on the last refresh. Settings → <b>Setup &amp; status</b> shows the database and what your keys cover.</li>
+        <li><b>Setup &amp; status</b> shows what worked on the last refresh (Data sources &amp; delays), the database, and what your keys cover.</li>
         <li>If a source fails, the rest of the app still works.</li>
       </ul>
     ),

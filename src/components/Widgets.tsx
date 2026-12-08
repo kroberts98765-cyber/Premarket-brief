@@ -60,9 +60,6 @@ export function MarketMood({ brief }: { brief: Briefing }) {
           );
         })}
       </div>
-      <Link href="/markets" className="mt-3 text-center text-xs text-accent-300">
-        See sectors and markets →
-      </Link>
     </section>
   );
 }

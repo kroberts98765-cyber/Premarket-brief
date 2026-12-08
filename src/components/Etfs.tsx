@@ -125,10 +125,10 @@ function TileNews({ symbol }: { symbol: string }) {
 }
 
 /** One square tile per index / ETF. Tapping selects it; its summary and news show below the row. */
-function Tile({ row, open, onToggle }: { row: EtfRow; open: boolean; onToggle: () => void }) {
+function Tile({ row, open, onToggle, grid = false }: { row: EtfRow; open: boolean; onToggle: () => void; grid?: boolean }) {
   return (
     <li
-      className={`flex w-[85%] shrink-0 snap-start cursor-pointer flex-col gap-3 rounded-2xl bg-white/[0.03] p-3.5 ring-1 transition-colors active:bg-white/[0.06] sm:w-[calc((100%-0.625rem)/2)] lg:w-[calc((100%-1.25rem)/3)] ${open ? "ring-accent-400/70" : "ring-transparent"} ${row.available ? "" : "opacity-60"}`}
+      className={`flex cursor-pointer flex-col gap-3 rounded-2xl bg-white/[0.03] p-3.5 ring-1 transition-colors active:bg-white/[0.06] ${grid ? "" : "w-[85%] shrink-0 snap-start sm:w-[calc((100%-0.625rem)/2)] lg:w-[calc((100%-1.25rem)/3)]"} ${open ? "ring-accent-400/70" : "ring-transparent"} ${row.available ? "" : "opacity-60"}`}
       role="button"
       tabIndex={0}
       aria-expanded={open}
@@ -172,8 +172,10 @@ function Tile({ row, open, onToggle }: { row: EtfRow; open: boolean; onToggle: (
   );
 }
 
-/** One group as a swipeable row of tiles, with page dots and an open-tile panel underneath. */
-export function Carousel({ title, rows }: { title: string; rows: EtfRow[] }) {
+/**
+ * One group of tiles with an open-tile panel underneath: a swipeable row, or (grid) every tile on screen at once.
+ */
+export function Carousel({ title, rows, grid = false }: { title: string; rows: EtfRow[]; grid?: boolean }) {
   const track = useRef<HTMLUListElement>(null);
   const [openSym, setOpenSym] = useState<string | null>(null);
   const [page, setPage] = useState(0);
@@ -205,7 +207,7 @@ export function Carousel({ title, rows }: { title: string; rows: EtfRow[] }) {
       <div className="mb-2 flex items-center gap-3">
         <h3 className="text-[11px] font-medium uppercase tracking-[0.18em] text-slate-400">{title}</h3>
         <span className="text-[10px] text-slate-500">{rows.length}</span>
-        {pages > 1 && (
+        {!grid && pages > 1 && (
           <div className="ml-auto flex items-center gap-2">
             <span className="hidden text-[10px] text-slate-500 sm:inline">Swipe for more</span>
             <button type="button" onClick={() => go(-1)} disabled={page === 0} aria-label={`Previous ${title}`} className="flex h-7 w-7 items-center justify-center rounded-full bg-white/5 text-slate-300 ring-1 ring-white/10 disabled:opacity-30">
@@ -217,12 +219,15 @@ export function Carousel({ title, rows }: { title: string; rows: EtfRow[] }) {
           </div>
         )}
       </div>
-      <ul ref={track} className="no-scrollbar -mx-1 flex snap-x snap-mandatory gap-2.5 overflow-x-auto scroll-px-1 px-1 py-1">
+      <ul
+        ref={track}
+        className={grid ? "grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3" : "no-scrollbar -mx-1 flex snap-x snap-mandatory gap-2.5 overflow-x-auto scroll-px-1 px-1 py-1"}
+      >
         {rows.map((r) => (
-          <Tile key={r.symbol} row={r} open={openSym === r.symbol} onToggle={() => setOpenSym((s) => (s === r.symbol ? null : r.symbol))} />
+          <Tile key={r.symbol} row={r} grid={grid} open={openSym === r.symbol} onToggle={() => setOpenSym((s) => (s === r.symbol ? null : r.symbol))} />
         ))}
       </ul>
-      {pages > 1 && (
+      {!grid && pages > 1 && (
         <div className="mt-2 flex justify-center gap-1.5" aria-hidden>
           {Array.from({ length: pages }, (_, i) => (
             <span key={i} className={`h-1.5 rounded-full transition-all ${i === page ? "w-4 bg-accent-300" : "w-1.5 bg-white/20"}`} />
@@ -244,6 +249,21 @@ export function Carousel({ title, rows }: { title: string; rows: EtfRow[] }) {
         </div>
       )}
     </div>
+  );
+}
+
+/** Bullet notes written from the ETF/index data (e.g. "S&P 500 is 4% above its 200-day average"). */
+export function EtfNotes({ notes }: { notes: string[] }) {
+  if (!notes.length) return null;
+  return (
+    <ul className="space-y-1.5">
+      {notes.map((n) => (
+        <li key={n} className="flex gap-2 text-sm leading-snug text-slate-300">
+          <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-slate-500" />
+          <span>{n}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 

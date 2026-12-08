@@ -5,6 +5,8 @@ import type { CoverageReport, ProbeStatus } from "@/lib/sources/coverage";
 import { PLANS, type Plan } from "@/config/features";
 import { glass } from "@/lib/theme";
 import IngestPanel from "./IngestPanel";
+import DataSources from "./DataSources";
+import { useBrief } from "./BriefProvider";
 
 interface Status {
   database: { configured: boolean; connected: boolean; tablesOk: boolean; problem?: string };
@@ -36,6 +38,7 @@ const probeLabel: Record<ProbeStatus, string> = {
 };
 
 export default function SystemPanel() {
+  const { brief } = useBrief();
   const [status, setStatus] = useState<Status | null>(null);
   const [busy, setBusy] = useState<"sync" | "coverage" | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -142,6 +145,12 @@ export default function SystemPanel() {
       </Panel>
 
       {db.connected && universe.inDatabase > 0 && <IngestPanel />}
+
+      {brief && (
+        <div className="mt-4">
+          <DataSources brief={brief} />
+        </div>
+      )}
 
       <Panel title="What do my free keys cover?">
         <p className="text-xs text-slate-500">
