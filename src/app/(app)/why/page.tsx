@@ -96,7 +96,7 @@ function WhyCard({ m }: { m: MoverCard }) {
   );
 }
 
-/** "Top risers / fallers": today's biggest risers and fallers, each with the likely reason. */
+/** "Market Movers": today's biggest risers and fallers, each with the likely reason. */
 export default function WhyPage() {
   const [data, setData] = useState<WhyData | null>(null);
   useEffect(() => {
@@ -116,7 +116,7 @@ export default function WhyPage() {
   return (
     <>
       <div className="px-1 pt-1">
-        <h2 className="font-display text-2xl font-medium tracking-tight text-white">Top risers / fallers</h2>
+        <h2 className="font-display text-2xl font-medium tracking-tight text-white">Market Movers</h2>
         <p className="mt-0.5 text-sm text-slate-400">
           The top risers and fallers{data?.asOf ? ` on ${day(data.asOf)}` : ""}, with the likely reason for each: results, news, its sector or the whole market.
           Swipe through each list.

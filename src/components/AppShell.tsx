@@ -38,10 +38,10 @@ type Item = { href: string; label: string; icon: keyof typeof ICONS };
 const MAIN: Item[] = [
   { href: "/", label: "Today", icon: "today" },
   { href: "/calendar", label: "Calendar", icon: "calendar" },
-  { href: "/t", label: "Find a stock or ETF", icon: "search" },
+  { href: "/t", label: "Find", icon: "search" },
   { href: "/screener", label: "Screener", icon: "screener" },
   { href: "/shortlist", label: "1–2 year shortlist", icon: "shortlist" },
-  { href: "/why", label: "Top risers / fallers", icon: "why" },
+  { href: "/why", label: "Market Movers", icon: "why" },
 ];
 /** The top-down pages, in reading order. */
 const TOP_DOWN: Item[] = [

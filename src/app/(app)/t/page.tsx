@@ -18,7 +18,7 @@ export default function FindPage() {
   return (
     <>
       <div className="px-1 pt-1">
-        <h2 className="font-display text-2xl font-medium tracking-tight text-white">Find a stock or ETF</h2>
+        <h2 className="font-display text-2xl font-medium tracking-tight text-white">Find</h2>
         <p className="mt-0.5 text-sm text-slate-400">Search the S&amp;P 500 and about 70 popular ETFs by symbol or name. Each has its own page with a chart, key figures explained, results and news.</p>
       </div>
       <Panel className="relative z-20">

@@ -29,7 +29,7 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
           <b>Calendar</b>: upcoming economic data, Fed and Bank of England decisions and big-company earnings, in UK time.
         </li>
         <li>
-          <b>Find a stock or ETF</b>: search by symbol or name. Each ticker has its own page: price chart, &ldquo;What&apos;s happening&rdquo;, performance against the S&amp;P 500,
+          <b>Find</b>: search by symbol or name. Each ticker has its own page: price chart, &ldquo;What&apos;s happening&rdquo;, performance against the S&amp;P 500,
           key figures explained in plain English, results (earnings) and news, plus a button to add it to your watchlist or My ETFs. Tap a ticker almost anywhere
           (biggest movers, heatmap companies, tables, tile news) to open it.
         </li>
@@ -40,7 +40,7 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
           Your filters are kept while you look at a stock and come back.
         </li>
         <li>
-          <b>Top risers / fallers</b>: the day&apos;s biggest risers and fallers, each with the likely reason (results, a news headline, its sector or the whole
+          <b>Market Movers</b>: the day&apos;s biggest risers and fallers, each with the likely reason (results, a news headline, its sector or the whole
           market) and the recent headlines about it. Tap a headline for a preview. The reasons come from simple rules, so treat them as a pointer, not proof.
         </li>
         <li>

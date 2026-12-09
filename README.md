@@ -132,7 +132,7 @@ Do **not** open the app to other people until all of these are done:
 
 - **Side panel** (iPad landscape) or **menu button** (portrait/phone): Today, the five **Top-down** pages, Calendar,
   your lists (Watchlist, My ETFs), Settings, Setup & status, Get help, Lock app. Phones also have bottom tabs.
-- **Find a stock or ETF** (`/t`): search by symbol or name. Each ticker's page (`/t/AAPL`) shows a chart (saved daily
+- **Find** (`/t`): search by symbol or name. Each ticker's page (`/t/AAPL`) shows a chart (saved daily
   closes, no extra FMP calls), "What's happening", performance vs the S&P 500, key figures explained in plain English
   (Finnhub, saved weekly; rules in `src/lib/tickerDetail.ts`), results (Finnhub earnings, cached) and news, plus an
   add-to-watchlist / My ETFs button. Tickers in movers, the heatmap, tables and tile news link to it.
@@ -141,7 +141,7 @@ Do **not** open the app to other people until all of these are done:
   quick summary on top, or a "Detailed" sortable table (Performance, Company figures, Scores). Filtered by
   type, sector, text and combinable "ideas" defined in `src/lib/screener.ts` (edit or add your own there). Uses only
   saved data: no provider calls.
-- **Top risers / fallers** (`/why`): the day's 6 biggest risers and fallers (saved prices) as glass carousels, each
+- **Market Movers** (`/why`): the day's 6 biggest risers and fallers (saved prices) as glass carousels, each
   with a likely reason from simple rules in `src/lib/whyMoved.ts`: results in the last few days (clear), else a
   recent headline naming the company that matches a price-moving kind (deal, analyst rating, outlook, drug/regulator,
   legal, leadership, contract), else moving with its sector ETF or the whole market, else "no clear reason". Uses
