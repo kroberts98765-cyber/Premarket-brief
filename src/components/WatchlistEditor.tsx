@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useBrief } from "@/components/BriefProvider";
 
 const VALID = /^[A-Z][A-Z0-9.\-]{0,9}$/;
 
@@ -26,6 +27,7 @@ export default function WatchlistEditor({
   const [draft, setDraft] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
   const [open, setOpen] = useState(startOpen);
+  const { listsSavedTo } = useBrief();
 
   const add = () => {
     const items = draft
@@ -97,7 +99,9 @@ export default function WatchlistEditor({
         </button>
       </form>
       {msg && <p className="mt-2 text-xs text-copper-300">{msg}</p>}
-      <p className="mt-2 text-[10px] text-slate-500">Saved on this device. Tap a ticker to remove it. Changes refresh the briefing.</p>
+      <p className="mt-2 text-[10px] text-slate-500">
+        {listsSavedTo === "account" ? "Saved to your account: the same on all your devices." : listsSavedTo === "device" ? "Saved on this device only (the database isn't connected)." : "Saving…"} Tap a ticker to remove it. Changes refresh the briefing.
+      </p>
       </>
       )}
     </div>

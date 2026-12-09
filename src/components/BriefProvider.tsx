@@ -6,6 +6,7 @@
  * Moving between pages keeps the data (no reload).
  */
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import type { ListsReply, SavedLists } from "@/lib/lists";
 import type { Briefing, EtfSection } from "@/lib/types";
 import { DEFAULT_WATCHLIST } from "@/config/calendar";
 
@@ -43,7 +44,12 @@ export interface BriefState {
   refresh: (opts?: { quiet?: boolean }) => Promise<void>;
   setWatchlist: (next: string[]) => void;
   setMyEtfs: (next: string[]) => void;
+  /** Where the lists are kept: "account" (database, same on every device), "device" (this browser only), null while checking. */
+  listsSavedTo: "account" | "device" | null;
+  showToast: (text: string, ok: boolean) => void;
 }
+
+const sameList = (a: string[], b: string[]) => a.length === b.length && a.every((x, i) => x === b[i]);
 
 const Ctx = createContext<BriefState | null>(null);
 
@@ -66,6 +72,9 @@ export default function BriefProvider({ children }: { children: React.ReactNode 
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wlRef = useRef<string[]>(DEFAULT_WATCHLIST);
   const etfRef = useRef<string[]>([]);
+  const [listsSavedTo, setListsSavedTo] = useState<"account" | "device" | null>(null);
+  const saving = useRef<Promise<unknown>>(Promise.resolve());
+  const refreshTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const showToast = (text: string, ok: boolean) => {
     setToast({ text, ok });
@@ -133,6 +142,50 @@ export default function BriefProvider({ children }: { children: React.ReactNode 
     [loadEtfs],
   );
 
+  /** Save the lists to your account (one save at a time, in order). */
+  const saveLists = useCallback((patch: Partial<SavedLists>) => {
+    saving.current = saving.current
+      .then(() => fetch("/api/lists", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(patch) }))
+      .then((r) => (r.ok ? (r.json() as Promise<ListsReply>) : null))
+      .then((r) => setListsSavedTo(r?.ok ? "account" : "device"))
+      .catch(() => setListsSavedTo("device"));
+  }, []);
+
+  /** Fetch the lists saved to your account and use them. Returns which lists changed. */
+  const pullLists = useCallback(async (): Promise<{ watchlist: boolean; myEtfs: boolean }> => {
+    const none = { watchlist: false, myEtfs: false };
+    try {
+      await saving.current; // never overwrite a change that's still being saved
+      const res = await fetch("/api/lists", { cache: "no-store" });
+      const r = res.ok ? ((await res.json()) as ListsReply) : null;
+      if (!r?.ok || !r.lists) {
+        setListsSavedTo("device");
+        return none;
+      }
+      setListsSavedTo("account");
+      if (!r.stored) {
+        // First time: copy this device's lists to your account.
+        saveLists({ watchlist: wlRef.current, myEtfs: etfRef.current });
+        return none;
+      }
+      const changed = { watchlist: !sameList(r.lists.watchlist, wlRef.current), myEtfs: !sameList(r.lists.myEtfs, etfRef.current) };
+      if (changed.watchlist) {
+        wlRef.current = r.lists.watchlist;
+        setWatchlistState(r.lists.watchlist);
+        store(WATCHLIST_KEY, r.lists.watchlist);
+      }
+      if (changed.myEtfs) {
+        etfRef.current = r.lists.myEtfs;
+        setMyEtfsState(r.lists.myEtfs);
+        store(MY_ETFS_KEY, r.lists.myEtfs);
+      }
+      return changed;
+    } catch {
+      setListsSavedTo("device");
+      return none;
+    }
+  }, [saveLists]);
+
   useEffect(() => {
     const saved = load<Briefing | null>(STORAGE_KEY, null);
     if (saved) setBrief(saved); // show instantly
@@ -144,17 +197,32 @@ export default function BriefProvider({ children }: { children: React.ReactNode 
     setMyEtfsState(mine);
     const lastEtfs = load<EtfSection | null>(LAST_ETFS_KEY, null);
     if (lastEtfs) setEtfs(lastEtfs);
-    void refresh({ quiet: true }); // then fetch fresh data (no "updated" message on first load)
-  }, [refresh]);
+    // Get the lists saved to your account first (briefly), then fetch fresh data (no "updated" message on first load).
+    void Promise.race([pullLists(), new Promise((r) => setTimeout(r, 2500))]).then(() => refresh({ quiet: true }));
+
+    // Coming back to the app (e.g. after changing the list on another device): pick up any changes.
+    const onShow = () => {
+      if (document.visibilityState !== "visible") return;
+      void pullLists().then((c) => {
+        if (c.watchlist) void refresh({ quiet: true });
+        else if (c.myEtfs) void loadEtfs();
+      });
+    };
+    document.addEventListener("visibilitychange", onShow);
+    return () => document.removeEventListener("visibilitychange", onShow);
+  }, [refresh, pullLists, loadEtfs]);
 
   const setWatchlist = useCallback(
     (next: string[]) => {
       wlRef.current = next;
       setWatchlistState(next);
       store(WATCHLIST_KEY, next);
-      void refresh();
+      saveLists({ watchlist: next });
+      // Several quick changes (e.g. tapping a few stars) refresh the briefing once.
+      if (refreshTimer.current) clearTimeout(refreshTimer.current);
+      refreshTimer.current = setTimeout(() => void refresh({ quiet: true }), 1500);
     },
-    [refresh],
+    [refresh, saveLists],
   );
 
   const setMyEtfs = useCallback(
@@ -162,12 +230,13 @@ export default function BriefProvider({ children }: { children: React.ReactNode 
       etfRef.current = next;
       setMyEtfsState(next);
       store(MY_ETFS_KEY, next);
+      saveLists({ myEtfs: next });
       void loadEtfs();
     },
-    [loadEtfs],
+    [loadEtfs, saveLists],
   );
 
   return (
-    <Ctx.Provider value={{ brief, etfs, watchlist, myEtfs, loading, elapsed, error, toast, refresh, setWatchlist, setMyEtfs }}>{children}</Ctx.Provider>
+    <Ctx.Provider value={{ brief, etfs, watchlist, myEtfs, loading, elapsed, error, toast, refresh, setWatchlist, setMyEtfs, listsSavedTo, showToast }}>{children}</Ctx.Provider>
   );
 }

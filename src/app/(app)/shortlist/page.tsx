@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Carousel } from "@/components/Carousel";
 import { signedPct, Spark } from "@/components/ScreenCard";
+import { Star } from "@/components/Star";
 import { ScoreChip, tickerHref } from "@/components/Ticker";
 import { Panel } from "@/components/TopDown";
 import { scoreWord } from "@/lib/longScores";
@@ -47,9 +48,12 @@ function PickCard({ p, rank }: { p: Pick; rank: number }) {
           </p>
           <p className="truncate text-xs text-slate-400">{r.n}</p>
         </div>
-        <div className="shrink-0 text-right">
-          <p className="text-sm tabular-nums text-slate-100">{money(r.price)}</p>
-          <Move v={r.d1} />
+        <div className="flex shrink-0 items-start gap-2">
+          <div className="text-right">
+            <p className="text-sm tabular-nums text-slate-100">{money(r.price)}</p>
+            <Move v={r.d1} />
+          </div>
+          <Star symbol={r.s} />
         </div>
       </div>
       <div className="mt-2">

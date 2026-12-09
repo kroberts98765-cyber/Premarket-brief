@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { Carousel } from "@/components/Carousel";
 import { NewsHeadline } from "@/components/NewsHeadline";
 import { signedPct, Spark } from "@/components/ScreenCard";
+import { Star } from "@/components/Star";
 import { tickerHref } from "@/components/Ticker";
 import { Panel } from "@/components/TopDown";
 import type { MoverCard, WhyData } from "@/lib/whyBuild";
@@ -38,9 +39,12 @@ function WhyCard({ m }: { m: MoverCard }) {
             {m.sector ? ` · ${m.sector}` : ""}
           </p>
         </div>
-        <div className="shrink-0 text-right">
-          <p className={`font-display text-2xl font-semibold tabular-nums ${up ? "text-sea-300" : "text-wine-300"}`}>{signedPct(m.changePct)}</p>
-          <p className="text-xs tabular-nums text-slate-400">{money(m.price)}</p>
+        <div className="flex shrink-0 items-start gap-2">
+          <div className="text-right">
+            <p className={`font-display text-2xl font-semibold tabular-nums ${up ? "text-sea-300" : "text-wine-300"}`}>{signedPct(m.changePct)}</p>
+            <p className="text-xs tabular-nums text-slate-400">{money(m.price)}</p>
+          </div>
+          <Star symbol={m.symbol} />
         </div>
       </div>
       {m.spark && (

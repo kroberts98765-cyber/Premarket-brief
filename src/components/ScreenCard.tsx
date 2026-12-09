@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { Star } from "@/components/Star";
 import { ScoreChip, tickerHref } from "@/components/Ticker";
 import { scoreWord } from "@/lib/longScores";
 import type { CardFigure, ScreenRow } from "@/lib/screener";
@@ -112,11 +113,14 @@ export function ScreenCard({
           </span>
         )}
       </span>
-      <span
-        className="text-[11px] leading-none text-slate-500"
-        aria-hidden="true"
-      >
-        ↻
+      <span className="flex items-center gap-1.5">
+        <span
+          className="text-[11px] leading-none text-slate-500"
+          aria-hidden="true"
+        >
+          ↻
+        </span>
+        <Star symbol={r.s} etf={isEtf} />
       </span>
     </div>
   );
