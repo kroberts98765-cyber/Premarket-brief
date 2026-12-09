@@ -123,14 +123,17 @@ export const NEEDS: { need: string; usedFor: string; probes: string[]; ifMissing
 
 /** Classify a provider reply. Providers signal "not on your plan" in different ways. */
 export function classify(status: number, body: unknown, ok: (b: unknown) => boolean): { status: ProbeStatus; detail?: string } {
-  if (status === 401) return { status: "error", detail: "key rejected" };
-  if (status === 402 || status === 403) return { status: "not_on_plan", detail: "not available with this key" };
-  if (status === 429) return { status: "error", detail: "rate limit, try again in a minute" };
-  if (status >= 400) return { status: "error", detail: `error ${status}` };
   const o = obj(body);
-  const msg = String(o.error ?? o["Error Message"] ?? o.message ?? "");
-  if (/access|premium|subscription|upgrade|plan|limit/i.test(msg)) return { status: "not_on_plan", detail: "not available with this key" };
-  if (typeof body === "string" && /premium|subscription|upgrade/i.test(body)) return { status: "not_on_plan", detail: "not available with this key" };
+  const msg = typeof body === "string" ? body.trim() : String(o.error ?? o["Error Message"] ?? o.message ?? "");
+  const said = msg ? ` (“${msg.replace(/apikey=\S+/gi, "apikey=…").slice(0, 160)}”)` : "";
+  if (/limit reach|too many|exceeded/i.test(msg)) return { status: "error", detail: `daily limit reached${said}` };
+  if (status === 401 || /invalid api key/i.test(msg)) return { status: "error", detail: `key rejected${said}` };
+  if (status === 402 || status === 403) return { status: "not_on_plan", detail: `not available with this key${said}` };
+  if (status === 429) return { status: "error", detail: `too many requests, or today's limit reached${said}` };
+  if (status >= 400) return { status: "error", detail: `error ${status}${said}` };
+  if (/access|premium|subscription|upgrade|plan|limit/i.test(msg)) return { status: "not_on_plan", detail: `not available with this key${said}` };
+  if (typeof body === "string") return { status: "error", detail: `unexpected reply${said}` };
+  if (msg && !ok(body)) return { status: "error", detail: `provider said${said}` };
   return ok(body) ? { status: "ok" } : { status: "no_data", detail: "replied, but with no data for this symbol" };
 }
 

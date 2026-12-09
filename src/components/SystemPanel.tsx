@@ -196,6 +196,7 @@ export default function SystemPanel() {
                     <Dot ok={p.status === "ok"} warn={p.status === "no_data" || p.status === "no_key"} />
                     <span className="text-slate-300">
                       {p.provider}: {p.label}
+                      {p.status !== "ok" && p.detail && <span className="block text-slate-500">{p.detail}</span>}
                     </span>
                     <span className="ml-auto shrink-0 text-slate-500">{probeLabel[p.status]}</span>
                   </li>
