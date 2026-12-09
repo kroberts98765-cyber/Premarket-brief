@@ -145,8 +145,8 @@ export default function WhyPage() {
               </div>
             </Panel>
           )}
-          {section("Top risers", data.risers, "No stock rose today.")}
-          {section("Top fallers", data.fallers, "No stock fell today.")}
+          {section("Top Risers", data.risers, "No stock rose today.")}
+          {section("Top Fallers", data.fallers, "No stock fell today.")}
           <Panel>
             <details className="group">
               <summary className="cursor-pointer list-none text-sm text-slate-200">
