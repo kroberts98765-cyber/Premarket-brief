@@ -7,6 +7,7 @@
  */
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import type { ListsReply, SavedLists } from "@/lib/lists";
+import { cleanPrefs, DEFAULT_PREFS, type Prefs } from "@/lib/prefs";
 import type { Briefing, EtfSection } from "@/lib/types";
 import { DEFAULT_WATCHLIST } from "@/config/calendar";
 
@@ -14,6 +15,7 @@ const STORAGE_KEY = "pmb:lastBriefing:v2";
 const WATCHLIST_KEY = "pmb:watchlist:v1";
 const MY_ETFS_KEY = "pmb:myEtfs:v1";
 const LAST_ETFS_KEY = "pmb:lastEtfs:v1";
+const PREFS_KEY = "pmb:prefs:v1";
 
 function load<T>(key: string, fallback: T): T {
   try {
@@ -46,6 +48,9 @@ export interface BriefState {
   setMyEtfs: (next: string[]) => void;
   /** Where the lists are kept: "account" (database, same on every device), "device" (this browser only), null while checking. */
   listsSavedTo: "account" | "device" | null;
+  /** Your view (Day / Swing / Long-term) and noise filter. */
+  prefs: Prefs;
+  setPrefs: (next: Partial<Prefs>) => void;
   showToast: (text: string, ok: boolean) => void;
 }
 
@@ -73,6 +78,8 @@ export default function BriefProvider({ children }: { children: React.ReactNode 
   const wlRef = useRef<string[]>(DEFAULT_WATCHLIST);
   const etfRef = useRef<string[]>([]);
   const [listsSavedTo, setListsSavedTo] = useState<"account" | "device" | null>(null);
+  const [prefs, setPrefsState] = useState<Prefs>(DEFAULT_PREFS);
+  const prefsRef = useRef<Prefs>(DEFAULT_PREFS);
   const saving = useRef<Promise<unknown>>(Promise.resolve());
   const refreshTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -165,8 +172,13 @@ export default function BriefProvider({ children }: { children: React.ReactNode 
       setListsSavedTo("account");
       if (!r.stored) {
         // First time: copy this device's lists to your account.
-        saveLists({ watchlist: wlRef.current, myEtfs: etfRef.current });
+        saveLists({ watchlist: wlRef.current, myEtfs: etfRef.current, prefs: prefsRef.current });
         return none;
+      }
+      if (r.lists.prefs.view !== prefsRef.current.view || r.lists.prefs.noise !== prefsRef.current.noise) {
+        prefsRef.current = r.lists.prefs;
+        setPrefsState(r.lists.prefs);
+        store(PREFS_KEY, r.lists.prefs);
       }
       const changed = { watchlist: !sameList(r.lists.watchlist, wlRef.current), myEtfs: !sameList(r.lists.myEtfs, etfRef.current) };
       if (changed.watchlist) {
@@ -193,6 +205,9 @@ export default function BriefProvider({ children }: { children: React.ReactNode 
     const mine = asList(load<unknown>(MY_ETFS_KEY, null), []);
     wlRef.current = wl;
     etfRef.current = mine;
+    const p = cleanPrefs(load<unknown>(PREFS_KEY, null));
+    prefsRef.current = p;
+    setPrefsState(p);
     setWatchlistState(wl);
     setMyEtfsState(mine);
     const lastEtfs = load<EtfSection | null>(LAST_ETFS_KEY, null);
@@ -236,7 +251,18 @@ export default function BriefProvider({ children }: { children: React.ReactNode 
     [loadEtfs, saveLists],
   );
 
+  const setPrefs = useCallback(
+    (next: Partial<Prefs>) => {
+      const p = { ...prefsRef.current, ...next };
+      prefsRef.current = p;
+      setPrefsState(p);
+      store(PREFS_KEY, p);
+      saveLists({ prefs: p });
+    },
+    [saveLists],
+  );
+
   return (
-    <Ctx.Provider value={{ brief, etfs, watchlist, myEtfs, loading, elapsed, error, toast, refresh, setWatchlist, setMyEtfs, listsSavedTo, showToast }}>{children}</Ctx.Provider>
+    <Ctx.Provider value={{ brief, etfs, watchlist, myEtfs, loading, elapsed, error, toast, refresh, setWatchlist, setMyEtfs, listsSavedTo, showToast, prefs, setPrefs }}>{children}</Ctx.Provider>
   );
 }

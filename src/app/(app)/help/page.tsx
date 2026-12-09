@@ -18,7 +18,9 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
     body: (
       <ul>
         <li>
-          <b>Today</b>: your daily brief in a few minutes. Start here.
+          <b>Today</b>: your daily brief in a few minutes. Start here. Pick a view at the top, <b>Day</b>, <b>Swing</b> or <b>Long-term</b>, whenever you like: it changes what comes first on Today and how
+          the Screener starts sorted, never what&apos;s there. The <b>noise filter</b> (Settings) hides low-importance events and headlines, with a
+          &ldquo;Show&rdquo; link so nothing is lost.
         </li>
         <li>
           <b>Top-down pages</b>, read in order: <b>Macro</b> (rates, dollar, fear gauge, oil, gold), <b>Markets</b> (US and UK index

@@ -1,6 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { useBrief } from "./BriefProvider";
+import { HiddenNote } from "./ViewSwitch";
+import { filterEvents } from "@/lib/prefs";
 import { TickerLink } from "./Ticker";
 import type { CalendarEvent, DetailItem, SectorPerf, StockIdea } from "@/lib/types";
 import { biasPill, impactPill, toneText } from "@/lib/theme";
@@ -149,12 +152,16 @@ function DateBlock({ date }: { date: string }) {
   );
 }
 
-export function EventList({ title, events }: { title: string; events: CalendarEvent[] }) {
+export function EventList({ title, events: all }: { title: string; events: CalendarEvent[] }) {
+  const { prefs } = useBrief();
+  const [showAll, setShowAll] = useState(false);
+  const { shown, hidden } = filterEvents(all, prefs.noise);
+  const events = showAll ? all : shown;
   return (
     <div className="mb-5 last:mb-0">
       <h3 className="mb-2 text-[11px] font-medium uppercase tracking-[0.18em] text-slate-400">{title}</h3>
       {events.length === 0 ? (
-        <p className="text-sm text-slate-500">No major events.</p>
+        <p className="text-sm text-slate-500">{all.length ? "Only low-importance events." : "No major events."}</p>
       ) : (
         <ul className="space-y-2">
           {events.map((e) => (
@@ -179,6 +186,7 @@ export function EventList({ title, events }: { title: string; events: CalendarEv
           ))}
         </ul>
       )}
+      <HiddenNote n={hidden} open={showAll} onToggle={() => setShowAll((x) => !x)} />
     </div>
   );
 }

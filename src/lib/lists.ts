@@ -8,11 +8,14 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { ETF_SETTINGS } from "@/config/etfs";
 import { SETTINGS } from "@/config/settings";
 import { dbReason, getDb } from "@/lib/db/client";
+import { cleanPrefs, type Prefs } from "@/lib/prefs";
 import { getCurrentUser } from "@/lib/users";
 
 export interface SavedLists {
   watchlist: string[];
   myEtfs: string[];
+  /** Your view and noise filter (kept with the lists so every device uses the same). */
+  prefs: Prefs;
 }
 
 export interface ListsReply {
@@ -66,6 +69,7 @@ export async function loadLists(): Promise<ListsReply> {
       lists: {
         watchlist: cleanList((items.data ?? []).map((r) => r.symbol), LIMITS.watchlist),
         myEtfs: cleanList(settings.myEtfs, LIMITS.myEtfs),
+        prefs: cleanPrefs(settings.prefs),
       },
     };
   } catch (err) {
@@ -100,6 +104,7 @@ export async function saveLists(patch: Partial<Record<keyof SavedLists, unknown>
     if (prefs.error) return { ok: false, stored: false, problem: dbReason(prefs.error) };
     const settings: Record<string, unknown> = { ...((prefs.data?.settings ?? {}) as Record<string, unknown>), listsSavedAt: new Date().toISOString() };
     if (patch.myEtfs !== undefined) settings.myEtfs = cleanList(patch.myEtfs, LIMITS.myEtfs);
+    if (patch.prefs !== undefined) settings.prefs = cleanPrefs(patch.prefs);
     const up = await db.from("user_settings").upsert({ user_id: userId, settings, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
     if (up.error) return { ok: false, stored: false, problem: dbReason(up.error) };
 

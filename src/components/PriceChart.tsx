@@ -26,10 +26,10 @@ const fmt = (n: number) => n.toLocaleString("en-GB", { minimumFractionDigits: 2,
 const day = (d: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${d}T12:00:00Z`));
 const monthLabel = (d: string) => new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "UTC" }).format(new Date(`${d}T12:00:00Z`));
 
-export default function PriceChart({ symbol = "^GSPC", label }: { symbol?: string; label?: string }) {
+export default function PriceChart({ symbol = "^GSPC", label, defaultRange = "3M" }: { symbol?: string; label?: string; defaultRange?: Range }) {
   const [data, setData] = useState<ChartData | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
-  const [range, setRange] = useState<Range>("3M");
+  const [range, setRange] = useState<Range>(defaultRange);
   const [hover, setHover] = useState<number | null>(null);
   const box = useRef<HTMLDivElement>(null);
 

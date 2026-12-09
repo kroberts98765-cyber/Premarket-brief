@@ -9,6 +9,8 @@ import { biasPill, impactPill, toneWord } from "@/lib/theme";
 import { diffSnapshots, loadSnapshots, previousSnapshot, quickLines, saveSnapshot, shortDay, snapshotOf, type Change, type DaySnapshot } from "@/lib/quickBrief";
 import { eventWeek, moodCounts } from "./Widgets";
 import { NewsList, ResultsList } from "./News";
+import { HiddenNote } from "./ViewSwitch";
+import { filterEvents } from "@/lib/prefs";
 import WatchlistEditor from "./WatchlistEditor";
 import { useBrief } from "./BriefProvider";
 import { SETTINGS } from "@/config/settings";
@@ -178,8 +180,12 @@ const loadDot = { High: "bg-wine-400", Medium: "bg-slate-300", Low: "bg-slate-60
 export function WeekSchedule({ brief }: { brief: Briefing }) {
   const { days, load } = eventWeek(brief);
   const [sel, setSel] = useState(days[0]);
+  const [showAll, setShowAll] = useState(false);
+  const { prefs } = useBrief();
   const all = [...brief.calendar.today, ...brief.calendar.thisWeek];
-  const events: CalendarEvent[] = all.filter((e) => e.date === sel);
+  const dayEvents: CalendarEvent[] = all.filter((e) => e.date === sel);
+  const filtered = filterEvents(dayEvents, prefs.noise);
+  const events = showAll ? dayEvents : filtered.shown;
   const dt = (d: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", ...o }).format(new Date(`${d}T12:00:00Z`));
   return (
     <section className="glass-panel flex h-full flex-col rounded-3xl p-4 sm:p-5" aria-label="This week">
@@ -218,6 +224,7 @@ export function WeekSchedule({ brief }: { brief: Briefing }) {
           </li>
         ))}
       </ul>
+      <HiddenNote n={filtered.hidden} open={showAll} onToggle={() => setShowAll((x) => !x)} />
       <p className="mt-2 text-[10px] text-slate-500">
         Day load: <span className="text-wine-300">●</span> High <span className="text-slate-300">●</span> Medium <span className="text-slate-600">●</span> Low · UK times
       </p>
@@ -274,8 +281,8 @@ function More({ title, children }: { title: string; children: React.ReactNode })
   );
 }
 
-export function NamesTable({ brief }: { brief: Briefing }) {
-  const [tab, setTab] = useState<"today" | "week">("today");
+export function NamesTable({ brief, defaultTab = "today" }: { brief: Briefing; defaultTab?: "today" | "week" }) {
+  const [tab, setTab] = useState<"today" | "week">(defaultTab);
   const { watchlist, setWatchlist } = useBrief();
   const rows = tab === "today" ? brief.stocks.today : brief.stocks.week;
   const sample = brief.stocks.sample && brief.sampleMode;

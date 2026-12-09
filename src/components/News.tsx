@@ -1,3 +1,9 @@
+"use client";
+
+import { useState } from "react";
+import { useBrief } from "./BriefProvider";
+import { HiddenNote } from "./ViewSwitch";
+import { filterNews } from "@/lib/prefs";
 import type { EarningsResult, NewsItem } from "@/lib/types";
 import { formatUkDay } from "@/lib/time";
 import { NewsHeadline } from "./NewsHeadline";
@@ -18,13 +24,17 @@ function SubHeading({ children }: { children: React.ReactNode }) {
   return <h3 className="mb-2 mt-5 text-[11px] font-medium uppercase tracking-[0.18em] text-slate-400">{children}</h3>;
 }
 
-export function NewsList({ title, items }: { title: string; items?: NewsItem[] }) {
-  if (!items) return null; // source unavailable: the sources panel explains why
+export function NewsList({ title, items: all }: { title: string; items?: NewsItem[] }) {
+  const { prefs } = useBrief();
+  const [showAll, setShowAll] = useState(false);
+  if (!all) return null; // source unavailable: the sources panel explains why
+  const { shown, hidden } = filterNews(all, prefs.noise);
+  const items = showAll ? all : shown;
   return (
     <div>
       <SubHeading>{title}</SubHeading>
       {items.length === 0 ? (
-        <p className="text-sm text-slate-500">No market-moving headlines in the last 48 hours.</p>
+        <p className="text-sm text-slate-500">{all.length ? "Only low-importance headlines right now." : "No market-moving headlines in the last 48 hours."}</p>
       ) : (
         <ul className="space-y-2">
           {items.map((n) => (
@@ -53,6 +63,7 @@ export function NewsList({ title, items }: { title: string; items?: NewsItem[] }
           ))}
         </ul>
       )}
+      <HiddenNote n={hidden.length} open={showAll} onToggle={() => setShowAll((x) => !x)} />
     </div>
   );
 }

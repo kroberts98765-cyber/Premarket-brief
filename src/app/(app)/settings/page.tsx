@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { NoiseSwitch, ViewSwitch } from "@/components/ViewSwitch";
 import { useTheme } from "@/components/ThemeProvider";
 import { useBrief } from "@/components/BriefProvider";
 import { useEffect, useState } from "react";
@@ -113,8 +114,17 @@ export default function SettingsPage() {
         </div>
       </Panel>
 
-      <Panel title="Coming in later stages" hint="Your trading style (long-term, swing or day trader) and a noise filter will appear here.">
-        <p className="text-sm text-slate-400">Nothing to set yet.</p>
+      <Panel title="Your view" hint="Switch whenever you like, here or at the top of Today. It changes what comes first, not what's there. Saved to your account.">
+        <ViewSwitch />
+        <ul className="mt-3 space-y-1 text-xs text-slate-400">
+          <li><b className="font-medium text-slate-200">Day</b>: Today opens with the S&amp;P 500 chart (1 week), today&apos;s events and today&apos;s names. The Screener starts sorted by today&apos;s risers.</li>
+          <li><b className="font-medium text-slate-200">Swing</b>: Today opens with this week&apos;s names and upcoming events. The Screener starts sorted by the best past month.</li>
+          <li><b className="font-medium text-slate-200">Long-term</b>: Today opens with the top long-term picks and the big picture; the chart shows 1 year. The Screener starts sorted by overall score.</li>
+        </ul>
+      </Panel>
+
+      <Panel title="Noise filter" hint="Hides things that rarely matter. Anything hidden shows a small 'Show' link, so nothing is lost.">
+        <NoiseSwitch />
       </Panel>
 
       <Panel title="Data and app">

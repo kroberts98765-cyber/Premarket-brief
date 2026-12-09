@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { cleanPrefs, SCREENER_SORT } from "@/lib/prefs";
 import { ScreenCard } from "@/components/ScreenCard";
 import { ScoreChip, tickerHref } from "@/components/Ticker";
 import { Panel } from "@/components/TopDown";
@@ -123,7 +124,9 @@ export default function ScreenerPage() {
   useEffect(() => {
     try {
       const saved = sessionStorage.getItem(STATE_KEY);
+      // Until you pick your own, the starting sort follows your view (Day, Swing or Long-term).
       if (saved) setUi({ ...START, ...JSON.parse(saved) });
+      else setUi({ ...START, ...SCREENER_SORT[cleanPrefs(JSON.parse(localStorage.getItem("pmb:prefs:v1") ?? "null")).view] });
     } catch {}
     setReady(true);
     fetch("/api/screener", { cache: "no-store" })
@@ -572,6 +575,7 @@ const CARD_SORTS: { v: string; label: string }[] = [
   { v: "cap:desc", label: "Biggest first" },
   { v: "d1:desc", label: "Today: biggest risers" },
   { v: "d1:asc", label: "Today: biggest fallers" },
+  { v: "m1:desc", label: "Best past month" },
   { v: "y1:desc", label: "Best past year" },
   { v: "o:desc", label: "Highest overall score" },
   { v: "dy:desc", label: "Highest dividend" },

@@ -180,6 +180,20 @@ Do **not** open the app to other people until all of these are done:
 Styles: glass panels and the background glow are in `src/app/globals.css`; colour themes in
 `src/config/themes.ts`. Green = up and red = down never change with the theme.
 
+## Your view and the noise filter
+
+At the top of **Today** (and in **Settings**) pick **Day**, **Swing** or **Long-term**, and switch whenever you like.
+It is saved to your account until you switch again. Every view has the same sections; only the order and starting
+defaults change (rules in `src/lib/prefs.ts`):
+
+- **Day**: S&P 500 chart on 1 week, today's events, today's names; Screener sorted by today's risers.
+- **Swing**: this week's names and events first, chart on 3 months; Screener sorted by the best past month.
+- **Long-term**: top long-term picks from the shortlist, the top-down tiles, chart on 1 year; Screener sorted by overall score.
+
+The **noise filter** (Settings: Off / Normal / Strict) hides analyst price-target tweaks, market round-ups and repeated
+headlines, and low-importance calendar events (Strict: also medium ones and headlines over a day old). Results for your
+watchlist stocks are always kept, and a "Show" link brings back anything hidden.
+
 ## 3. Daily use
 
 - Open the app: the last briefing shows instantly, then it refreshes itself.
