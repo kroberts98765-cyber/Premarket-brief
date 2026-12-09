@@ -6,7 +6,7 @@ export const SETTINGS = {
   /** How long (seconds) the server reuses a response before asking the provider again. Protects free-tier limits. */
   cacheSeconds: {
     finnhub: 300, // 60 calls/min limit: generous
-    fmp: 900, // 250 calls/DAY limit: be careful
+    fmp: 3600, // 250 calls/DAY limit shared with the morning load (120): ask at most once an hour
     fred: 3600, // daily data, no need to ask often
     calendar: 3 * 3600, // economic + earnings calendars change rarely
   },

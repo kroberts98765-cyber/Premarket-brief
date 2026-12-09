@@ -154,7 +154,7 @@ export default function SystemPanel() {
 
       <Panel title="What do my free keys cover?">
         <p className="text-xs text-slate-500">
-          Makes about 30 small test requests (well inside free limits). Run it once now, and again if you change keys.
+          Makes about 30 small test requests; 18 of them use FMPMakes about 30 small test requests (well inside free limits). Run it once now, and again if you change keys.apos;s 250-a-day allowance, so run it only when something looks wrong or you change keys.
         </p>
         <button
           type="button"

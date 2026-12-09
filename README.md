@@ -174,7 +174,7 @@ Styles: glass panels and the background glow are in `src/app/globals.css`; colou
 
 - Open the app: the last briefing shows instantly, then it refreshes itself.
 - **Refresh** asks every source again. Answers are reused for a short time to respect free limits
-  (prices ~5 min, index levels 15 min, news 10 min, calendars 3 h, 52-week data 1 day), and taps
+  (prices ~5 min, index levels and other FMP data 1 h, news 10 min, calendars 3 h, 52-week data 1 day), and taps
   within 30 seconds reuse the briefing just built.
 - Tap a card to open it, or use the bottom bar to jump to a section.
 

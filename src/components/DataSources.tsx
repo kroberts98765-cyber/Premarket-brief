@@ -7,7 +7,7 @@ export default function DataSources({ brief }: { brief: Briefing }) {
     <section className={`rounded-3xl p-5 text-xs text-slate-400 ${glass}`} aria-label="Data sources and delays">
       <h2 className="mb-3 text-sm font-medium text-slate-200">Data sources & delays</h2>
       <p className="mb-3 text-slate-500">
-        Refresh asks every source again. To stay within limits, each source&apos;s answer is reused for a short time: prices about 5 min, index levels 15 min,
+        Refresh asks every source again. To stay within limits, each source&apos;s answer is reused for a short time: prices about 5 min, index levels 1 hour,
         news 10 min, calendars 3 hours, 52-week data and price history up to a day.
       </p>
       <ul className="space-y-1.5">
