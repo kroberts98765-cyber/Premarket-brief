@@ -142,3 +142,18 @@ export function rowStatus(hasQuote: boolean, hasFundamentals: boolean, hasHistor
 
 /** Today's date in UTC: the FMP daily counter's "day". */
 export const usageDay = (now: Date) => now.toISOString().slice(0, 10);
+
+/**
+ * Add one day's closing price to a saved history (replacing that day if it's already there), keeping about
+ * 400 days. This lets history build up from the daily price even when FMP won't supply it (e.g. some ETFs on
+ * the free plan), so 1M changes and trend lines appear once enough days have been saved.
+ */
+export function mergeClose(history: [string, number, number | null][] | null, date: string | null, close: number | null | undefined): [string, number, number | null][] | null {
+  if (!date || !close || !(close > 0)) return history;
+  const rows = (history ?? []).filter((r) => Array.isArray(r) && r[0] !== date);
+  const i = rows.findIndex((r) => r[0] > date);
+  const row: [string, number, number | null] = [date, close, null];
+  if (i === -1) rows.push(row);
+  else rows.splice(i, 0, row);
+  return rows.length > 400 ? rows.slice(-400) : rows;
+}

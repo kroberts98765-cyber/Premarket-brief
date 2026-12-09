@@ -200,3 +200,15 @@ describe("Running a batch", () => {
     expect(tables.ticker_data ?? []).toHaveLength(0);
   });
 });
+
+describe("mergeClose", () => {
+  it("adds, replaces and orders daily closes, and ignores missing prices", async () => {
+    const { mergeClose } = await import("@/lib/ingest/queue");
+    expect(mergeClose(null, "2026-12-08", 10)).toEqual([["2026-12-08", 10, null]]);
+    const h: [string, number, number | null][] = [["2026-12-01", 9, 100], ["2026-12-08", 10, 200]];
+    expect(mergeClose(h, "2026-12-08", 11)).toEqual([["2026-12-01", 9, 100], ["2026-12-08", 11, null]]);
+    expect(mergeClose(h, "2026-12-05", 9.5)!.map((r) => r[0])).toEqual(["2026-12-01", "2026-12-05", "2026-12-08"]);
+    expect(mergeClose(h, null, 10)).toBe(h);
+    expect(mergeClose(h, "2026-12-09", 0)).toBe(h);
+  });
+});

@@ -12,8 +12,8 @@ import { SETTINGS } from "@/config/settings";
 import { dbReason, getDb } from "@/lib/db/client";
 import { readKeys } from "@/lib/system";
 import { buildUniverse } from "@/lib/universe";
-import { fetchFundamentals, fetchHistory, fetchQuote } from "./fetchers";
-import { buildQueue, historyBackfill, isDue, isUpToDate, nyDate, pickBatch, rowStatus, staleCutoff, usageDay, type LoadedRow, type QueueItem, type TickerRow } from "./queue";
+import { fetchFundamentals, fetchHistory, fetchQuote, type StoredHistory } from "./fetchers";
+import { buildQueue, historyBackfill, mergeClose, isDue, isUpToDate, nyDate, pickBatch, rowStatus, staleCutoff, usageDay, type LoadedRow, type QueueItem, type TickerRow } from "./queue";
 
 type Db = NonNullable<ReturnType<typeof getDb>>;
 
@@ -225,7 +225,7 @@ export async function runBatch(watchlist: string[], now = new Date()): Promise<B
           }
         }
       }
-      let history = old.history ?? null;
+      let history = (old.history ?? null) as StoredHistory | null;
       let historyAt = loaded.get(item.symbol)?.history_at ?? null;
       const historySkipped = item.needsHistory && fmpLeft <= 0;
       if (item.needsHistory && fmpLeft > 0) {
@@ -238,8 +238,11 @@ export async function runBatch(watchlist: string[], now = new Date()): Promise<B
           if (h.data) history = h.data;
         }
       }
-      const status = rowStatus(!!q.data, !!fundamentals, !!history);
-      const missing = [!fundamentals && "ratios", !history && (historySkipped ? "history (waits for tomorrow's FMP allowance)" : "history")].filter(Boolean);
+      // Always add today's close, so history builds up even for tickers FMP won't supply.
+      if (q.data) history = mergeClose(history, q.data.t ? nyDate(q.data.t) : nyDate(now.getTime() / 1000), q.data.price);
+      const hasHistory = !!history && history.length >= 20;
+      const status = rowStatus(!!q.data, !!fundamentals, hasHistory);
+      const missing = [!fundamentals && "ratios", !hasHistory && (historySkipped ? "history (waits for tomorrow's FMP allowance)" : "history")].filter(Boolean);
       const error = q.data ? (missing.length ? `missing: ${missing.join(", ")}` : null) : (q.error ?? "no price");
       rows.push({
         symbol: item.symbol,
@@ -295,7 +298,7 @@ export async function runBatch(watchlist: string[], now = new Date()): Promise<B
       const { error } = await db.from("ticker_data").update(patch).eq("symbol", symbol);
       if (error) throw error;
       loaded.set(symbol, { ...prev, ...(patch as Partial<LoadedRow>) });
-      done.push({ symbol, status: (patch.status as LoadedRow["status"]) ?? prev.status, error: h.data ? undefined : "no price history available" });
+      done.push({ symbol, status: (patch.status as LoadedRow["status"]) ?? prev.status, error: h.data ? undefined : `no price history from FMP (${h.error ?? "empty reply"})` });
     }
     await addUsage(db, now, "fmp", fmpUsed);
     await addUsage(db, now, "finnhub", finnhubUsed);

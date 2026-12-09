@@ -288,8 +288,8 @@ export function SectorHeatmap({ rows, brief }: { rows: SectorRow[]; brief: Brief
       <p className="mt-1 text-xs text-slate-500">Each sector&apos;s ETF over 1 day to 1 year. Stronger colour = bigger move. Tap a column to sort, a sector to see its biggest companies.</p>
       {data.some((r) => r.ret1m == null) && (
         <p className="mt-1 text-xs text-slate-500">
-          A &ldquo;–&rdquo; under 1M means that fund&apos;s daily price history isn&apos;t saved yet (1M can only be worked out from it). Spare FMP calls fill it in
-          each day: open Setup &amp; status and let the loader run.
+          A &ldquo;–&rdquo; under 1M means that fund&apos;s daily price history isn&apos;t saved yet (1M can only be worked out from it). FMP fills it in where
+          it can; otherwise the app saves each day&apos;s price itself, so 1M appears after about a month of morning loads.
         </p>
       )}
       <div className="mt-3 overflow-x-auto">

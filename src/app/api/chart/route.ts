@@ -22,6 +22,18 @@ export async function GET(req: NextRequest) {
   const key = process.env.FMP_API_KEY?.trim() || undefined;
   const sample = process.env.SAMPLE_MODE === "true" || !key;
   const history = sample ? sampleHistory(symbol) : await chartHistory(symbol, key, new Recorder());
+  if (!history && CHART_SYMBOLS[symbol] && !sample) {
+    // Index FMP won't supply: use the saved history of its ETF stand-in (e.g. SPY for the S&P 500).
+    for (const standIn of CHART_SYMBOLS[symbol].chain.filter((s) => !s.startsWith("^"))) {
+      const saved = await savedHistory(standIn).catch(() => null);
+      if (saved && !saved.sample) {
+        return NextResponse.json(
+          { symbol, standIn, points: saved.points, name: CHART_SYMBOLS[symbol].name, sample: false, source: `Saved daily closes · ${standIn} stand-in` },
+          { headers: { "Cache-Control": "no-store" } },
+        );
+      }
+    }
+  }
   if (!history) {
     const error = CHART_SYMBOLS[symbol]
       ? "Price history isn't available right now"
