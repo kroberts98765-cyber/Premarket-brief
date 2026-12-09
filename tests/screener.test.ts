@@ -56,3 +56,32 @@ describe("Screener", () => {
     expect(cardFigure(["beatenDown"])).toBe("fromHigh");
   });
 });
+
+describe("Shortlist", () => {
+  it("picks sound, not-falling stocks per sector, best Overall first, with reasons and flags", async () => {
+    const { buildSectors, passes, reasonsFor, flagsFor } = await import("@/lib/shortlist");
+    const rows = [
+      row("AAA", { o: 80, q: 85, margin: 30, v: 70, pe: 12 }),
+      row("BBB", { o: 75, q: 45 }), // weak quality: out
+      row("CCC", { o: 90, q: 80, trend: "down" }), // falling: out
+      row("DDD", { o: 60, q: 60, risk: "High", beta: 1.6 }),
+      row("EEE", { o: null, q: 90 }), // no overall score: out
+      row("XLK", { k: "etf", g: "Technology ETF" }),
+      row("ENR", { g: "Energy", o: 55, q: 55 }),
+      row("LOW", { o: 54, q: 90 }), // overall below 55: out
+    ];
+    expect(passes(rows[1])).toBe(false);
+    expect(passes(rows[2])).toBe(false);
+    const out = buildSectors(rows, new Map([["AAA", "2026-12-12"], ["DDD", "2027-02-01"]]), "2026-12-09");
+    const tech = out.find((s) => s.sector === "Information Technology")!;
+    expect(tech.picks.map((p) => p.row.s)).toEqual(["AAA", "DDD"]);
+    expect(tech.etf?.s).toBe("XLK");
+    expect(tech).toMatchObject({ scored: 5, passed: 2 });
+    expect(tech.picks[0].earnings).toBe("2026-12-12");
+    expect(tech.picks[0].flags[0]).toMatch(/Results due in 3 days/);
+    expect(tech.picks[1].earnings).toBeUndefined();
+    expect(out.map((s) => s.sector)).toEqual(["Energy", "Information Technology"]);
+    expect(reasonsFor(rows[0])).toEqual(["Very profitable for its sector (keeps 30¢ of each $1 of sales)", "Cheap for its sector (P/E 12.0)"]);
+    expect(flagsFor(rows[3], undefined, "2026-12-09")).toContain("Higher risk: tends to move 1.6× as much as the market");
+  });
+});

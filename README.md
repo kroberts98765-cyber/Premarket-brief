@@ -141,6 +141,10 @@ Do **not** open the app to other people until all of these are done:
   quick summary on top, or a "Detailed" sortable table (Performance, Company figures, Scores). Filtered by
   type, sector, text and combinable "ideas" defined in `src/lib/screener.ts` (edit or add your own there). Uses only
   saved data: no provider calls.
+- **1–2 year shortlist** (`/shortlist`): per sector, the 3 best Overall scorers that also score 55+ overall, Quality
+  50+ and aren't in a downtrend, each with plain-English reasons (✓) and warnings (!: results due within 14 days,
+  high beta, expensive, far below the high, mixed trend), plus the sector ETF. Rules in `src/lib/shortlist.ts`.
+  Uses saved data plus one cached Finnhub earnings-calendar call; no FMP calls.
 - **Long-term scores** (stock pages, Screener "Scores" view, `/scores` explains them): Value, Quality, Growth and
   Momentum 0–100 as percentile ranks (Value/Quality within the sector, Growth/Momentum across the S&P 500), an Overall
   average and a Risk level from beta. Rules in `src/lib/longScores.ts`; built from saved data only, cached for an hour.

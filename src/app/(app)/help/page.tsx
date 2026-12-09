@@ -40,6 +40,11 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
           Your filters are kept while you look at a stock and come back.
         </li>
         <li>
+          <b>1–2 year shortlist</b>: for each sector, the 3 best long-term scorers that are sound businesses and not falling, with the reasons they score well (✓)
+          and things to know first (!), such as results due soon or higher risk. Each sector also shows its ETF, if you&apos;d rather own the whole sector. A starting
+          point for research, not advice.
+        </li>
+        <li>
           <b>Long-term scores</b>: every S&amp;P 500 stock is scored 0–100 on Value, Quality, Growth and Momentum, plus an Overall score and a Risk level. See them on
           each stock&apos;s page and in the Screener&apos;s Scores view. <a href="/scores">How scores work</a> explains exactly how they&apos;re calculated.
         </li>

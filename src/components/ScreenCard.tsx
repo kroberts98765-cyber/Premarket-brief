@@ -51,7 +51,7 @@ const FIGURE: Record<
 };
 
 /** Price line; its colour follows today's move so it matches the badge underneath. */
-function Spark({ data, up }: { data: number[] | null; up: boolean }) {
+export function Spark({ data, up }: { data: number[] | null; up: boolean }) {
   if (!data) return <div className="h-10" />;
   const pts = data
     .map(
