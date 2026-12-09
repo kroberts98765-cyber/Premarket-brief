@@ -85,3 +85,16 @@ describe("Shortlist", () => {
     expect(flagsFor(rows[3], undefined, "2026-12-09")).toContain("Higher risk: tends to move 1.6× as much as the market");
   });
 });
+
+describe("Carousel ring", () => {
+  it("puts the other cards on both sides, wrapping round", async () => {
+    const { ringOffset } = await import("@/components/Carousel");
+    expect([0, 1, 2, 3, 4].map((i) => ringOffset(i, 0, 5))).toEqual([0, 1, 2, -2, -1]);
+    expect([0, 1, 2].map((i) => ringOffset(i, 0, 3))).toEqual([0, 1, -1]);
+    expect([0, 1, 2, 3, 4].map((i) => ringOffset(i, 4, 5))).toEqual([1, 2, -2, -1, 0]);
+  });
+  it("flags suspiciously good figures", async () => {
+    const { flagsFor } = await import("@/lib/shortlist");
+    expect(flagsFor(row("ODD", { pe: 2.7, margin: 81 }), undefined, "2026-12-09")[0]).toMatch(/Unusual figures/);
+  });
+});

@@ -69,6 +69,8 @@ export function flagsFor(r: ScreenRow, earnings: string | undefined, today: stri
     const d = dayGap(today, earnings);
     out.push(d <= 0 ? "Results due today: the price can jump either way" : `Results due in ${d} day${d === 1 ? "" : "s"}: the price can jump either way`);
   }
+  if ((has(r.pe) && r.pe > 0 && r.pe < 5) || (has(r.margin) && r.margin > 60))
+    out.push("Unusual figures (very low P/E or very high profit margin): often a one-off gain such as selling part of the business, so check the details");
   if (r.risk === "High") out.push(has(r.beta) ? `Higher risk: tends to move ${r.beta.toFixed(1)}× as much as the market` : "Higher risk: tends to move more than the market");
   if (has(r.v) && r.v < 30) out.push("Expensive for its sector");
   if (has(r.fromHigh) && r.fromHigh <= -25) out.push(`${Math.abs(r.fromHigh).toFixed(0)}% below its 52-week high`);

@@ -3,14 +3,23 @@
 import { useRef, useState } from "react";
 
 /**
- * A card carousel: the chosen card sits in the middle at full size, the next ones peek out smaller and
- * dimmer on each side. Swipe left/right, tap a side card, use the arrow keys or the dots to move.
+ * A looping card carousel: the chosen card sits in the middle at full size, the others sit behind it on
+ * both sides (frosted), wrapping round so there's never an empty side. Swipe left/right, tap a side card,
+ * use the arrow keys or the dots to move.
  */
+
+/** Where card i sits relative to the middle card (0), wrapping round: e.g. with 5 cards, −2…+2. */
+export function ringOffset(i: number, at: number, n: number): number {
+  const d = (((i - at) % n) + n) % n;
+  return d > n / 2 ? d - n : d;
+}
 export function Carousel({ items, label }: { items: React.ReactNode[]; label: string }) {
-  const [at, setAt] = useState(0);
+  const n = items.length;
+  const [pos, setPos] = useState({ at: 0, prev: 0 });
+  const at = pos.at;
   const start = useRef<{ x: number; y: number } | null>(null);
   const swiped = useRef(false);
-  const go = (i: number) => setAt(Math.max(0, Math.min(items.length - 1, i)));
+  const go = (i: number) => setPos((p) => ({ at: ((i % n) + n) % n, prev: p.at }));
 
   return (
     <div
@@ -56,8 +65,10 @@ export function Carousel({ items, label }: { items: React.ReactNode[]; label: st
         }}
       >
         {items.map((item, i) => {
-          const off = i - at;
+          const off = ringOffset(i, at, n);
           const far = Math.abs(off);
+          // A card wrapping from one side to the other jumps instead of sliding across the middle.
+          const jumps = Math.abs(off - ringOffset(i, pos.prev, n)) > 1;
           return (
             <div
               key={i}
@@ -72,7 +83,7 @@ export function Carousel({ items, label }: { items: React.ReactNode[]; label: st
                   go(i);
                 }
               }}
-              className={`col-start-1 row-start-1 mx-auto w-[min(82%,25rem)] rounded-2xl transition-all duration-500 ease-out ${off === 0 ? "bg-ink-900/35 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.95)]" : "cursor-pointer"} ${far > 2 ? "pointer-events-none" : ""}`}
+              className={`col-start-1 row-start-1 mx-auto w-[min(82%,25rem)] rounded-2xl ${jumps ? "" : "transition-all duration-500 ease-out"} ${off === 0 ? "bg-ink-900/35 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.95)]" : "cursor-pointer"} ${far > 2 ? "pointer-events-none" : ""}`}
               style={{
                 transform: `translateX(${off * 80}%) scale(${off === 0 ? 1 : far === 1 ? 0.86 : 0.74})`,
                 // Glass: the middle card frosts whatever sits behind it; the cards behind are frosted themselves.
@@ -90,7 +101,7 @@ export function Carousel({ items, label }: { items: React.ReactNode[]; label: st
       </div>
       {items.length > 1 && (
         <div className="mt-2 flex items-center justify-center gap-3">
-          <button type="button" onClick={() => go(at - 1)} disabled={at === 0} aria-label="Previous" className="px-2 text-slate-400 disabled:opacity-30">
+          <button type="button" onClick={() => go(at - 1)} aria-label="Previous" className="px-2 text-slate-400 disabled:opacity-30">
             ‹
           </button>
           {items.map((_, i) => (
@@ -103,7 +114,7 @@ export function Carousel({ items, label }: { items: React.ReactNode[]; label: st
               className={`h-2 rounded-full transition-all ${i === at ? "w-5 bg-accent-400" : "w-2 bg-white/25"}`}
             />
           ))}
-          <button type="button" onClick={() => go(at + 1)} disabled={at === items.length - 1} aria-label="Next" className="px-2 text-slate-400 disabled:opacity-30">
+          <button type="button" onClick={() => go(at + 1)} aria-label="Next" className="px-2 text-slate-400 disabled:opacity-30">
             ›
           </button>
         </div>
