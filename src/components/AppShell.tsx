@@ -30,6 +30,7 @@ const ICONS = {
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,
   screener: <path d="M3 5h18l-7 8v5l-4 2v-7z" />,
   search: <path d="M11 18a7 7 0 100-14 7 7 0 000 14zM20 20l-4-4" />,
+  why: <path d="M13 2L4.5 13.5H11L10 22l8.5-11.5H12z" />,
   shortlist: <path d="M9 6h11M9 12h11M9 18h11M3.5 6l1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2" />,
 };
 
@@ -40,6 +41,7 @@ const MAIN: Item[] = [
   { href: "/t", label: "Find a stock or ETF", icon: "search" },
   { href: "/screener", label: "Screener", icon: "screener" },
   { href: "/shortlist", label: "1–2 year shortlist", icon: "shortlist" },
+  { href: "/why", label: "Why did it move?", icon: "why" },
 ];
 /** The top-down pages, in reading order. */
 const TOP_DOWN: Item[] = [
@@ -93,6 +95,7 @@ function SidePanel({ path, onNavigate }: { path: string; onNavigate?: () => void
       </Link>
       <nav className="flex flex-col gap-1" aria-label="Main">
         <NavLink item={MAIN[0]} path={path} onClick={onNavigate} />
+        <NavLink item={MAIN[5]} path={path} onClick={onNavigate} />
         <NavLink item={MAIN[2]} path={path} onClick={onNavigate} />
         <NavLink item={MAIN[3]} path={path} onClick={onNavigate} />
         <NavLink item={MAIN[4]} path={path} onClick={onNavigate} />

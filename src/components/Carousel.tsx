@@ -34,7 +34,7 @@ export function Carousel({ items, label }: { items: React.ReactNode[]; label: st
       className="focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400/40 rounded-2xl"
     >
       <div
-        className="relative grid select-none overflow-hidden py-1"
+        className="relative grid select-none grid-cols-[minmax(0,1fr)] overflow-hidden py-1"
         style={{
           touchAction: "pan-y",
           // Soft fade at the left and right edges.
@@ -83,7 +83,7 @@ export function Carousel({ items, label }: { items: React.ReactNode[]; label: st
                   go(i);
                 }
               }}
-              className={`col-start-1 row-start-1 mx-auto w-[min(82%,25rem)] rounded-2xl ${jumps ? "" : "transition-all duration-500 ease-out"} ${off === 0 ? "bg-ink-900/35 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.95)]" : "cursor-pointer"} ${far > 2 ? "pointer-events-none" : ""}`}
+              className={`col-start-1 row-start-1 mx-auto w-[min(82%,25rem)] min-w-0 rounded-2xl ${jumps ? "" : "transition-all duration-500 ease-out"} ${off === 0 ? "bg-ink-900/35 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.95)]" : "cursor-pointer"} ${far > 2 ? "pointer-events-none" : ""}`}
               style={{
                 transform: `translateX(${off * 80}%) scale(${off === 0 ? 1 : far === 1 ? 0.86 : 0.74})`,
                 // Glass: the middle card frosts whatever sits behind it; the cards behind are frosted themselves.

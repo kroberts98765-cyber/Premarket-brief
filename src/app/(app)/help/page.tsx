@@ -40,6 +40,10 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
           Your filters are kept while you look at a stock and come back.
         </li>
         <li>
+          <b>Why did it move?</b>: the day&apos;s biggest risers and fallers, each with the likely reason (results, a news headline, its sector or the whole
+          market) and the recent headlines about it. Tap a headline for a preview. The reasons come from simple rules, so treat them as a pointer, not proof.
+        </li>
+        <li>
           <b>1–2 year shortlist</b>: for each sector, up to 5 of the best long-term scorers (swipe through them) that are sound businesses and not falling, with the reasons they score well (✓)
           and things to know first (!), such as results due soon or higher risk. Each sector also shows its ETF, if you&apos;d rather own the whole sector. A starting
           point for research, not advice.
