@@ -118,7 +118,7 @@ export default function WhyPage() {
       <div className="px-1 pt-1">
         <h2 className="font-display text-2xl font-medium tracking-tight text-white">Why did it move?</h2>
         <p className="mt-0.5 text-sm text-slate-400">
-          The biggest risers and fallers{data?.asOf ? ` on ${day(data.asOf)}` : ""}, with the likely reason for each: results, news, its sector or the whole market.
+          The top risers and fallers{data?.asOf ? ` on ${day(data.asOf)}` : ""}, with the likely reason for each: results, news, its sector or the whole market.
           Swipe through each list.
         </p>
       </div>
@@ -145,8 +145,8 @@ export default function WhyPage() {
               </div>
             </Panel>
           )}
-          {section("Biggest risers", data.risers, "No stock rose today.")}
-          {section("Biggest fallers", data.fallers, "No stock fell today.")}
+          {section("Top risers", data.risers, "No stock rose today.")}
+          {section("Top fallers", data.fallers, "No stock fell today.")}
           <Panel>
             <details className="group">
               <summary className="cursor-pointer list-none text-sm text-slate-200">
