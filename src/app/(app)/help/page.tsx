@@ -30,7 +30,7 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
         </li>
         <li>
           <b>Find</b>: search by symbol or name. Each ticker has its own page: price chart, &ldquo;What&apos;s happening&rdquo;, performance against the S&amp;P 500,
-          key figures explained in plain English, results (earnings) and news, plus a button to add it to your watchlist or My ETFs. Tap a ticker almost anywhere
+          key figures explained in plain English, results (earnings) and news, plus a button to add it to your watchlist. Tap a ticker almost anywhere
           (biggest movers, heatmap companies, tables, tile news) to open it.
         </li>
         <li>
@@ -126,7 +126,7 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
           both = Downtrend, otherwise Mixed.
         </li>
         <li>The bar shows where the price sits between its 52-week low and high. Tap a tile for its summary and recent news.</li>
-        <li>Add your own ETFs under <b>My ETFs → Edit</b>.</li>
+        <li>Add your own ETFs with the small ☆ on any ETF card, or under <b>Watchlist → ETFs → Add or remove</b>. They get their own row here.</li>
       </ul>
     ),
   },

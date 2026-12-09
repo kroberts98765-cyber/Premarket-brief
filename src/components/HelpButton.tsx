@@ -47,12 +47,12 @@ const TIPS: { match: (p: string) => boolean; title: string; tips: string[] }[] =
   {
     match: (p) => p.startsWith("/watchlist"),
     title: "Watchlist",
-    tips: ["Add US tickers you want to follow. They get a small score boost and their own company news.", "Tap a ticker in the editor to remove it."],
-  },
-  {
-    match: (p) => p.startsWith("/my-etfs"),
-    title: "My ETFs",
-    tips: ["The popular ETFs are examples to get you started.", "Tap 'Pick my ETFs' to add your own US-listed ETFs; they show in your own swipeable row.", "Tap any tile for its summary and recent news."],
+    tips: [
+      "Everything you're watching in one place: your stocks, then your ETFs.",
+      "Tap the small ☆ on any card in the app to add it, or use 'Add or remove' under each list.",
+      "Watched stocks get a small score boost and their own company news. Watched ETFs get their own row on the ETFs page.",
+      "Saved to your account, so the same on all your devices.",
+    ],
   },
   {
     match: (p) => p.startsWith("/system"),

@@ -5,8 +5,8 @@ A private, top-down pre-market dashboard for a UK-based swing and day trader:
 
 > Personal research tool only, not financial advice. It never says "buy" or "sell".
 
-Built with Next.js (TypeScript) and Tailwind, hosted free on Vercel. No database: the last
-briefing and your watchlist are saved in your browser, and the server briefly reuses provider
+Built with Next.js (TypeScript) and Tailwind, hosted free on Vercel. Your watchlist (stocks
+and ETFs) is saved to your account in the database, the last briefing in your browser, and the server briefly reuses provider
 answers to stay within free limits. Headlines are written by simple rules, not AI.
 
 ---
@@ -131,11 +131,11 @@ Do **not** open the app to other people until all of these are done:
 ## Layout and pages
 
 - **Side panel** (iPad landscape) or **menu button** (portrait/phone): Today, the five **Top-down** pages, Calendar,
-  your lists (Watchlist, My ETFs), Settings, Setup & status, Get help, Lock app. Phones also have bottom tabs.
+  your Watchlist (stocks and ETFs together), Settings, Setup & status, Get help, Lock app. Phones also have bottom tabs.
 - **Find** (`/t`): search by symbol or name. Each ticker's page (`/t/AAPL`) shows a chart (saved daily
   closes, no extra FMP calls), "What's happening", performance vs the S&P 500, key figures explained in plain English
   (Finnhub, saved weekly; rules in `src/lib/tickerDetail.ts`), results (Finnhub earnings, cached) and news, plus an
-  add-to-watchlist / My ETFs button. Tickers in movers, the heatmap, tables and tile news link to it.
+  add-to-watchlist button. Tickers in movers, the heatmap, tables and tile news link to it.
 - **Screener** (`/screener`): every saved ticker as flip cards (front: price line coloured by today's move, price,
   today's change; tap or swipe left for overall score, risk and the figure matching the first chosen idea) with a
   quick summary on top, or a "Detailed" sortable table (Performance, Company figures, Scores). Filtered by
@@ -163,7 +163,7 @@ Do **not** open the app to other people until all of these are done:
   1. **Macro**: rates, dollar, VIX, oil, gold, GBP/USD and macro headlines.
   2. **Markets**: S&P 500, Nasdaq, Dow, FTSE 100 today and market headlines.
   3. **Sectors**: the 11 US sectors today, market mood, and each sector ETF's long-term trend.
-  4. **ETFs**: My ETFs, core US ETFs, and bonds / commodities / regions.
+  4. **ETFs**: your watched ETFs, core US ETFs, and bonds / commodities / regions.
   5. **Indices**: global indices with trends against their 50- and 200-day averages, plus notes.
   Every page opens with **What's happening**: 2–4 sentences written by simple rules from the data (no AI), in
   `src/lib/pageNotes.ts`.
@@ -195,16 +195,18 @@ first day just saves, changes show from the next day. **Pull down** from the top
 
 ## 4. Change the watchlist
 
-In the app: **Stocks to Watch → Your watchlist → Edit**. Type a US ticker (e.g. `AMZN`) and tap
-**Add**, or tap a ticker to remove it (max 15). It's saved on that device.
+Tap the small ☆ on any stock or ETF card, or open **Watchlist** and use **Add or remove** under Stocks
+or ETFs (max 15 each). The page shows everything you're watching as flip cards. Lists are saved to your
+account (`watchlist_items` and `user_settings`), so every device you sign in on shows the same lists; the
+first time, a device's own lists are copied up. With no database they stay on each device.
 
-To change the starting list for new devices, edit `DEFAULT_WATCHLIST` in `src/config/calendar.ts`.
+To change the starting list before anything is saved, edit `DEFAULT_WATCHLIST` in `src/config/calendar.ts`.
 
 ## 5. ETFs & Indices (5th tile / "ETFs" tab)
 
 A long-term view of global indices, core US ETFs, bonds/commodities/regions, the 11 sector ETFs and
-**My ETFs**. To add your own, scroll to the bottom of the section, tap **Edit**, type a US-listed ETF
-(e.g. `VOO`) and tap **Add** (max 15, saved on that device).
+the ETFs on your watchlist. To add your own, tap the small ☆ on an ETF card, or open **Watchlist → ETFs →
+Add or remove**, type a US-listed ETF (e.g. `VOO`) and tap **Add** (max 15, saved to your account).
 
 - Each row: price, today's move, where it sits in its 52-week range, and a trend label.
 - **Trend:** indices compare the price with their 50- and 200-day averages (FMP); ETFs use 6- and

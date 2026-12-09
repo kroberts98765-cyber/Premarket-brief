@@ -94,8 +94,8 @@ export function EtfsCard({ defaultOpen }: { defaultOpen?: boolean }) {
         <EtfDetail
           section={etfs}
           editor={
-            <Link href="/my-etfs" className="mt-2 inline-block text-sm text-accent-300">
-              {myEtfs?.length ? `Manage My ETFs (${myEtfs.length}) →` : "Pick my ETFs →"}
+            <Link href="/watchlist#etfs" className="mt-2 inline-block text-sm text-accent-300">
+              {myEtfs?.length ? `ETFs on your watchlist (${myEtfs.length}) →` : "Add ETFs to your watchlist →"}
             </Link>
           }
         />

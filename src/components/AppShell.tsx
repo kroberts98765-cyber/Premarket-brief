@@ -53,7 +53,6 @@ const TOP_DOWN: Item[] = [
 ];
 const LISTS: Item[] = [
   { href: "/watchlist", label: "Watchlist", icon: "watchlist" },
-  { href: "/my-etfs", label: "My ETFs", icon: "etfs" },
 ];
 /** Phone bottom tabs: "Markets" opens the top-down pages, which have their own tab strip. */
 const TABS: Item[] = [MAIN[0], TOP_DOWN[1], MAIN[1], { href: "/settings", label: "Settings", icon: "settings" }];

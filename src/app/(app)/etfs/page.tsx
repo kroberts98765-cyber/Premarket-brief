@@ -36,16 +36,16 @@ export default function EtfsPage() {
           <Panel key={g.id}>
             <Carousel title={g.title} rows={g.rows} grid />
             {g.id === "mine" && (
-              <Link href="/my-etfs" className="mt-1 inline-block text-sm text-accent-300">
-                Manage My ETFs →
+              <Link href="/watchlist#etfs" className="mt-1 inline-block text-sm text-accent-300">
+                Edit on your watchlist →
               </Link>
             )}
           </Panel>
         ))
       )}
       {etfs && !myEtfs?.length && (
-        <Link href="/my-etfs" className="px-1 text-sm text-accent-300">
-          Pick my own ETFs →
+        <Link href="/watchlist#etfs" className="px-1 text-sm text-accent-300">
+          Add ETFs to your watchlist →
         </Link>
       )}
       <p className="px-1 text-[11px] leading-relaxed text-slate-500">

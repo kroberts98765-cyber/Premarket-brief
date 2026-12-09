@@ -210,7 +210,7 @@ function sampleSection(myEtfs: string[], store: Map<string, TickerStats>): EtfSe
       })
       .filter((r): r is EtfRow => !!r),
   })).filter((g) => g.rows.length > 0);
-  if (myEtfs.length) groups.push({ id: "mine", title: "My ETFs", rows: myEtfs.map((s) => toRow({ symbol: s, name: s }, null, "Sample mode")) });
+  if (myEtfs.length) groups.push({ id: "mine", title: "On your watchlist", rows: myEtfs.map((s) => toRow({ symbol: s, name: s }, null, "Sample mode")) });
   return { generatedAt: new Date().toISOString(), ...summarise(groups), groups, sample: true };
 }
 
@@ -219,7 +219,7 @@ export async function buildEtfSection(keys: Keys, myEtfs: string[], rec = new Re
   if (process.env.SAMPLE_MODE === "true" || (!keys.finnhub && !keys.fmp)) return sampleSection(myEtfs, store);
 
   const groups: EtfSection["groups"] = [];
-  const mine: (typeof ETF_GROUPS)[number] = { id: "mine", title: "My ETFs", kind: "etf", items: myEtfs.map((s): EtfDef => ({ symbol: s, name: s })) };
+  const mine: (typeof ETF_GROUPS)[number] = { id: "mine", title: "On your watchlist", kind: "etf", items: myEtfs.map((s): EtfDef => ({ symbol: s, name: s })) };
   const allGroups = myEtfs.length ? [...ETF_GROUPS, mine] : ETF_GROUPS;
 
   // Indices first (FMP, one call each, cached 30 min; shared with the main briefing's index quotes).

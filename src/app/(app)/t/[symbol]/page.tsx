@@ -47,7 +47,7 @@ export default function TickerPage() {
     const next = saved ? list.filter((s) => s !== symbol) : [...list, symbol].slice(0, max);
     (isEtf ? setMyEtfs : setWatchlist)(next);
   };
-  const listName = isEtf ? "My ETFs" : "watchlist";
+  const listName = "watchlist";
 
   const s = d?.stats;
   const price = d?.live?.price ?? s?.price;

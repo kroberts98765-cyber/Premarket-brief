@@ -5,7 +5,7 @@ import { ETF_SETTINGS } from "@/config/etfs";
 import { SETTINGS } from "@/config/settings";
 
 /**
- * A small star for adding a stock to your watchlist (or an ETF to My ETFs) straight from a card.
+ * A small star for adding a stock or ETF to your watchlist straight from a card (stocks and ETFs are kept as two lists).
  * It stops its taps from reaching the card, so it doesn't also flip the card or swipe a carousel.
  */
 export function Star({ symbol, etf = false, className = "" }: { symbol: string; etf?: boolean; className?: string }) {
@@ -13,7 +13,7 @@ export function Star({ symbol, etf = false, className = "" }: { symbol: string; 
   const list = etf ? myEtfs : watchlist;
   if (!list) return null;
   const max = etf ? ETF_SETTINGS.myEtfsMax : SETTINGS.scoring.watchlistMax;
-  const listName = etf ? "My ETFs" : "your watchlist";
+  const listName = "your watchlist";
   const on = list.includes(symbol);
   const full = !on && list.length >= max;
   const stop = (e: React.SyntheticEvent) => e.stopPropagation();
@@ -31,7 +31,7 @@ export function Star({ symbol, etf = false, className = "" }: { symbol: string; 
         e.preventDefault();
         e.stopPropagation();
         if (full) {
-          showToast(`${etf ? "My ETFs is" : "Your watchlist is"} full (${max}). Remove one first.`, false);
+          showToast(`Your watchlist has its maximum of ${max} ${etf ? "ETFs" : "stocks"}. Remove one first.`, false);
           return;
         }
         (etf ? setMyEtfs : setWatchlist)(on ? list.filter((s) => s !== symbol) : [...list, symbol]);

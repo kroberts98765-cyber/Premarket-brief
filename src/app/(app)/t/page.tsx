@@ -11,8 +11,7 @@ const POPULAR = ["AAPL", "MSFT", "NVDA", "AMZN", "GOOGL", "META", "TSLA", "JPM",
 export default function FindPage() {
   const { watchlist, myEtfs } = useBrief();
   const groups = [
-    { title: "Your watchlist", items: watchlist ?? [] },
-    { title: "My ETFs", items: myEtfs ?? [] },
+    { title: "Your watchlist", items: [...(watchlist ?? []), ...(myEtfs ?? [])] },
     { title: "Popular", items: POPULAR },
   ].filter((g) => g.items.length);
   return (

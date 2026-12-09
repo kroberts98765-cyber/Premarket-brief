@@ -108,10 +108,7 @@ export default function SettingsPage() {
       <Panel title="Your lists">
         <div className="flex flex-wrap gap-3">
           <Link href="/watchlist" className="glass-pill rounded-2xl px-4 py-2 text-sm text-slate-100">
-            Watchlist ({watchlist?.length ?? 0})
-          </Link>
-          <Link href="/my-etfs" className="glass-pill rounded-2xl px-4 py-2 text-sm text-slate-100">
-            My ETFs ({myEtfs?.length ?? 0})
+            Watchlist ({watchlist?.length ?? 0} stocks · {myEtfs?.length ?? 0} ETFs)
           </Link>
         </div>
       </Panel>
