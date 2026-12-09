@@ -12,7 +12,7 @@ import type { ScreenRow } from "@/lib/screener";
 import { SECTOR_ETF } from "@/lib/store/stats";
 
 export const SHORTLIST = {
-  perSector: 3,
+  perSector: 5,
   minQuality: 50,
   /** Overall score needed: above average, so a weak sector doesn't fill its list with so-so names. */
   minOverall: 55,

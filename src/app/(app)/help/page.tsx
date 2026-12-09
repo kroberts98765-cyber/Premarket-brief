@@ -40,7 +40,7 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
           Your filters are kept while you look at a stock and come back.
         </li>
         <li>
-          <b>1–2 year shortlist</b>: for each sector, the 3 best long-term scorers that are sound businesses and not falling, with the reasons they score well (✓)
+          <b>1–2 year shortlist</b>: for each sector, up to 5 of the best long-term scorers (swipe through them) that are sound businesses and not falling, with the reasons they score well (✓)
           and things to know first (!), such as results due soon or higher risk. Each sector also shows its ETF, if you&apos;d rather own the whole sector. A starting
           point for research, not advice.
         </li>

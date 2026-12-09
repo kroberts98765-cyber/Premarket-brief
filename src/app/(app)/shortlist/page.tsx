@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Carousel } from "@/components/Carousel";
 import { signedPct, Spark } from "@/components/ScreenCard";
 import { ScoreChip, tickerHref } from "@/components/Ticker";
 import { Panel } from "@/components/TopDown";
@@ -37,7 +38,7 @@ function Factor({ label, v }: { label: string; v: number | null }) {
 function PickCard({ p, rank }: { p: Pick; rank: number }) {
   const r = p.row;
   return (
-    <li className={`${card} flex flex-col`}>
+    <div className={`${card} flex h-full flex-col`}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="font-display text-lg font-semibold leading-tight text-white">
@@ -87,7 +88,7 @@ function PickCard({ p, rank }: { p: Pick; rank: number }) {
       <Link href={tickerHref(r.s)} className="mt-auto pt-3 text-xs text-accent-300">
         Full details →
       </Link>
-    </li>
+    </div>
   );
 }
 
@@ -133,8 +134,8 @@ export default function ShortlistPage() {
       <div className="px-1 pt-1">
         <h2 className="font-display text-2xl font-medium tracking-tight text-white">Shortlist</h2>
         <p className="mt-0.5 text-sm text-slate-400">
-          Ideas to research for holding 1–2 years: the {SHORTLIST.perSector} best long-term scorers in each sector that pass a few safety checks, with the reasons and
-          anything to watch.
+          Ideas to research for holding 1–2 years: up to {SHORTLIST.perSector} of the best long-term scorers in each sector that pass a few safety checks, with the reasons and
+          anything to watch. Swipe through each sector&apos;s picks.
         </p>
       </div>
 
@@ -192,11 +193,7 @@ export default function ShortlistPage() {
               </div>
               {s.etf && <EtfStrip r={s.etf} />}
               {s.picks.length ? (
-                <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {s.picks.map((p, i) => (
-                    <PickCard key={p.row.s} p={p} rank={i + 1} />
-                  ))}
-                </ul>
+                <Carousel label={`${s.sector} picks`} items={s.picks.map((p, i) => <PickCard key={p.row.s} p={p} rank={i + 1} />)} />
               ) : (
                 <p className="py-3 text-sm text-slate-500">No stock in this sector passes the checks right now. The sector ETF above is the simpler way in.</p>
               )}
