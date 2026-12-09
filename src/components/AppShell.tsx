@@ -41,7 +41,7 @@ const MAIN: Item[] = [
   { href: "/t", label: "Find a stock or ETF", icon: "search" },
   { href: "/screener", label: "Screener", icon: "screener" },
   { href: "/shortlist", label: "1–2 year shortlist", icon: "shortlist" },
-  { href: "/why", label: "Why did it move?", icon: "why" },
+  { href: "/why", label: "Top risers / fallers", icon: "why" },
 ];
 /** The top-down pages, in reading order. */
 const TOP_DOWN: Item[] = [

@@ -40,7 +40,7 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
           Your filters are kept while you look at a stock and come back.
         </li>
         <li>
-          <b>Why did it move?</b>: the day&apos;s biggest risers and fallers, each with the likely reason (results, a news headline, its sector or the whole
+          <b>Top risers / fallers</b>: the day&apos;s biggest risers and fallers, each with the likely reason (results, a news headline, its sector or the whole
           market) and the recent headlines about it. Tap a headline for a preview. The reasons come from simple rules, so treat them as a pointer, not proof.
         </li>
         <li>

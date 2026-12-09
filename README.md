@@ -141,7 +141,7 @@ Do **not** open the app to other people until all of these are done:
   quick summary on top, or a "Detailed" sortable table (Performance, Company figures, Scores). Filtered by
   type, sector, text and combinable "ideas" defined in `src/lib/screener.ts` (edit or add your own there). Uses only
   saved data: no provider calls.
-- **Why did it move?** (`/why`): the day's 6 biggest risers and fallers (saved prices) as glass carousels, each
+- **Top risers / fallers** (`/why`): the day's 6 biggest risers and fallers (saved prices) as glass carousels, each
   with a likely reason from simple rules in `src/lib/whyMoved.ts`: results in the last few days (clear), else a
   recent headline naming the company that matches a price-moving kind (deal, analyst rating, outlook, drug/regulator,
   legal, leadership, contract), else moving with its sector ETF or the whole market, else "no clear reason". Uses
